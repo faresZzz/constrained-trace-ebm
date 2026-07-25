@@ -78,3 +78,6 @@ GEMINI.md
 
 # Local-only project docs (objective, handoff, research context)
 _private/
+
+# Editable-install build metadata
+*.egg-info/
