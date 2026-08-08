@@ -27,7 +27,21 @@ checkpoints/
 weights/
 
 # --- Datasets (ship tiny public samples only, by explicit exception) ---
-data/
+# `data/*` rather than `data/`: git cannot re-include a file inside an excluded
+# directory, so the negation below only works if the directory itself is not
+# excluded. The frozen corpus manifest IS the deliverable of Rock 2 (PLAN.md) --
+# it publishes acceptance rate, fingerprints, witness histograms and graph
+# statistics, and the splits are only auditable if it is committed. Text-only.
+data/*
+!data/corpus_manifest.json
+# The Rock 2 corpus itself (36,112 pairs, 33 MB) stays out of git; its manifest
+# does not. That manifest carries the sha256 of every materialised file, the
+# seed and its derivation formula, so anyone can rebuild the corpus from the
+# seed alone and verify it byte-for-byte against the committed hashes. Shipping
+# the payload would add 33 MB for no auditing power the manifest lacks.
+!data/corpus_v2/
+data/corpus_v2/*
+!data/corpus_v2/manifest.json
 datasets/
 dataset/
 *.csv
@@ -81,3 +95,6 @@ _private/
 
 # Editable-install build metadata
 *.egg-info/
+
+# --- Session handoff (internal, not published) ---
+RESUME_SESSION.md

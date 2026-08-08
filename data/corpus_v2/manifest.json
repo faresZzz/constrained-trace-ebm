@@ -1,0 +1,1845 @@
+{
+  "bounds": {
+    "gadget_min_states": 7,
+    "horizons": [
+      14,
+      22,
+      30
+    ],
+    "horizons_t3": [
+      22,
+      30
+    ],
+    "k_max": 10,
+    "m_max": 128,
+    "max_states": 10,
+    "p_max": 3,
+    "p_min": 1,
+    "respond_k_max": 10,
+    "respond_k_min": 4,
+    "strata": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "t_max": 30
+  },
+  "canonicalisation": {
+    "bliss_version": "not exposed at runtime: BLISS ships vendored inside igraph's C core with no queryable version symbol -- igraph_c_version is the closest traceable proxy, not a substitute for it",
+    "dfa_version": "4.7.1",
+    "gadget": "v1: undirected graph, one state(source)--OUT(event)--IN(event)--state(target) path per transition; vertex colours S:<initial-bit>:<sorted props> | O:<event> | I:<event>",
+    "igraph_c_version": "1.0.0",
+    "igraph_version": "1.0.0",
+    "splitting_heuristic": "fl"
+  },
+  "d_near": 0.2692202173683655,
+  "declared_divergences_from_protocol": [
+    {
+      "divergence": "corpus strata restricted to 7..10 states, not PROTOCOL.md's 4..10",
+      "id": "D4",
+      "reason": "the certified-goal gadget (generator.GADGET_MIN_STATES=7) cannot be built below 7 states -- measured gadget rate is 0.0% for strata 4..6 and 43.6-49.6% for 7..10 (generator.generate_roots's own docstring)"
+    },
+    {
+      "divergence": "roots accepted with >= 7/9 cohorts, not 9/9",
+      "id": "D5",
+      "reason": "measured per-tier cohort pass rates are highly unequal (T1~94%, T2~69%, T3~21%) -- requiring all 9 would reject nearly every root on T3 alone; MIN_TIER_SHARE=0.15 keeps that unevenness from silently starving one tier corpus-wide -- this build's realized shares: {'t1': 0.975925925925926, 't2': 0.9462962962962963, 't3': 0.5888888888888889}"
+    },
+    {
+      "divergence": "T3 cohorts drawn only at horizons {22, 30}, excluding 14",
+      "id": "D6",
+      "reason": "census.HORIZONS_T3 -- horizon 14 leaves T3 too structurally thin to fill a 16/8-pair cohort"
+    },
+    {
+      "divergence": "realized RespondWithin deadline (k) distribution is not asserted uniform over PROTOCOL.md:191's declared 4..10 domain",
+      "id": "respond_within_deadline_distribution",
+      "reason": "realized histogram over this build's kept roots: {4: 72, 5: 79, 6: 94, 7: 89, 8: 56, 9: 81, 10: 69}"
+    },
+    {
+      "divergence": "the held-out population is not a single split-blind diversity draw: 30 of its 60 roots (the registry sub-pool) are additionally required to be C1-int eligible (intervention.build_quadruple succeeds at some horizon) -- the other roots (train, and the free held-out sub-pool) carry no such requirement",
+      "id": "c1int_conditioned_heldout",
+      "reason": "measured independently (coordinator audit: 1365 candidate roots -> 254 certified -> 30 C1-int-eligible, ~12%) and confirmed by this build (254/566 certified roots, 0.449): a split-blind diversity draw of the held-out population would supply nowhere near 30 C1-int-eligible rows by chance. Has no bearing on C1-C5, which never read the registry."
+    }
+  ],
+  "descriptor_provenance": {
+    "d_near_rule": "nearest-rank empirical percentile, rank=max(1, ceil(q * n)) after ascending sort of nearest-neighbour distances",
+    "dp_horizons": "1..30",
+    "near_cluster_seed": "0",
+    "networkx_version": "3.6.1",
+    "scalers_hash": "ec1d90f817a791e9",
+    "scipy_version": "1.18.0",
+    "weights": "equal (1/3 each): structural, wl_histogram, dp_profile",
+    "wl_rounds": "4"
+  },
+  "exact_search_provenance": {
+    "algorithm": "layered product-automaton search over (step, fsm_state, monitor_state): Dijkstra with 0/1 edge costs for search.min_hamming_repair (C4 d_opt), binary search on the earliest feasible Reach deadline for search.shortest_goal_plan (C6 len_opt) -- no separate runtime-queryable version, unchanged since Rock 1"
+  },
+  "generator_version": "constrained_trace_ebm.build/1",
+  "git_commit": "2da2a7a41e421145bc17b21436a1d6944d5c52b8",
+  "materialized_file_hashes": {
+    "pairs.json": "bd505b9d5157879cca55ca97b345c0f6d0b7b4a199dface90b059ff754016ed9",
+    "registry.json": "6c1e16639f4b47b78a55502c96e1a21bfdc7466ab354ada0acc500aaf1422fed",
+    "roots.json": "6b95e82b24baf3bbac72b47b3374d70163f73e0120784ef7d9dc0134cf23a198",
+    "specs.json": "3c8124086b8b9b812e9629f19f62335d78fc181222b9e0b68a13a0f839087795"
+  },
+  "near_cluster_assignment": {
+    "0226cc05dc1ffc95": {
+      "near_cluster_id": 5,
+      "split": "train"
+    },
+    "02bf0a347c32dfdf": {
+      "near_cluster_id": 7,
+      "split": "train"
+    },
+    "03de711c7c42dab0": {
+      "near_cluster_id": 8,
+      "split": "train"
+    },
+    "0630bc86085d5e3e": {
+      "near_cluster_id": 12,
+      "split": "train"
+    },
+    "06a5465386a2f93f": {
+      "near_cluster_id": 13,
+      "split": "train"
+    },
+    "088c3375fde6c8b6": {
+      "near_cluster_id": 18,
+      "split": "test_structural"
+    },
+    "0a4627a0d82a3c0e": {
+      "near_cluster_id": 20,
+      "split": "train"
+    },
+    "0a560e1f065149f4": {
+      "near_cluster_id": 21,
+      "split": "train"
+    },
+    "0caf56f2e19b5c35": {
+      "near_cluster_id": 23,
+      "split": "test_structural"
+    },
+    "0cb3bf3006d557ad": {
+      "near_cluster_id": 24,
+      "split": "test_structural"
+    },
+    "11412fc59a87d52b": {
+      "near_cluster_id": 33,
+      "split": "test_structural"
+    },
+    "12a1b93f120b15ff": {
+      "near_cluster_id": 35,
+      "split": "train"
+    },
+    "13ae8b672c32180d": {
+      "near_cluster_id": 37,
+      "split": "train"
+    },
+    "16645603663d5f8c": {
+      "near_cluster_id": 44,
+      "split": "test_structural"
+    },
+    "1a1ce3cd838e5a24": {
+      "near_cluster_id": 50,
+      "split": "test_structural"
+    },
+    "1ba7e976dd1b46a8": {
+      "near_cluster_id": 54,
+      "split": "test_structural"
+    },
+    "1f4e7a645d2164a8": {
+      "near_cluster_id": 58,
+      "split": "train"
+    },
+    "2096e556df603f40": {
+      "near_cluster_id": 59,
+      "split": "test_structural"
+    },
+    "20af0203c51c9a6d": {
+      "near_cluster_id": 61,
+      "split": "train"
+    },
+    "20f5cd43d1e61ed3": {
+      "near_cluster_id": 64,
+      "split": "train"
+    },
+    "23f6d75e7ca5b803": {
+      "near_cluster_id": 68,
+      "split": "test_structural"
+    },
+    "2474e9c2eb0a7392": {
+      "near_cluster_id": 69,
+      "split": "test_structural"
+    },
+    "26936efeaa9d0b2e": {
+      "near_cluster_id": 72,
+      "split": "train"
+    },
+    "2728dad111dcef88": {
+      "near_cluster_id": 74,
+      "split": "test_structural"
+    },
+    "27e7a1a6a17acdc2": {
+      "near_cluster_id": 76,
+      "split": "train"
+    },
+    "287bda60b56ffd9f": {
+      "near_cluster_id": 78,
+      "split": "test_structural"
+    },
+    "2a4886bb775b30e0": {
+      "near_cluster_id": 80,
+      "split": "train"
+    },
+    "2a5d60bf45812727": {
+      "near_cluster_id": 81,
+      "split": "train"
+    },
+    "30504b2193019283": {
+      "near_cluster_id": 89,
+      "split": "train"
+    },
+    "314d37c89cc3b001": {
+      "near_cluster_id": 93,
+      "split": "train"
+    },
+    "316a9af7684abe64": {
+      "near_cluster_id": 94,
+      "split": "train"
+    },
+    "318d6d0799fd4efc": {
+      "near_cluster_id": 95,
+      "split": "test_structural"
+    },
+    "34124fafa9edf771": {
+      "near_cluster_id": 99,
+      "split": "test_structural"
+    },
+    "34263f151ea97181": {
+      "near_cluster_id": 100,
+      "split": "test_structural"
+    },
+    "3583c2c2e60a8539": {
+      "near_cluster_id": 101,
+      "split": "train"
+    },
+    "37517718306da2a2": {
+      "near_cluster_id": 107,
+      "split": "train"
+    },
+    "390d877070707e52": {
+      "near_cluster_id": 114,
+      "split": "train"
+    },
+    "3b0401fb9695691f": {
+      "near_cluster_id": 117,
+      "split": "test_structural"
+    },
+    "3df042e9eb280ce7": {
+      "near_cluster_id": 122,
+      "split": "test_structural"
+    },
+    "4363a1c117acfc45": {
+      "near_cluster_id": 133,
+      "split": "train"
+    },
+    "4460f7606b47a61a": {
+      "near_cluster_id": 135,
+      "split": "train"
+    },
+    "44ad88634ca5919a": {
+      "near_cluster_id": 137,
+      "split": "test_structural"
+    },
+    "479c51164e8c9bfc": {
+      "near_cluster_id": 139,
+      "split": "test_structural"
+    },
+    "48293b017c89dad1": {
+      "near_cluster_id": 140,
+      "split": "train"
+    },
+    "4a7d9aa71cd4282e": {
+      "near_cluster_id": 145,
+      "split": "test_structural"
+    },
+    "4c0ab15923668189": {
+      "near_cluster_id": 147,
+      "split": "train"
+    },
+    "4d6115729cde2f44": {
+      "near_cluster_id": 150,
+      "split": "test_structural"
+    },
+    "4ef6932c93ae7043": {
+      "near_cluster_id": 153,
+      "split": "train"
+    },
+    "50d153bf2ef2e8cb": {
+      "near_cluster_id": 160,
+      "split": "train"
+    },
+    "50efa8e300dd3589": {
+      "near_cluster_id": 161,
+      "split": "train"
+    },
+    "5264a07baef41798": {
+      "near_cluster_id": 164,
+      "split": "train"
+    },
+    "5353e36540ef3940": {
+      "near_cluster_id": 167,
+      "split": "test_structural"
+    },
+    "546a53d97941d344": {
+      "near_cluster_id": 169,
+      "split": "train"
+    },
+    "5536256411c2d48a": {
+      "near_cluster_id": 172,
+      "split": "test_structural"
+    },
+    "563bebc00639d89d": {
+      "near_cluster_id": 174,
+      "split": "test_structural"
+    },
+    "58b67b257a9524ad": {
+      "near_cluster_id": 179,
+      "split": "train"
+    },
+    "592f64dcb2b09e74": {
+      "near_cluster_id": 181,
+      "split": "test_structural"
+    },
+    "59bf254677018f1b": {
+      "near_cluster_id": 183,
+      "split": "test_structural"
+    },
+    "59d5acba91ed48bc": {
+      "near_cluster_id": 184,
+      "split": "test_structural"
+    },
+    "5a8c7af898c985cc": {
+      "near_cluster_id": 187,
+      "split": "train"
+    },
+    "5bfc55493eaf592a": {
+      "near_cluster_id": 189,
+      "split": "train"
+    },
+    "5fcb3e9631d8672a": {
+      "near_cluster_id": 193,
+      "split": "train"
+    },
+    "6139a1b2e823e0f6": {
+      "near_cluster_id": 194,
+      "split": "train"
+    },
+    "6165ea3084266232": {
+      "near_cluster_id": 195,
+      "split": "train"
+    },
+    "64329dfa1589f4c0": {
+      "near_cluster_id": 199,
+      "split": "train"
+    },
+    "65951811b162715c": {
+      "near_cluster_id": 203,
+      "split": "train"
+    },
+    "680babd09bedd3f0": {
+      "near_cluster_id": 208,
+      "split": "test_structural"
+    },
+    "68ec5d9265c81950": {
+      "near_cluster_id": 213,
+      "split": "train"
+    },
+    "6ab8b9dc6cb15e26": {
+      "near_cluster_id": 220,
+      "split": "train"
+    },
+    "6dd34b6405123494": {
+      "near_cluster_id": 227,
+      "split": "train"
+    },
+    "6faab308a8566658": {
+      "near_cluster_id": 229,
+      "split": "test_structural"
+    },
+    "70c1ee2abbdd41f7": {
+      "near_cluster_id": 234,
+      "split": "train"
+    },
+    "71bdc60f637bf24f": {
+      "near_cluster_id": 236,
+      "split": "test_structural"
+    },
+    "7206dc4c6e56f4e8": {
+      "near_cluster_id": 237,
+      "split": "train"
+    },
+    "72f5adee574397bc": {
+      "near_cluster_id": 239,
+      "split": "train"
+    },
+    "74496989ad8cff7b": {
+      "near_cluster_id": 241,
+      "split": "test_structural"
+    },
+    "77c2720db7d13838": {
+      "near_cluster_id": 248,
+      "split": "test_structural"
+    },
+    "77d45bde1bebf600": {
+      "near_cluster_id": 249,
+      "split": "train"
+    },
+    "77efc914100828c9": {
+      "near_cluster_id": 250,
+      "split": "train"
+    },
+    "7ae59bbda1101eac": {
+      "near_cluster_id": 255,
+      "split": "train"
+    },
+    "7b9f12da79ecea7c": {
+      "near_cluster_id": 256,
+      "split": "test_structural"
+    },
+    "7bf355af212d2d15": {
+      "near_cluster_id": 259,
+      "split": "train"
+    },
+    "7ce6c191b38c4f7e": {
+      "near_cluster_id": 261,
+      "split": "test_structural"
+    },
+    "7d9d2c5bac9b5747": {
+      "near_cluster_id": 265,
+      "split": "train"
+    },
+    "7dfb6542e60de901": {
+      "near_cluster_id": 268,
+      "split": "test_structural"
+    },
+    "8171cd460aa7b7f5": {
+      "near_cluster_id": 273,
+      "split": "train"
+    },
+    "8246bf245d4d357a": {
+      "near_cluster_id": 275,
+      "split": "train"
+    },
+    "84abef0d3c18ebfd": {
+      "near_cluster_id": 278,
+      "split": "test_structural"
+    },
+    "84f895806f065c16": {
+      "near_cluster_id": 279,
+      "split": "train"
+    },
+    "85ddae3725f2a679": {
+      "near_cluster_id": 281,
+      "split": "train"
+    },
+    "86d7e890e4351f9d": {
+      "near_cluster_id": 283,
+      "split": "test_structural"
+    },
+    "878daf7d043a9f6c": {
+      "near_cluster_id": 284,
+      "split": "test_structural"
+    },
+    "893949183cba7426": {
+      "near_cluster_id": 287,
+      "split": "train"
+    },
+    "8a4e7025a59f8f3f": {
+      "near_cluster_id": 293,
+      "split": "test_structural"
+    },
+    "8ab54a253c1c02ce": {
+      "near_cluster_id": 294,
+      "split": "test_structural"
+    },
+    "8c11652a89ac2628": {
+      "near_cluster_id": 296,
+      "split": "test_structural"
+    },
+    "90a8c2d5c4a3226a": {
+      "near_cluster_id": 306,
+      "split": "test_structural"
+    },
+    "920879b1a4f95aaf": {
+      "near_cluster_id": 307,
+      "split": "train"
+    },
+    "92e901e6b0bd95d0": {
+      "near_cluster_id": 310,
+      "split": "test_structural"
+    },
+    "939897dee44fe5cc": {
+      "near_cluster_id": 311,
+      "split": "train"
+    },
+    "9587731369e0128d": {
+      "near_cluster_id": 314,
+      "split": "test_structural"
+    },
+    "9a73441ae651ac2c": {
+      "near_cluster_id": 327,
+      "split": "train"
+    },
+    "9ca5fe796fa34d78": {
+      "near_cluster_id": 333,
+      "split": "train"
+    },
+    "9ef6223cf0a1bc74": {
+      "near_cluster_id": 337,
+      "split": "train"
+    },
+    "9f32c93a42f235d2": {
+      "near_cluster_id": 338,
+      "split": "train"
+    },
+    "9f8d3d0a0aadd8ed": {
+      "near_cluster_id": 339,
+      "split": "train"
+    },
+    "a0128e61783ab3f2": {
+      "near_cluster_id": 341,
+      "split": "train"
+    },
+    "a0d7650908bfe1c7": {
+      "near_cluster_id": 344,
+      "split": "train"
+    },
+    "a461c8d188a1678f": {
+      "near_cluster_id": 347,
+      "split": "train"
+    },
+    "a60c0d38df723e83": {
+      "near_cluster_id": 349,
+      "split": "train"
+    },
+    "a62d1f22983a779e": {
+      "near_cluster_id": 350,
+      "split": "train"
+    },
+    "a72b901e77262e4e": {
+      "near_cluster_id": 352,
+      "split": "train"
+    },
+    "a8e201855a43c7d2": {
+      "near_cluster_id": 355,
+      "split": "train"
+    },
+    "a9a6b4ff4d1cefd6": {
+      "near_cluster_id": 357,
+      "split": "train"
+    },
+    "aa420df7d4573197": {
+      "near_cluster_id": 360,
+      "split": "train"
+    },
+    "abaa8a4148def8d6": {
+      "near_cluster_id": 361,
+      "split": "train"
+    },
+    "ac4746378db0f0af": {
+      "near_cluster_id": 362,
+      "split": "test_structural"
+    },
+    "ac819d70f8d10286": {
+      "near_cluster_id": 363,
+      "split": "train"
+    },
+    "b0f38307b6fa6948": {
+      "near_cluster_id": 375,
+      "split": "train"
+    },
+    "b3d5487d18b01ee2": {
+      "near_cluster_id": 387,
+      "split": "train"
+    },
+    "b62b600d461ed1f2": {
+      "near_cluster_id": 391,
+      "split": "train"
+    },
+    "b6556acc6a7a758b": {
+      "near_cluster_id": 392,
+      "split": "train"
+    },
+    "b6b3a9cd2759c3ed": {
+      "near_cluster_id": 393,
+      "split": "train"
+    },
+    "b6cdc4984145feab": {
+      "near_cluster_id": 394,
+      "split": "test_structural"
+    },
+    "b75a7cc3cbd678ff": {
+      "near_cluster_id": 395,
+      "split": "train"
+    },
+    "b98e05dec4fb70fa": {
+      "near_cluster_id": 402,
+      "split": "train"
+    },
+    "bb385cb78c773e80": {
+      "near_cluster_id": 406,
+      "split": "train"
+    },
+    "bb66c9b6f37cac1e": {
+      "near_cluster_id": 407,
+      "split": "train"
+    },
+    "bcce8aa58fe339de": {
+      "near_cluster_id": 411,
+      "split": "test_structural"
+    },
+    "bd070def03c800bc": {
+      "near_cluster_id": 413,
+      "split": "train"
+    },
+    "bea5fe430b322a98": {
+      "near_cluster_id": 414,
+      "split": "test_structural"
+    },
+    "bf354f4b12568e84": {
+      "near_cluster_id": 417,
+      "split": "train"
+    },
+    "bf449769cf1d6af3": {
+      "near_cluster_id": 418,
+      "split": "train"
+    },
+    "bf70ccbc3671c16a": {
+      "near_cluster_id": 419,
+      "split": "train"
+    },
+    "c0a99791b996b1ea": {
+      "near_cluster_id": 422,
+      "split": "train"
+    },
+    "c140bd552b07b4e5": {
+      "near_cluster_id": 423,
+      "split": "train"
+    },
+    "c176a2e11c2b8ce1": {
+      "near_cluster_id": 424,
+      "split": "train"
+    },
+    "c393883a446432dd": {
+      "near_cluster_id": 426,
+      "split": "train"
+    },
+    "c46a6385e47d5691": {
+      "near_cluster_id": 427,
+      "split": "train"
+    },
+    "c580c93ae6b025b6": {
+      "near_cluster_id": 429,
+      "split": "train"
+    },
+    "c584da4f4eecfa57": {
+      "near_cluster_id": 430,
+      "split": "test_structural"
+    },
+    "c5ab6386178fb4c5": {
+      "near_cluster_id": 431,
+      "split": "test_structural"
+    },
+    "c5d440613952326a": {
+      "near_cluster_id": 432,
+      "split": "train"
+    },
+    "c64a55fe899614b8": {
+      "near_cluster_id": 433,
+      "split": "train"
+    },
+    "c9194fdc4b7efafd": {
+      "near_cluster_id": 436,
+      "split": "train"
+    },
+    "ca48db51a38c7467": {
+      "near_cluster_id": 438,
+      "split": "train"
+    },
+    "cb2a09187a086593": {
+      "near_cluster_id": 442,
+      "split": "test_structural"
+    },
+    "d08c3a1af9787d6e": {
+      "near_cluster_id": 455,
+      "split": "test_structural"
+    },
+    "d20cc99dfcad0520": {
+      "near_cluster_id": 458,
+      "split": "test_structural"
+    },
+    "d23ecb828bffd8b7": {
+      "near_cluster_id": 459,
+      "split": "train"
+    },
+    "d35c7b3cbaae8ac5": {
+      "near_cluster_id": 461,
+      "split": "test_structural"
+    },
+    "d4f4ac70bfa7cb7f": {
+      "near_cluster_id": 465,
+      "split": "train"
+    },
+    "d9d94e4c2d0d8b40": {
+      "near_cluster_id": 475,
+      "split": "train"
+    },
+    "dbe888630c03301b": {
+      "near_cluster_id": 478,
+      "split": "train"
+    },
+    "dcdc3cc2b3b8e2b3": {
+      "near_cluster_id": 480,
+      "split": "train"
+    },
+    "dd710c23c0e148a8": {
+      "near_cluster_id": 481,
+      "split": "train"
+    },
+    "dd7cf2c60ab5e530": {
+      "near_cluster_id": 483,
+      "split": "train"
+    },
+    "de7af044f08e1ef6": {
+      "near_cluster_id": 486,
+      "split": "train"
+    },
+    "deb56b8fa3fc51ea": {
+      "near_cluster_id": 487,
+      "split": "train"
+    },
+    "e0eb42c9e3409d46": {
+      "near_cluster_id": 493,
+      "split": "test_structural"
+    },
+    "e2396b82a6a83139": {
+      "near_cluster_id": 494,
+      "split": "test_structural"
+    },
+    "e3655f6106e95d57": {
+      "near_cluster_id": 495,
+      "split": "train"
+    },
+    "e5dac06c054b4ebc": {
+      "near_cluster_id": 499,
+      "split": "train"
+    },
+    "e6a65bd502255732": {
+      "near_cluster_id": 501,
+      "split": "train"
+    },
+    "ea0c7fe121f19e5c": {
+      "near_cluster_id": 513,
+      "split": "train"
+    },
+    "ee009b1abfd6a794": {
+      "near_cluster_id": 525,
+      "split": "train"
+    },
+    "ee38c2b065b9e35c": {
+      "near_cluster_id": 526,
+      "split": "train"
+    },
+    "f038b357267f4dfe": {
+      "near_cluster_id": 530,
+      "split": "train"
+    },
+    "f0aaabac88809148": {
+      "near_cluster_id": 532,
+      "split": "test_structural"
+    },
+    "f0baf4cd6c73719d": {
+      "near_cluster_id": 534,
+      "split": "train"
+    },
+    "f110e6efdd81cbbe": {
+      "near_cluster_id": 535,
+      "split": "train"
+    },
+    "f27ebe2114690ed2": {
+      "near_cluster_id": 539,
+      "split": "test_structural"
+    },
+    "f45078832232ed8f": {
+      "near_cluster_id": 542,
+      "split": "test_structural"
+    },
+    "f5264a83267f1069": {
+      "near_cluster_id": 543,
+      "split": "train"
+    },
+    "f6717192d2080639": {
+      "near_cluster_id": 545,
+      "split": "test_structural"
+    },
+    "f85e71c9ea1bd64d": {
+      "near_cluster_id": 548,
+      "split": "train"
+    },
+    "f968cb141b5039c7": {
+      "near_cluster_id": 550,
+      "split": "train"
+    },
+    "fa1514abd787c0f7": {
+      "near_cluster_id": 552,
+      "split": "train"
+    },
+    "fd5ca6ece17f0eb6": {
+      "near_cluster_id": 558,
+      "split": "train"
+    },
+    "fd74a72c95e36e0f": {
+      "near_cluster_id": 559,
+      "split": "train"
+    }
+  },
+  "pilot_nn_percentiles": {
+    "p5": 0.2692202173683655,
+    "p50": 0.2909847987132778,
+    "p95": 0.31964115198050763
+  },
+  "pilot_pool_hash": "b879e35e9beac5839b8f8d95b2454735dc199b8131546bc12dbf1855bffb23fa",
+  "pilot_pool_size": 900,
+  "quotas": {
+    "c1int_eligible": 254,
+    "free_heldout_pool_kept": 30,
+    "free_heldout_pool_tried": 105,
+    "free_heldout_roots_realized": 30,
+    "free_heldout_target": 30,
+    "generate_roots_acceptance_rate": 0.010188371671798587,
+    "generate_roots_attempts": 88336,
+    "generate_roots_bin_counts": {
+      "cyclomatic_rank": [
+        327,
+        325,
+        248
+      ],
+      "max_scc_size": [
+        0,
+        556,
+        344
+      ],
+      "minimal_states": [
+        225,
+        225,
+        450
+      ],
+      "n_scc": [
+        0,
+        478,
+        422
+      ],
+      "reachable_diameter": [
+        0,
+        473,
+        427
+      ],
+      "self_loop_rate": [
+        248,
+        309,
+        343
+      ],
+      "transition_density": [
+        330,
+        319,
+        251
+      ]
+    },
+    "generate_roots_rejection_counts": {
+      "bin_full": 40722,
+      "no_goal_gadget": 46599,
+      "wrong_stratum": 115
+    },
+    "heldout_roots_realized": 60,
+    "heldout_roots_target": 60,
+    "n_candidate_roots_requested": 900,
+    "registry_pool_kept": 30,
+    "registry_pool_tried": 106,
+    "registry_roots_realized": 30,
+    "registry_target": 30,
+    "rejection_counts": {
+      "cohorts:below_min_free_heldout": 75,
+      "cohorts:below_min_registry": 76,
+      "cohorts:below_min_train": 186,
+      "specs:certify_failed_for_a": 306,
+      "specs:certify_failed_for_b": 26,
+      "specs:certify_failed_for_c": 2
+    },
+    "roots_generated": 900,
+    "specs_certified": 566,
+    "train_pool_kept": 120,
+    "train_pool_tried": 306,
+    "train_roots_realized": 120,
+    "train_roots_target": 120
+  },
+  "registry": {
+    "realized": 30,
+    "target": 30
+  },
+  "respond_within_deadline_histogram": {
+    "4": 72,
+    "5": 79,
+    "6": 94,
+    "7": 89,
+    "8": 56,
+    "9": 81,
+    "10": 69
+  },
+  "schema_version": "ctebm-corpus/1",
+  "seed": 20260808,
+  "seed_derivation": {
+    "candidate_roots_seed": 6834681392975351852,
+    "formula": "int(sha256(f'{seed}|' + '|'.join(parts)).hexdigest(), 16) % 2**63; parts = ('pilot',) for the pilot pool, ('roots',) for generate_roots, ('specs', fsm_hash) per root's spec-certification rng, ('cohort', fsm_hash, str(spec_index), tier, split) per cohort's pair-draw rng",
+    "pilot_pool_seed": 776024223222640895
+  },
+  "spec_provenance_by_role": {
+    "0226cc05dc1ffc95": {
+      "A": "a42e2ef5263e4813",
+      "B": "646201eaa1779e8f",
+      "C": "7303b5686b3b7a0e"
+    },
+    "02bf0a347c32dfdf": {
+      "A": "df44beb130d3bf4a",
+      "B": "87c08c0af1430337",
+      "C": "576542e6724647fb"
+    },
+    "03de711c7c42dab0": {
+      "A": "d1d6441668a4927d",
+      "B": "33068da3b24a9fa0",
+      "C": "3966deefca20027b"
+    },
+    "0630bc86085d5e3e": {
+      "A": "3e1d6804991859ea",
+      "B": "fff5c30c84aad96b",
+      "C": "b38f8812f9230293"
+    },
+    "06a5465386a2f93f": {
+      "A": "ebc7ccebabc7a4aa",
+      "B": "85c75b5eee34c3d5",
+      "C": "360f006e2e1fb931"
+    },
+    "088c3375fde6c8b6": {
+      "A": "4b1c30db0d1a5473",
+      "B": "a703e8d86f8c7259",
+      "C": "e151761bf464ef56"
+    },
+    "0a4627a0d82a3c0e": {
+      "A": "8c79dec7e16b7509",
+      "B": "b02dabadd3d3f2a7",
+      "C": "e49bbe4bd1d2eab3"
+    },
+    "0a560e1f065149f4": {
+      "A": "40e73e1366687145",
+      "B": "62bc0a5d489167bc",
+      "C": "af0fd30c9f888758"
+    },
+    "0caf56f2e19b5c35": {
+      "A": "d79b02c080f10688",
+      "B": "11086b4272b0f8f4",
+      "C": "da01819bec71d1a4"
+    },
+    "0cb3bf3006d557ad": {
+      "A": "1ed2f6178708a555",
+      "B": "433e3b44b3d59965",
+      "C": "1529e449855da073"
+    },
+    "11412fc59a87d52b": {
+      "A": "f26f15df48279762",
+      "B": "894e6a8eb8661114",
+      "C": "59669a4701f21c4e"
+    },
+    "12a1b93f120b15ff": {
+      "A": "4319223c750df711",
+      "B": "f4743714d277f023",
+      "C": "94862777f107382c"
+    },
+    "13ae8b672c32180d": {
+      "A": "0edb1f985d30d78e",
+      "B": "89a6ca627661f9bf",
+      "C": "fea1865cc5f4b62c"
+    },
+    "16645603663d5f8c": {
+      "A": "3be81f7bb2f6b62e",
+      "B": "31b4ab96769526f5",
+      "C": "b5886ad0d83fb4f0"
+    },
+    "1a1ce3cd838e5a24": {
+      "A": "70f50f8ae96f2508",
+      "B": "454521dba7d97cc0",
+      "C": "4f353c3bd9a2e634"
+    },
+    "1ba7e976dd1b46a8": {
+      "A": "27a5b3aacbf52e82",
+      "B": "71ff37723177c9f7",
+      "C": "19cdce3662503ee2"
+    },
+    "1f4e7a645d2164a8": {
+      "A": "04bd02af1b23e69d",
+      "B": "168b881d6f73cc1b",
+      "C": "c7ed9367e313bdcf"
+    },
+    "2096e556df603f40": {
+      "A": "7a16fae08f182f37",
+      "B": "d141247423b0fe99",
+      "C": "5909604de23d2383"
+    },
+    "20af0203c51c9a6d": {
+      "A": "529a8ad4940eea34",
+      "B": "ecd9d1cfb994a759",
+      "C": "1b7fa83757144c6d"
+    },
+    "20f5cd43d1e61ed3": {
+      "A": "234f235fce5c5af1",
+      "B": "fc92efd3b6bb20ba",
+      "C": "48ef2c7db3ca9e8b"
+    },
+    "23f6d75e7ca5b803": {
+      "A": "866ce274636a6346",
+      "B": "eff7e3f96e932059",
+      "C": "4f98c3a0da08e006"
+    },
+    "2474e9c2eb0a7392": {
+      "A": "1c4e552b7fba77b9",
+      "B": "68820b83669656c0",
+      "C": "2e6d13e19f9a6510"
+    },
+    "26936efeaa9d0b2e": {
+      "A": "0e2568169dad5935",
+      "B": "adb43d32e9ead8fc",
+      "C": "01888319b8e88916"
+    },
+    "2728dad111dcef88": {
+      "A": "43a4a15af4ed8c53",
+      "B": "c520bcfe5b3d280b",
+      "C": "cd1ecda0ee1454d2"
+    },
+    "27e7a1a6a17acdc2": {
+      "A": "2f2b0c731836a44a",
+      "B": "361ece258329e2f9",
+      "C": "3d2b4ead460057f3"
+    },
+    "287bda60b56ffd9f": {
+      "A": "e9122a31fd88d82c",
+      "B": "060b5991417c0dba",
+      "C": "18c1a75178abe220"
+    },
+    "2a4886bb775b30e0": {
+      "A": "1a55ff511178b29e",
+      "B": "e39edd64e681685d",
+      "C": "743823217de74b2d"
+    },
+    "2a5d60bf45812727": {
+      "A": "3602e9753712bb98",
+      "B": "1da38f7b75d32d95",
+      "C": "1ea30fd090349a8d"
+    },
+    "30504b2193019283": {
+      "A": "747cd98d2062a86d",
+      "B": "627b658852cd78cb",
+      "C": "13a8a1afa25d6f9b"
+    },
+    "314d37c89cc3b001": {
+      "A": "e0576962e6485f6e",
+      "B": "829ed1971e58206f",
+      "C": "d0348c9d99044ba3"
+    },
+    "316a9af7684abe64": {
+      "A": "9f35b23750165d17",
+      "B": "1e52534fc77aec74",
+      "C": "46839eaa656ac66f"
+    },
+    "318d6d0799fd4efc": {
+      "A": "062ea253533e567b",
+      "B": "91abf5582a1c3ca8",
+      "C": "20aef164780c431e"
+    },
+    "34124fafa9edf771": {
+      "A": "38bf10c29ef85711",
+      "B": "3ea73645ac06584e",
+      "C": "0f30a4d8a3580c63"
+    },
+    "34263f151ea97181": {
+      "A": "65b17005a6a85f98",
+      "B": "6ea00025f2fc0475",
+      "C": "a393b9e45ca20227"
+    },
+    "3583c2c2e60a8539": {
+      "A": "9b460e8fb0557858",
+      "B": "93d3e8a46b838eff",
+      "C": "bb4087a884e6559d"
+    },
+    "37517718306da2a2": {
+      "A": "7d7d11019065cfbf",
+      "B": "4cb27965055e7900",
+      "C": "beb1c6ef0ae216e5"
+    },
+    "390d877070707e52": {
+      "A": "5b7789067bb2db66",
+      "B": "eb2b3631645121b5",
+      "C": "ac7d3b199122c9de"
+    },
+    "3b0401fb9695691f": {
+      "A": "49b2552867ab22be",
+      "B": "75ff4cb9a196530c",
+      "C": "c66d685a6c1bc2ff"
+    },
+    "3df042e9eb280ce7": {
+      "A": "e10e46158d5024b9",
+      "B": "85a92d2017107708",
+      "C": "bfcff231288b0430"
+    },
+    "4363a1c117acfc45": {
+      "A": "2d5013cf14d28acb",
+      "B": "a4853ce936e3549b",
+      "C": "0e196b7000186d66"
+    },
+    "4460f7606b47a61a": {
+      "A": "bfac2868a87d618f",
+      "B": "3eb15d35ed35f4b0",
+      "C": "a8f5af7eb7ad9a7a"
+    },
+    "44ad88634ca5919a": {
+      "A": "27a21c099812040d",
+      "B": "5dbaceb2b947da4c",
+      "C": "44c6342a6e39b248"
+    },
+    "479c51164e8c9bfc": {
+      "A": "1a1c73a258c5a9ce",
+      "B": "b0fadb41713a585a",
+      "C": "0c3d720568745375"
+    },
+    "48293b017c89dad1": {
+      "A": "bfc370329f2b1772",
+      "B": "d42283abafe5f75d",
+      "C": "356f643e04dd370b"
+    },
+    "4a7d9aa71cd4282e": {
+      "A": "d1a29c0536a6c93a",
+      "B": "7c2beae9d5b810a4",
+      "C": "c4a4ea1b96ffe077"
+    },
+    "4c0ab15923668189": {
+      "A": "299fbd4229e674bf",
+      "B": "10078a00012eef3d",
+      "C": "9eaf351355681ca5"
+    },
+    "4d6115729cde2f44": {
+      "A": "645cc4cd1da23835",
+      "B": "fa5a093592b80186",
+      "C": "e66cbb435dd4f5d4"
+    },
+    "4ef6932c93ae7043": {
+      "A": "ca59709645dbeba3",
+      "B": "ba1f2bb094e73e45",
+      "C": "c1432f86392b6f46"
+    },
+    "50d153bf2ef2e8cb": {
+      "A": "baeb7f7fa532a67d",
+      "B": "bdfa4cc038664153",
+      "C": "f2b4bdcf23989966"
+    },
+    "50efa8e300dd3589": {
+      "A": "3e4f24c4a6d208be",
+      "B": "87c34f3a6865b23e",
+      "C": "473ae9cb5c578d88"
+    },
+    "5264a07baef41798": {
+      "A": "6c2022bbfad06b1c",
+      "B": "2ffb26d3814c72da",
+      "C": "b74a0e98e98b7fbf"
+    },
+    "5353e36540ef3940": {
+      "A": "1f73ef5166c33099",
+      "B": "02d901c870fa7cb2",
+      "C": "802550395605e3b8"
+    },
+    "546a53d97941d344": {
+      "A": "b12eca6ffac32f44",
+      "B": "972f7b6188146320",
+      "C": "5092b729b84391d3"
+    },
+    "5536256411c2d48a": {
+      "A": "9f5dcbe8b4ca850e",
+      "B": "0676479d284806f3",
+      "C": "a32150b4a9a3ac97"
+    },
+    "563bebc00639d89d": {
+      "A": "dbcfe2818e4924f2",
+      "B": "c46b1ea8944d8acb",
+      "C": "65538c88a7b4b213"
+    },
+    "58b67b257a9524ad": {
+      "A": "086f3e820833d933",
+      "B": "c2dfe0dba9929786",
+      "C": "a461ad68ce86223c"
+    },
+    "592f64dcb2b09e74": {
+      "A": "31b37b9f333ca779",
+      "B": "a4b2d82a96c4e8ba",
+      "C": "25364dcb240d5a3c"
+    },
+    "59bf254677018f1b": {
+      "A": "07031360a267be26",
+      "B": "c64c4db2c642af42",
+      "C": "6afe028ad7945e80"
+    },
+    "59d5acba91ed48bc": {
+      "A": "2431d6b6a07a5323",
+      "B": "615c2795e3f79121",
+      "C": "1de3cf2b7ccf0f6b"
+    },
+    "5a8c7af898c985cc": {
+      "A": "a1b75c413c597f68",
+      "B": "385950ac8f2d0889",
+      "C": "0e096de1642ea2b6"
+    },
+    "5bfc55493eaf592a": {
+      "A": "ca958db9013fc7c6",
+      "B": "873a915028f95877",
+      "C": "8f8f09689d17a73c"
+    },
+    "5fcb3e9631d8672a": {
+      "A": "ad2c7ed45b2269af",
+      "B": "50b319249d98e504",
+      "C": "1128280e21fec998"
+    },
+    "6139a1b2e823e0f6": {
+      "A": "e354212e33e72b43",
+      "B": "bac75f954ca91a16",
+      "C": "42438d9a08584b4e"
+    },
+    "6165ea3084266232": {
+      "A": "0ef7bd293655e2dd",
+      "B": "4d8a06b168471644",
+      "C": "2161d80718ff235c"
+    },
+    "64329dfa1589f4c0": {
+      "A": "657c26cbf46b3dda",
+      "B": "266527e6c92eebda",
+      "C": "25bbcc92f1f06e86"
+    },
+    "65951811b162715c": {
+      "A": "77597d02025b9fdc",
+      "B": "84a5b3b44c50b8ba",
+      "C": "946cf23edacb93dd"
+    },
+    "680babd09bedd3f0": {
+      "A": "982314fa778a206c",
+      "B": "96cfb6526bd61e5e",
+      "C": "1024a8a9410b59e3"
+    },
+    "68ec5d9265c81950": {
+      "A": "8f7ec453cbc5671e",
+      "B": "bd5603a91b28b1b4",
+      "C": "921e70efa9fe2162"
+    },
+    "6ab8b9dc6cb15e26": {
+      "A": "e202d198bdfcfe84",
+      "B": "fd2fbb840a9ca3cc",
+      "C": "6e23e88155adde61"
+    },
+    "6dd34b6405123494": {
+      "A": "113ed771f0eeece2",
+      "B": "2f6a359cc9ee09c9",
+      "C": "f901d2b3b9948881"
+    },
+    "6faab308a8566658": {
+      "A": "99162a45d808e89a",
+      "B": "6e2d775a41a2b9de",
+      "C": "81a4ab2b2d434593"
+    },
+    "70c1ee2abbdd41f7": {
+      "A": "35832fc2290e9f72",
+      "B": "139ee11035eb2e69",
+      "C": "1109693c678de8d5"
+    },
+    "71bdc60f637bf24f": {
+      "A": "49cf0aae1161412f",
+      "B": "a07c015adc577acf",
+      "C": "2ed61b80a5560662"
+    },
+    "7206dc4c6e56f4e8": {
+      "A": "6104f404d58289dc",
+      "B": "0a7562fbd2d873b7",
+      "C": "a1f720300a594a20"
+    },
+    "72f5adee574397bc": {
+      "A": "023c4d66e4ae9d49",
+      "B": "c527610aa8ed98ac",
+      "C": "63c26542032b2b83"
+    },
+    "74496989ad8cff7b": {
+      "A": "49cced4806de7a5a",
+      "B": "90a73eb982b212fe",
+      "C": "8e6316a5530e4767"
+    },
+    "77c2720db7d13838": {
+      "A": "d7c95723f4f8f86d",
+      "B": "a0e03a4b8fbebd25",
+      "C": "504d23083c043f52"
+    },
+    "77d45bde1bebf600": {
+      "A": "2e72d80ad1d36d64",
+      "B": "3430d8e0531cde39",
+      "C": "ce4a6deb7eb68aed"
+    },
+    "77efc914100828c9": {
+      "A": "52b8fdb4243fe13e",
+      "B": "228d0cb8ff0ea349",
+      "C": "d74f639a2ea64030"
+    },
+    "7ae59bbda1101eac": {
+      "A": "cff6679a28844448",
+      "B": "178abda456b118f7",
+      "C": "7a9b509631e037e9"
+    },
+    "7b9f12da79ecea7c": {
+      "A": "1ad6b45d6829641c",
+      "B": "a96fe19406e53b37",
+      "C": "34b744fb1c7d6f54"
+    },
+    "7bf355af212d2d15": {
+      "A": "97d059dd1c64d46a",
+      "B": "69a4fc57cc17dd0a",
+      "C": "c0e1cddcc0ef0d43"
+    },
+    "7ce6c191b38c4f7e": {
+      "A": "5ff2b983514ac139",
+      "B": "ddd42de00a16c92f",
+      "C": "a6375569aea5285f"
+    },
+    "7d9d2c5bac9b5747": {
+      "A": "936b541ecf15df43",
+      "B": "67577248bc4524dc",
+      "C": "3b8af65ff4bca8ee"
+    },
+    "7dfb6542e60de901": {
+      "A": "e0a7c5057e15ec92",
+      "B": "7efe0a4ecc24ec17",
+      "C": "cd7c994c8a3ac5d5"
+    },
+    "8171cd460aa7b7f5": {
+      "A": "cceb3407d272eb7c",
+      "B": "eeadd053778f7ed5",
+      "C": "c36ce37955ec5ed5"
+    },
+    "8246bf245d4d357a": {
+      "A": "174c9411885d0194",
+      "B": "4221d868bb4a24e8",
+      "C": "97b41aec7725a534"
+    },
+    "84abef0d3c18ebfd": {
+      "A": "36b12bcb278670b8",
+      "B": "2106c376f7a69123",
+      "C": "6fb9a93503d88916"
+    },
+    "84f895806f065c16": {
+      "A": "b5d938f6df93b443",
+      "B": "e010d92333c9dcf7",
+      "C": "34a38fefaf258d59"
+    },
+    "85ddae3725f2a679": {
+      "A": "edc4700dbb1e5f8a",
+      "B": "1fa7a699c958a40c",
+      "C": "3c968d62e0081d85"
+    },
+    "86d7e890e4351f9d": {
+      "A": "78aa17af27d10a55",
+      "B": "ecce6bd045d2476f",
+      "C": "dfa584501010f91a"
+    },
+    "878daf7d043a9f6c": {
+      "A": "88c23cd6b66addcc",
+      "B": "6f34b6ecc34da943",
+      "C": "2b78f99925e66645"
+    },
+    "893949183cba7426": {
+      "A": "3032cb771763328e",
+      "B": "9cecea69b08a0e8e",
+      "C": "3f91e5c339475352"
+    },
+    "8a4e7025a59f8f3f": {
+      "A": "51d6b13d67929e92",
+      "B": "5b532f3637a9d070",
+      "C": "39cdc434f22c1f5c"
+    },
+    "8ab54a253c1c02ce": {
+      "A": "b42879a348c4e936",
+      "B": "42dde2159f262c3a",
+      "C": "810f0404331aad6d"
+    },
+    "8c11652a89ac2628": {
+      "A": "b85a8f58078120b7",
+      "B": "93e2d3e8ee9d0476",
+      "C": "f0e919e650e320e2"
+    },
+    "90a8c2d5c4a3226a": {
+      "A": "10bcc648562f2de1",
+      "B": "c14d925e1646108a",
+      "C": "da4ea613f9d534e3"
+    },
+    "920879b1a4f95aaf": {
+      "A": "4e29c44ea3df8f3e",
+      "B": "e62ec3e098ca2994",
+      "C": "be9830e446266d5a"
+    },
+    "92e901e6b0bd95d0": {
+      "A": "e11c1d2cc1aacb20",
+      "B": "c3bd078edcb6b58b",
+      "C": "acdacac82dd60ab8"
+    },
+    "939897dee44fe5cc": {
+      "A": "334412661bce218b",
+      "B": "cba9ee7ef7069fca",
+      "C": "bf3cc1e252e2eb6b"
+    },
+    "9587731369e0128d": {
+      "A": "44281a05f3c00ba3",
+      "B": "bc718d4f85497169",
+      "C": "20e76cdbfc4afa17"
+    },
+    "9a73441ae651ac2c": {
+      "A": "bb150deceb076f2a",
+      "B": "094e1902954c399b",
+      "C": "4009d60f368b3fb7"
+    },
+    "9ca5fe796fa34d78": {
+      "A": "d92e7dc99886578b",
+      "B": "3167294307497050",
+      "C": "65db64b0da2899bd"
+    },
+    "9ef6223cf0a1bc74": {
+      "A": "bfcd70bc4d46442d",
+      "B": "b71bddcd60114b53",
+      "C": "18f85b548e189b84"
+    },
+    "9f32c93a42f235d2": {
+      "A": "b8e4f1f829bd317f",
+      "B": "31942bd7859f4cfe",
+      "C": "3e48c631a9607830"
+    },
+    "9f8d3d0a0aadd8ed": {
+      "A": "38ea0d611ba0f583",
+      "B": "d29bc40b71ff15d0",
+      "C": "6088de60daa2ee98"
+    },
+    "a0128e61783ab3f2": {
+      "A": "57b9933c4c8102eb",
+      "B": "ad2175589956e2cd",
+      "C": "9bfb0128944e8317"
+    },
+    "a0d7650908bfe1c7": {
+      "A": "0fb582e6c595ada6",
+      "B": "0d56158637dd73f0",
+      "C": "c57470dd93e1d92c"
+    },
+    "a461c8d188a1678f": {
+      "A": "9ebb5e674e3c0e37",
+      "B": "234147e2cf185df8",
+      "C": "3d01cdb44c565631"
+    },
+    "a60c0d38df723e83": {
+      "A": "4f5af793ec9a8269",
+      "B": "5366d6feb3ea5361",
+      "C": "023540ed5573d389"
+    },
+    "a62d1f22983a779e": {
+      "A": "659cce88fd5f8c59",
+      "B": "03baea23ca75e145",
+      "C": "9d5123e662fbce67"
+    },
+    "a72b901e77262e4e": {
+      "A": "2ce1b17af7f8da09",
+      "B": "be6fa700a4824078",
+      "C": "0cf83e2658cd4aa1"
+    },
+    "a8e201855a43c7d2": {
+      "A": "679d5e97430ffb12",
+      "B": "20829279ae35ee54",
+      "C": "d11cdf3e52c7d62a"
+    },
+    "a9a6b4ff4d1cefd6": {
+      "A": "f38a10004906f0de",
+      "B": "c3df017d76a1b3c2",
+      "C": "5a2b0b83b3a72384"
+    },
+    "aa420df7d4573197": {
+      "A": "5d74b097457421f3",
+      "B": "d219c4090e076f7e",
+      "C": "88e742ee9b5152a9"
+    },
+    "abaa8a4148def8d6": {
+      "A": "3ab2a19aa0fb4cc8",
+      "B": "4db4e420c9473c82",
+      "C": "580859cbdb46dbbc"
+    },
+    "ac4746378db0f0af": {
+      "A": "3b998b09d7755459",
+      "B": "81c658ff9eccc09b",
+      "C": "981863824b10d6a1"
+    },
+    "ac819d70f8d10286": {
+      "A": "cdfd580613fe2084",
+      "B": "67defa2a85a8eda7",
+      "C": "e5bdf5c71eefff17"
+    },
+    "b0f38307b6fa6948": {
+      "A": "e4c8898bd583e715",
+      "B": "e3037b192e085a2d",
+      "C": "ed5ccc3d9ede1f2f"
+    },
+    "b3d5487d18b01ee2": {
+      "A": "3840921a7b95f19b",
+      "B": "b160468bafe5a685",
+      "C": "1cdf459e4776ae0c"
+    },
+    "b62b600d461ed1f2": {
+      "A": "b58c04f117c1d5e4",
+      "B": "70cc6e0da34d8e18",
+      "C": "158e616141018ce1"
+    },
+    "b6556acc6a7a758b": {
+      "A": "43d27c20de9ec122",
+      "B": "77e9de2b3d6f2326",
+      "C": "6f6f4dc7e239adfe"
+    },
+    "b6b3a9cd2759c3ed": {
+      "A": "5d7c4b242f0c6de3",
+      "B": "2714e7e82f4d2268",
+      "C": "ec2d94d2b1b0133c"
+    },
+    "b6cdc4984145feab": {
+      "A": "ffd3b7959de84db3",
+      "B": "cb970bcaa424c6c3",
+      "C": "f282430a38690dfe"
+    },
+    "b75a7cc3cbd678ff": {
+      "A": "935a4c3c614c198c",
+      "B": "d1b764c72eb968b6",
+      "C": "daa7532795884ea8"
+    },
+    "b98e05dec4fb70fa": {
+      "A": "4495f4da55ad8103",
+      "B": "dc3abe827915bc3f",
+      "C": "c98f1f0dc2517893"
+    },
+    "bb385cb78c773e80": {
+      "A": "2e57753dbc5ad587",
+      "B": "8d998bce29148c27",
+      "C": "a1eff3492b2096e9"
+    },
+    "bb66c9b6f37cac1e": {
+      "A": "b18341ff173a9e4b",
+      "B": "cf13d70c0ee7305b",
+      "C": "09493fb9c9cde096"
+    },
+    "bcce8aa58fe339de": {
+      "A": "61abc10d9ea61a97",
+      "B": "a0c57ac9c7f80759",
+      "C": "ef34f2270fb8d6e2"
+    },
+    "bd070def03c800bc": {
+      "A": "139625966356c9bc",
+      "B": "1b3c7bd8286aa60f",
+      "C": "33bc6a469ed2c21e"
+    },
+    "bea5fe430b322a98": {
+      "A": "93ff054effb4121f",
+      "B": "da5d1261ca0d8086",
+      "C": "784e673de8719493"
+    },
+    "bf354f4b12568e84": {
+      "A": "d5fa026fea6cf8de",
+      "B": "6c156b3f085b353a",
+      "C": "db9b3426de5396ee"
+    },
+    "bf449769cf1d6af3": {
+      "A": "b1497201cd5be1d0",
+      "B": "8916f00bde377080",
+      "C": "789de4156901955c"
+    },
+    "bf70ccbc3671c16a": {
+      "A": "0103acfb6db8e3bd",
+      "B": "f331d6ff6b8961ae",
+      "C": "3858945ab44a5ffd"
+    },
+    "c0a99791b996b1ea": {
+      "A": "cf58840f055b14ea",
+      "B": "8b8e188363f22a22",
+      "C": "ecddfbe8ec688345"
+    },
+    "c140bd552b07b4e5": {
+      "A": "521bdbe2a8e68921",
+      "B": "554c785ea41709ca",
+      "C": "1cdf0e1dcfe6e5c7"
+    },
+    "c176a2e11c2b8ce1": {
+      "A": "e2de3b42f6a89c2a",
+      "B": "1c1eacda59ce506e",
+      "C": "e9ec4aaed440eeda"
+    },
+    "c393883a446432dd": {
+      "A": "06d3c93191afac9a",
+      "B": "7879ef415c6f545f",
+      "C": "bdab4e665cfbfe59"
+    },
+    "c46a6385e47d5691": {
+      "A": "990c654255e19121",
+      "B": "a79a9e000f8105ab",
+      "C": "4f533c658480c8f8"
+    },
+    "c580c93ae6b025b6": {
+      "A": "2720014399a6996c",
+      "B": "16c19b4a1f50ea73",
+      "C": "192a05ba343e70ac"
+    },
+    "c584da4f4eecfa57": {
+      "A": "b80341253605e99e",
+      "B": "149e6121d632f272",
+      "C": "97753f05611ddc1f"
+    },
+    "c5ab6386178fb4c5": {
+      "A": "f59c3ef7c45eb007",
+      "B": "fe9c95d5b555800a",
+      "C": "ef3212380d7322b5"
+    },
+    "c5d440613952326a": {
+      "A": "d844278f7b0c2416",
+      "B": "576b4c8ed2e094d6",
+      "C": "020402a8934a272e"
+    },
+    "c64a55fe899614b8": {
+      "A": "c685a78bbc2fbe6c",
+      "B": "cb5d7bc96439be71",
+      "C": "51562454df511329"
+    },
+    "c9194fdc4b7efafd": {
+      "A": "2f5bbdc6b9a735c8",
+      "B": "c919cb35a5b7ef94",
+      "C": "3d8dd7efcd64bd53"
+    },
+    "ca48db51a38c7467": {
+      "A": "4224a89633f09f4f",
+      "B": "dc62cc6a642de6cb",
+      "C": "579a39f08d5a3a3c"
+    },
+    "cb2a09187a086593": {
+      "A": "3071dd5d3ba51766",
+      "B": "6bf4365c7331eb77",
+      "C": "57e65183c003116b"
+    },
+    "d08c3a1af9787d6e": {
+      "A": "b7b1a4bd9b32ce2e",
+      "B": "e440c5afbed1570d",
+      "C": "7f758b9ba8790e08"
+    },
+    "d20cc99dfcad0520": {
+      "A": "df84f432bd67073b",
+      "B": "45024970002e5791",
+      "C": "907dda67dcd68dd4"
+    },
+    "d23ecb828bffd8b7": {
+      "A": "458a621107549ea1",
+      "B": "6d0fbe32d9aa31b6",
+      "C": "4f22c3c4dc7d316f"
+    },
+    "d35c7b3cbaae8ac5": {
+      "A": "c54109e885816532",
+      "B": "195080bf1bef2eeb",
+      "C": "f21964eef0caaf75"
+    },
+    "d4f4ac70bfa7cb7f": {
+      "A": "55b6a2f7303296c5",
+      "B": "ee8b154a63c6dfbc",
+      "C": "52c3d25db41cf0b6"
+    },
+    "d9d94e4c2d0d8b40": {
+      "A": "8347e774fdb8d370",
+      "B": "f1857d1fd8fc3c88",
+      "C": "a9dcee5e6ec5cdd6"
+    },
+    "dbe888630c03301b": {
+      "A": "a9228001e56ce50f",
+      "B": "c9f1124e0790f791",
+      "C": "fec5334efcda0667"
+    },
+    "dcdc3cc2b3b8e2b3": {
+      "A": "c5a7b96e9a0e2376",
+      "B": "a0e393c7e079fe08",
+      "C": "dcf2b90e769111fa"
+    },
+    "dd710c23c0e148a8": {
+      "A": "acf17b397828fabb",
+      "B": "3c1a3adeb3ef6ca7",
+      "C": "f40fbf66d31d61fa"
+    },
+    "dd7cf2c60ab5e530": {
+      "A": "62bedb4f0f9d6b17",
+      "B": "9382cb6cd09d01ba",
+      "C": "885364c75cd9da77"
+    },
+    "de7af044f08e1ef6": {
+      "A": "5e0202c02d508d7f",
+      "B": "df5f5a97f421482a",
+      "C": "dc8629aab363aa6d"
+    },
+    "deb56b8fa3fc51ea": {
+      "A": "e3d59a44bb55f326",
+      "B": "2d71dbca473dc55c",
+      "C": "bb7df5cfaa09a7de"
+    },
+    "e0eb42c9e3409d46": {
+      "A": "69bb0fef9c780522",
+      "B": "ca273d02af61c765",
+      "C": "679dfd3ca3fda3de"
+    },
+    "e2396b82a6a83139": {
+      "A": "5a4580db11df575e",
+      "B": "7abb92fae006a891",
+      "C": "52592c831fc28c63"
+    },
+    "e3655f6106e95d57": {
+      "A": "527c1e20730b365e",
+      "B": "75152b7dc4c4c90e",
+      "C": "284bee35015320eb"
+    },
+    "e5dac06c054b4ebc": {
+      "A": "9ec811aa9efb127f",
+      "B": "f71347ba827aba77",
+      "C": "0f24e091d10cb3e5"
+    },
+    "e6a65bd502255732": {
+      "A": "e1d513866160e638",
+      "B": "c89a366112f2b876",
+      "C": "92af38c32d11e66d"
+    },
+    "ea0c7fe121f19e5c": {
+      "A": "364dcde5c10f79cc",
+      "B": "cfa555e911ccd732",
+      "C": "4538e40c14bc1b3e"
+    },
+    "ee009b1abfd6a794": {
+      "A": "e5136d28c4535a91",
+      "B": "d9378d5e3270ed7a",
+      "C": "96137e7daf2e2af0"
+    },
+    "ee38c2b065b9e35c": {
+      "A": "a11ee96867783c10",
+      "B": "e37c3e7ba4803c1b",
+      "C": "d7fcddb75c1fd6cf"
+    },
+    "f038b357267f4dfe": {
+      "A": "bbf574abeb7c3cfc",
+      "B": "f02a62511694acca",
+      "C": "06cada06ba854e9e"
+    },
+    "f0aaabac88809148": {
+      "A": "eb05af53f084f0a3",
+      "B": "6373b8dc24cc25f9",
+      "C": "e79651c373dc88ce"
+    },
+    "f0baf4cd6c73719d": {
+      "A": "7a6de50b73c0017d",
+      "B": "1ca1f4a63aa7d863",
+      "C": "ae4a0aea0d065bcd"
+    },
+    "f110e6efdd81cbbe": {
+      "A": "4f19f095fcac3232",
+      "B": "5e9e44d6fb7487d6",
+      "C": "07a6a33644243331"
+    },
+    "f27ebe2114690ed2": {
+      "A": "ce35420649d1df3f",
+      "B": "1a3d6a5235fe9de0",
+      "C": "d077a861a80774d5"
+    },
+    "f45078832232ed8f": {
+      "A": "e458ac88567e8dd0",
+      "B": "99075a51cc0a08e8",
+      "C": "c08e792791a2b171"
+    },
+    "f5264a83267f1069": {
+      "A": "d8843ce07d3ee6e9",
+      "B": "06ed5d4595bc38e2",
+      "C": "b2183321cc2bfdd5"
+    },
+    "f6717192d2080639": {
+      "A": "a8a24ad5a8287197",
+      "B": "865f960c2a394e6e",
+      "C": "e21ad600b99ca8bb"
+    },
+    "f85e71c9ea1bd64d": {
+      "A": "d080f748b5d966c6",
+      "B": "28bf005bbeb818f0",
+      "C": "b3888bbd9dda050b"
+    },
+    "f968cb141b5039c7": {
+      "A": "aebf4ea0166b31d7",
+      "B": "d59fe297f2d0618f",
+      "C": "1eab6b710fcc9456"
+    },
+    "fa1514abd787c0f7": {
+      "A": "d9954ac958989777",
+      "B": "3e189c223bfa4b36",
+      "C": "e28f070a77262c3c"
+    },
+    "fd5ca6ece17f0eb6": {
+      "A": "12542ffd2cf3fcb6",
+      "B": "b05a62ebd143a6e5",
+      "C": "4bb83fbd7d19e8f3"
+    },
+    "fd74a72c95e36e0f": {
+      "A": "5e2da8a68f35b382",
+      "B": "d49025aac986f6b4",
+      "C": "886cb7fbf0173bd5"
+    }
+  },
+  "tier_floor": {
+    "min_cohorts_per_root": 7,
+    "min_tier_share": 0.15,
+    "possible_counts": {
+      "t1": 540,
+      "t2": 540,
+      "t3": 540
+    },
+    "realized_counts": {
+      "t1": 527,
+      "t2": 511,
+      "t3": 318
+    },
+    "shares": {
+      "t1": 0.975925925925926,
+      "t2": 0.9462962962962963,
+      "t3": 0.5888888888888889
+    }
+  },
+  "vocabulary": {
+    "atomic_props": [
+      "grant0",
+      "grant1",
+      "idle",
+      "busy",
+      "full",
+      "error"
+    ],
+    "events": [
+      "req0",
+      "req1",
+      "rel0",
+      "rel1",
+      "tick",
+      "reset"
+    ]
+  }
+}

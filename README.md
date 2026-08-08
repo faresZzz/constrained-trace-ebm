@@ -1,16 +1,109 @@
-# mini-kona
+# constrained-trace-ebm
 
-> Kona-inspired energy-based verifier for state-machine reasoning: an EBM scores the validity of finite-state-machine traces under formal constraints, with symbolic verification as ground truth.
+**Energy-Based Verification and Repair of Constrained State-Machine Traces.**
+Inspired by the public framing of [Logical Intelligence's Kona](https://logicalintelligence.com/kona-ebms-energy-based-models)
+energy-based reasoning model, with symbolic verification as ground truth.
 
-## Motivation
+A learned energy `E_θ(spec, trace)` reads a finite-state machine's transition table and its temporal
+specification as **inputs**, and scores execution traces: low energy for valid traces, high energy for
+traces that violate a constraint. Because the energy is a sum of per-step terms it also points at
+*where* the trace went wrong; because it is differentiable in a relaxed event space, a faulty trace
+can be **repaired by gradient descent** — with an exact symbolic checker verifying every repair.
 
-What problem this addresses and why it matters. For research-signal repos, state the
-question and link it to the relevant literature (cite papers here — do **not** commit PDFs).
+The concrete testbed is the control logic of small hardware IP blocks: a two-master bus arbiter, a
+valid/ready handshake interface, and a bounded FIFO. All three are written from scratch and entirely
+synthetic. A trace is a simulation; the natural picture is a waveform with the per-cycle energy
+plotted underneath it.
+
+> **Status — phase 1 of 6.** The ground-truth core is built and tested; the measurement protocol is
+> declared but has not yet reached the `pre-registration` tag. **No learned results exist yet.**
+> Every number in *Predictions* below is a target, not a measurement, and is marked as such.
+
+## Motivation — why a learned energy, when an exact checker exists?
+
+This is the question the project is built around, and the honest answer is narrower than the
+attractive one.
+
+There are three ways to score a trace against a specification:
+
+| | What it is | Cost |
+|---|---|---|
+| **L1** exact, non-differentiable | the symbolic checker: derive states from events, run the property monitors | linear |
+| **L2** exact, **differentiable** | propagate the **joint** (FSM state × product-monitor state) law under a relaxed event distribution; satisfaction probability by forward algorithm | polynomial, under declared bounds |
+| **L3** learned, spec-conditioned | `E_θ(spec, trace)` — the object of study | one forward/backward pass |
+
+An earlier draft of this project claimed L3 generalises where the exact methods cannot. **That was
+false.** The property grammar is fixed and small, so a *generic* monitor compiler handles every
+specification expressible in it — L1 and L2 generalise perfectly across the grammar.
+
+What L3 actually offers, stated as narrowly as it deserves: given an exact dynamics rollout, it
+**amortises the property-monitoring and satisfaction computation** into a single pass from the raw
+property encoding, and **induces that computation from examples** instead of being handed the
+compiler. That is a neural-algorithmic-reasoning question, and it is the real content here. L2 is
+kept as an **exact-objective control** — not a skyline, since an exact objective is not the easiest
+one to optimise, and a smoother learned surrogate may descend better than the exact one.
+
+### Verification, and then planning
+
+A goal is written in the same property language as the constraints — `Reach(props, k)`, "some state
+within `k` steps satisfies every prop in `props`" — occupying one more slot, flagged `goal` instead
+of `constraint`. `props` is a frozenset just as in `Never`, of which `Reach` is the temporal dual.
+It therefore reaches the model through exactly the channel the constraints use: no goal-conditioning
+mechanism, no architecture change.
+
+That turns the same machinery into a small, exactly-verifiable instance of energy-based planning:
+
+| | here |
+|---|---|
+| world model | the finite-state machine — **known and exact**, so a planning failure cannot be blamed on a learned model |
+| cost | `E_θ(spec, trace)`, with constraints *and* goal read as inputs |
+| planner | gradient descent on the relaxed action sequence |
+| certification | the exact symbolic checker |
+| optimality reference | exact product-automaton search, returning the **shortest** valid plan |
+
+That last row is what makes the result a planning result rather than a validity score: success is
+reported together with how far the produced plan is from the optimal one. And because the dynamics
+are exact, this setting isolates one half of a question the model-based RL literature usually cannot
+separate — *is gradient planning hard because of the model, or because of the cost?* Here only the
+cost is learned. The sibling project `structured-latent-dynamics` isolates the other half.
+
+Goals are generated so that they are not free: a goal satisfied by the initial state, by a
+two-step trace, or by doing nothing is rejected, and **at least one shortest goal-reaching plan must
+violate a safety constraint**, so the planner has to work around it.
+
+Related background: energy-based learning ([LeCun et al. 2006](http://yann.lecun.com/exdb/publis/pdf/lecun-06.pdf)),
+gradient descent on relaxed structured outputs ([SPEN, Belanger & McCallum 2016](https://arxiv.org/abs/1511.06350)
+— prior art on this inference mechanism, discussed in [docs/positioning.md](docs/positioning.md)),
+and energy minimisation as planning ([LeCun 2022](https://openreview.net/forum?id=BZ5a1r-kVsf)).
 
 ## Architecture
 
-The core design: main components, data flow, and the key idea. One small diagram or a
-short bullet breakdown is enough.
+```
+FSM family + properties  ──►  exact symbolic oracle (L1)  ──►  labels + violating step
+        │                              ▲
+        ├──► positive traces           │ verifies every generated negative
+        └──► negatives, 3 hardness     │ and every attempted repair
+             tiers (T1/T2/T3)          │
+                     │                 │
+                     ▼                 │
+     soft rollout ──► (spec, trace) ──► E_θ = Σ_t Σ_p e_{t,p} ──► detection
+          │                                      ├──────────────► argmax_t e_t   (localisation)
+          └──► L2 exact differentiable  ─────────┴──────────────► ∇E_θ           (gradient repair)
+               objective (control)
+```
+
+Negatives are graded, and every metric is reported per tier — the tiers *are* the experiment:
+
+| Tier | Construction | What it tests |
+|---|---|---|
+| **T1** | an event undefined from the current state | table lookup |
+| **T2** | every event legal, the path reaches a forbidden state | reachability |
+| **T3** | every event legal, no forbidden state, a bounded-response deadline (`k ≥ 4`) is missed | **whole-trace reasoning** — a 2-step window cannot see it |
+
+Every FSM family carries both a reachable forbidden state and a legally violable deadline, so all
+three tiers exist in every family and the tier is never confounded with the family. Every T2/T3
+negative is paired with a positive built from the same steering procedure, so a model cannot separate
+them by recognising the generator's fingerprint instead of doing the deadline arithmetic.
 
 ## Usage
 
@@ -19,20 +112,87 @@ A virtual environment (managed by `uv`) must always be used.
 ```bash
 uv venv && source .venv/bin/activate
 uv pip install -e ".[dev]"
-# minimal command to reproduce the main result
+pytest -q
+ctebm data --seed 0
 ```
 
-## Results
+Tests follow a two-sided contract: each changed behavioural unit has an independently known positive
+result and a falsifying or rejected case at the boundary it is meant to enforce. This prevents a
+test from passing merely because the implementation accepts every input or ignores its verdict.
 
-Headline numbers/curves and how to reproduce them. Keep figures under `reports/figures/`
-or `assets/`, lightweight. Weights/data are **not** in the repo — link a release or give
-download instructions.
+## Results and pre-registered predictions
+
+**There are no results yet** — the learned model does not exist. What follows are targets declared
+for freezing before any run; the `pre-registration` tag is created at M3. Decision rules —
+estimand, metric, minimum effect, confidence method, resampling unit, alpha, success inequality —
+are in [PROTOCOL.md](PROTOCOL.md) §3. The resampling unit is the held-out FSM root
+(`fsm_hash`), not a specification, trace, or optimiser seed.
+
+| # | Prediction | Falsification | Status |
+|---|---|---|---|
+| C1 | separates valid from invalid on **structurally unseen** specifications, beyond an event-only control | at the bar ⇒ *structural generalisation failed*; the cause is not asserted without an ablation | ⬜ not measured |
+| C1-int | the score tracks the **property encoding**: with the FSM held identical and only the properties swapped, the within-spec ranking flips | at the hurdle ⇒ the score does not track the properties | ⬜ not measured |
+| C2 | per-step energies localise the violation witness **beyond a tier-and-horizon position prior** | does not beat that prior ⇒ no localisation signal | ⬜ not measured |
+| C3 | on T3, global scoring beats a local-window arm differing **only** by receptive field | local wins or ties ⇒ global scoring showed no advantage under this protocol | ⬜ not measured |
+| C4 | gradient repair of oracle-invalid traces within a fixed edit budget | below the bar, or edits far above the optimum ⇒ the landscape does not support repair | ⬜ not measured |
+| C5 | at equal forward-equivalent budget, gradient repair beats random and CEM search, **for the margin-trained energy** | the literature's default expectation at long horizon is the opposite; a negative result is published | ⬜ not measured |
+| C6 | from the prior alone, gradient descent **plans**: it produces an action sequence reaching a declared goal without violating any constraint, and near-optimally | goal unreached, or plans far longer than the exact shortest plan ⇒ the learned cost does not support planning at this budget | ⬜ not measured |
+
+C5 is deliberately scoped to the margin-trained energy. Two architectures that would be the natural
+rescue attempts if it fails — training end-to-end through the unrolled optimiser, and an input-convex
+energy — are **named in advance in [ISSUES.md](ISSUES.md) and were not run**. A negative C5 therefore
+means *this energy, trained this way, does not support gradient repair better than sampling* — not
+that gradient-based repair fails in general. The L2 exact-objective control is what distinguishes the
+two: if gradient descent succeeds on the exact objective and fails on the learned one, the failure is
+in the learned landscape rather than in the problem's geometry.
+
+No measured result is reported yet. Thresholds and metrics are not moved after the fact; any protocol
+revision is a visible commit explaining why. If a measurement contradicts the premise of this
+repository, it is published as measured.
 
 ## Limitations
 
-Honest scope: what it does not do, known failure modes, what would come next. A clear
-limitations section signals scientific maturity.
+Stated up front, because several of them were mistakes caught during an adversarial review of the
+plan, and the correction path is visible in [SAME-PAGE-LOG.md](SAME-PAGE-LOG.md).
+
+- **Results are scoped to a sub-grammar.** Generated specifications use `Never` and `RespondWithin`
+  only; `NextImplies` is excluded this cycle.
+- **Toy scale**: at most 10 minimal states, horizons in `{14, 22, 30}`, bounded property count and
+  deadline length (`k ≤ 10`).
+- **The exact methods generalise across the whole bounded grammar.** L3's contribution is
+  amortisation and induction from data, not a capability L1 and L2 lack.
+- **The exact planner is unbeatable at this scale.** C6 never claims better planning: the
+  product-automaton search is exact and takes milliseconds. The claim is that a *learned,
+  spec-conditioned cost* supports gradient planning at all, and by how much it falls short of the
+  known optimum.
+- **L2 is a control, not a bound** — a smoother learned energy may optimise better than the exact one.
+- **The inference mechanism is prior art** (SPEN, 2016). The differentiators — sequential traces under
+  temporal properties, the specification as a per-instance input, an exact oracle — are real but
+  narrow.
+- **Localisation is not free.** Under global supervision the allocation of the summed energy across
+  steps and properties is mathematically unidentifiable; it is measured as a diagnostic, not claimed
+  as a property of the architecture. Property-axis localisation is out of scope this cycle.
+- **Gradients are not unique to an energy** — a differentiable classifier's logit yields them too,
+  which is why one is included as a control arm.
+- **The repair arms do not search identical spaces.** All are judged on snapped candidates from the
+  same Hamming ball, but the gradient arm's soft iterates are not confined to it.
+- **Exact dynamics removes learned-model exploitation, not off-manifold behaviour of the learned
+  energy.**
+- **No diffusion baseline**, though it is the nearest architectural competitor; no
+  autoregressive-transformer baseline. All declared in
+  [ISSUES.md](ISSUES.md) rather than omitted silently.
+- **C5 may simply fail**, and would be published as such.
+
+## Documents
+
+| File | What it is |
+|---|---|
+| [PLAN.md](PLAN.md) | the plan: claims, model design, rocks and their proofs |
+| [PROTOCOL.md](PROTOCOL.md) | the frozen measurement contract: bounds, decision rules, controls, budgets, registries |
+| [docs/positioning.md](docs/positioning.md) | why an energy and not SAT/planner/transformer/diffusion/neuro-symbolic; the CRF and Hopfield objections; SPEN as prior art |
+| [ISSUES.md](ISSUES.md) | everything deliberately deferred, and why |
+| [SAME-PAGE-LOG.md](SAME-PAGE-LOG.md) | the adversarial plan review: 150 findings across 7 rounds, none rejected |
 
 ## License
 
-<!-- Choose per project, e.g. MIT or Apache-2.0, and add a LICENSE file. -->
+MIT — see [LICENSE](LICENSE).

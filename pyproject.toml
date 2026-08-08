@@ -10,12 +10,18 @@
 #   from your_project_name import ...
 
 [project]
-name = "mini_kona"
+name = "constrained_trace_ebm"
 version = "0.1.0"
 description = "Kona-inspired energy-based verifier for state-machine reasoning: an EBM scores the validity of finite-state-machine traces under formal constraints, with symbolic verification as ground truth."
 requires-python = ">=3.12"
 dependencies = [
-  # "numpy",
+  "numpy",
+  "torch",
+  "matplotlib",
+  "igraph==1.0.0",
+  "dfa>=4.7.1,<5",
+  "scipy>=1.18.0",
+  "networkx>=3.6.1",
 ]
 
 [project.optional-dependencies]
@@ -23,6 +29,9 @@ dev = [
   "pre-commit>=3.7",
   "pytest",
 ]
+
+[project.scripts]
+ctebm = "constrained_trace_ebm.cli:main"
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]
