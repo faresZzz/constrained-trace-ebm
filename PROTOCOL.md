@@ -539,6 +539,76 @@ still run and published. The coupling contract and causal decoy balance remain i
 so C3 is reported as descriptive only; this is a pre-declared design consequence, not a surprise
 failure.
 
+### 4.6 Encoder architecture and shared tuning grid (declared 2026-08-09, post-tag)
+
+**Why this is a post-tag revision, stated plainly.** §4.2 and §4.3 require every control to share "the
+same tuning grid" and "the same encoder family, capacity" as the main arm. Neither the grid nor the
+architecture was ever written down, which made that equality unverifiable — the `pre-registration`
+tag was posted on 2026-08-08 with both still open, and it should not have been. They are declared
+here, under rule R1's requirement of a visible commit stating what changed and why.
+
+**What this does and does not cost.** No L3 model exists, no training has run, and no result of any
+kind has been produced — so nothing declared here can have been influenced by an outcome, which is
+the substance the pre-registration is meant to protect. What is lost is the cleanliness of the audit
+trail: a reader must now check two artefacts (the tag, and this revision) instead of one.
+
+#### Architecture (O3-ARCH)
+
+A **non-causal Transformer encoder**. Fixed here:
+
+| | |
+|---|---|
+| layers | 4 |
+| `d_model` | 128 |
+| heads | 4 |
+| `d_ff` | 256 |
+| dropout | 0.1 |
+| positional | learned absolute embeddings over `T_MAX = 30` |
+| output | linear head emitting `e_{t,p}` per step `t` and property slot `p` |
+| pooling | `Σ_t`, unchanged across every arm (§4.3) |
+| target size | **< 1,000,000** parameters; verified and recorded before the first training run |
+
+**The deciding argument is C3, not performance.** §4.3 requires the local-window control to be
+identical to the global arm in encoder, aggregation, positional inputs, loss and capacity, with the
+**only** difference being a receptive-field mask. A recurrent encoder cannot satisfy that: recurrence
+sees the whole prefix by construction, so a "local" variant would be a *different architecture*, and
+the comparison C3 rests on would be confounded by more than the mask. A dilated convolutional encoder
+fails for the neighbouring reason: shrinking the receptive field changes depth, hence capacity. In an
+attention encoder the local window **is** a mask — same weights, same shapes, same parameter count,
+same optimiser — so §4.3's "only difference" is literally true rather than approximately true.
+
+The C3 mask is a band of width 3: position `t` attends to `{t-1, t, t+1}` and nothing else.
+
+The C1 event-only control (§4.2) uses the same encoder with the state-marginal and specification
+inputs removed. Because that removes embedding parameters, `d_ff` is adjusted for that arm alone to
+land inside §4.2's **±5 %** capacity band, and both counts are recorded in the frozen config. No other
+axis differs.
+
+#### Shared tuning grid (O3-GRID)
+
+A **minimal factorial grid, 8 configurations, identical for every arm** — global, event-only and
+local-window:
+
+| axis | values |
+|---|---|
+| learning rate | `{3e-4, 1e-3}` |
+| weight decay | `{0.0, 1e-2}` |
+| margin | `{0.5, 1.0}` |
+
+A factorial product is chosen over a hand-picked list of named configurations because the requirement
+is **equality across arms**, not coverage. A product is identical across arms by construction and can
+be checked at a glance; a curated list has to be kept in step by hand, in the same order, in three
+places.
+
+- **Selection metric**: paired ranking accuracy on the **dev** split, the same metric for every arm.
+- **Tie-break**, deterministic and declared in advance: lowest learning rate, then lowest weight
+  decay, then lowest margin.
+- **Every arm runs all 8 configurations.** Selecting a different number per arm would silently
+  advantage whichever arm got more attempts.
+- **No structural-test-split quantity is read at any point during tuning** (rule R9).
+- The chosen configuration, the full grid, both parameter counts and the config hash are recorded in
+  the frozen training config before the first training run.
+
 ## 5. Relaxation protocol (hard/soft consistency)
 
 **Temperature-scaled softmax over event logits**, `τ ∈ {1.0, 0.5, 0.25, 0.1}`, chosen for its single
