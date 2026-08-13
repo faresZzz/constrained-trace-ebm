@@ -171,6 +171,25 @@ that gradient-based repair fails in general. The L2 exact-objective control is w
 two: if gradient descent succeeds on the exact objective and fails on the learned one, the failure is
 in the learned landscape rather than in the problem's geometry.
 
+> ### The model reads the specification — the repository's first clear positive
+>
+> On **T3** — the tier whose violation is a *missed bounded-response deadline*, and therefore the one
+> tier that cannot be decided without reading a `RespondWithin` — scrambling the
+> specification-property channel between rows drops detection from **0.5972 to 0.5439**, marginally
+> *below* the frozen collapse band of `0.544759`, i.e. down to the event-only control's level.
+> Scrambling the **dynamics** channel instead **raises** T3, by +0.032 / +0.049 / +0.053. Every
+> effect is consistent in sign across all three checkpoints.
+>
+> The specification channel is not decoration. On the tier that needs it, removing it **destroys**
+> detection; on that same tier the dynamics channel is mildly **misleading**. This is the first
+> measurement in this repository showing the learned energy using its specification input for what
+> the input is for.
+>
+> **Status, stated once**: measured in R-c ([`attribution-results.md`](docs/attribution-results.md)),
+> **exploratory and post-hoc**. The pre-registered statistic was the overall median, whose reading
+> was `partial`. This carries no threshold and gates no claim. It is reported as a result because the
+> effect is large, directional and seed-consistent — not because it was declared in advance.
+
 **What C1 does not establish, scoped in advance.** [PROTOCOL.md](PROTOCOL.md) §4.2 says it before the
 measurement: beating the event-only control shows the model uses *more than event statistics*, and
 "the property-specific evidence comes from **C1-int**, not from C1". C1-int is exactly the half that

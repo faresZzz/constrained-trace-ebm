@@ -483,6 +483,25 @@ caption, slide, or summary table:
    recorded here, in the frozen contract, rather than in a working log, because a disclosure filed
    somewhere unread is not a disclosure.
 
+> ### The model reads the specification — the repository's first clear positive
+>
+> On **T3** — the tier whose violation is a *missed bounded-response deadline*, and therefore the one
+> tier that cannot be decided without reading a `RespondWithin` — scrambling the
+> specification-property channel between rows drops detection from **0.5972 to 0.5439**, marginally
+> *below* the frozen collapse band of `0.544759`, i.e. down to the event-only control's level.
+> Scrambling the **dynamics** channel instead **raises** T3, by +0.032 / +0.049 / +0.053. Every
+> effect is consistent in sign across all three checkpoints.
+>
+> The specification channel is not decoration. On the tier that needs it, removing it **destroys**
+> detection; on that same tier the dynamics channel is mildly **misleading**. This is the first
+> measurement in this repository showing the learned energy using its specification input for what
+> the input is for.
+>
+> **Status, stated once**: measured in R-c (`docs/attribution-results.md`),
+> **exploratory and post-hoc**. The pre-registered statistic was the overall median, whose reading
+> was `partial`. This carries no threshold and gates no claim. It is reported as a result because the
+> effect is large, directional and seed-consistent — not because it was declared in advance.
+
 **On attribution.** §3 forbids causal attribution without an ablation that identifies the cause. That
 ablation was authorised, declared in full — design, permutation, and numeric reading bands — **before
 it was run**, and executed without retraining, without a new checkpoint, and without touching a

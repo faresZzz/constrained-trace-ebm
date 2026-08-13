@@ -271,6 +271,25 @@ control shows the model uses more than event statistics, and "the property-speci
 from C1-int, not from C1". C1-int is the half that failed. The 0.248 gain is not evidence of
 property-specific reasoning, and must not be cited as such.
 
+> ### The model reads the specification — the repository's first clear positive
+>
+> On **T3** — the tier whose violation is a *missed bounded-response deadline*, and therefore the one
+> tier that cannot be decided without reading a `RespondWithin` — scrambling the
+> specification-property channel between rows drops detection from **0.5972 to 0.5439**, marginally
+> *below* the frozen collapse band of `0.544759`, i.e. down to the event-only control's level.
+> Scrambling the **dynamics** channel instead **raises** T3, by +0.032 / +0.049 / +0.053. Every
+> effect is consistent in sign across all three checkpoints.
+>
+> The specification channel is not decoration. On the tier that needs it, removing it **destroys**
+> detection; on that same tier the dynamics channel is mildly **misleading**. This is the first
+> measurement in this repository showing the learned energy using its specification input for what
+> the input is for.
+>
+> **Status, stated once**: measured in R-c ([`attribution-results.md`](docs/attribution-results.md)),
+> **exploratory and post-hoc**. The pre-registered statistic was the overall median, whose reading
+> was `partial`. This carries no threshold and gates no claim. It is reported as a result because the
+> effect is large, directional and seed-consistent — not because it was declared in advance.
+
 **Why C1-int failed — the attribution ablation.** §3 forbids asserting a cause without an ablation
 that identifies it, so one was declared in full before being run and executed without retraining:
 the same 90 rows, the same three checkpoints, the specification-property channel permuted between
@@ -646,6 +665,11 @@ cycle is plotted as it is. README rewritten from this plan, measured numbers onl
 - Correctness > honesty > readability > speed. Metrics, thresholds and scope are never moved after the
   fact; any protocol revision is a visible commit explaining why.
 - Decision rules git-tagged `pre-registration` before the core runs; calibration is train/dev-only.
+- **A pre-registration lives in a COMMITTED path, never in `_private/`.** Its commit *is* its
+  timestamp: a declaration git never sees carries no verifiable ordering and destroys exactly the
+  guarantee it claims to offer. Learned the hard way on 2026-08-13 — the cycle-2 declaration was
+  first written into `_private/plans/`, which is gitignored, and had to be moved to
+  `docs/attribution-prereg.md` before it meant anything.
 - Figures regenerated from `results/`, never by retraining.
 - Public artifacts in **English**; internal governance in French.
 - `uv` venv, `src/` layout, no `sys.path` manipulation.
