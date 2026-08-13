@@ -448,15 +448,16 @@ not "the families were too easy". No causal attribution without an ablation that
 
 **Why this section is a post-tag addition, stated plainly.** §3 fixes the decision rules; it does not
 fix how a *result* must be reported once measured. C1 cleared its floor by 0.022207 and C1-int failed
-below its own null — two outcomes that are easy to summarise misleadingly, in opposite directions.
+at the null of a coherent specification-blind scorer — two outcomes that are easy to summarise
+misleadingly, in opposite directions.
 **Nothing below changes an estimand, a threshold, an inequality, a resampling unit, alpha, or a
 minimum effect.** Every number in §3 is untouched. What is added is a reporting obligation, and it
 was written *after* the numbers precisely because it constrains how those numbers may be quoted.
 
 | Claim | Outcome | The numbers |
 |---|---|---|
-| **C1** | **held, thin margin** | `LB 0.772207 > max(0.75, 0.544759) = 0.75`, margin **0.022207**; point gain **0.247956 ≥ 0.10** |
-| **C1-int** | **failed** | `LB 0.0` against the 0.50 hurdle; double-flip rate **0.03333**, below the 0.25 random null |
+| **C1** | **held, thin margin** | `LB 0.772207 > max(0.75, 0.544759) = 0.75`, margin **0.022207**; point gain **0.247956 ≥ 0.10**. ⚠️ **Under-training runs against this arm** — all three `global` checkpoints peak at the **last evaluated step** (`best_step = 1500/1500`) — so **the margin is more likely understated than inflated** (§3.2b–c). |
+| **C1-int** | **failed** | `LB 0.0` against the 0.50 hurdle; double-flip rate **0.03333**, at the null of a coherent specification-blind scorer (0), slightly above it — see §3.2(a) |
 
 Three statements are **mandatory** wherever these results are reported — abstract, README, figure
 caption, slide, or summary table:
@@ -509,6 +510,78 @@ so "movement is unaligned rather than sign-inverted" is *consistent with* the da
 **(c)** The permutation was run on the 90 intervention rows only. Extending the conclusion to C1's
 detection performance is an inference from the shared encoder and shared channel, **not a second
 measurement**; `detection.csv` was not permuted.
+
+### 3.2 Three dated precisions on the measured outcomes (recorded 2026-08-13, after §3.1)
+
+**§3 is unchanged. No estimand, threshold, inequality, resampling unit, alpha or minimum effect
+moves.** C1-int's hurdle remains **0.50** and the failure against it remains unambiguous. What
+follows corrects one *description* of an already-published number, and records two measurements taken
+on already-published artefacts.
+
+#### (a) "Below the null" was the wrong description, and it misled in the harmful direction
+
+§3 records the C1-int random null as **0.25**, "two independent inequalities". The marginals confirm
+that premise: `P(rank_a_ok) = 0.4889` and `P(rank_b_ok) = 0.5222` — each inequality on its own is at
+chance, and their product is `0.2553 ≈ 0.25`. **What fails is the independence, and it fails
+structurally.**
+
+There are therefore **two** reference points, not one:
+
+| reference | what it describes | predicted double-flip rate |
+|---|---|---:|
+| **random scorer** | each inequality an independent coin flip | **0.25** |
+| **coherent scorer, blind to the specification** | one ordering of `(x, y)`, the same whichever of A or B is presented | **0** |
+
+The second follows from arithmetic, not from a model: if `E_A(x) − E_A(y)` and `E_B(x) − E_B(y)`
+carry the same sign, then `E_A(x) < E_A(y)` and `E_B(x) > E_B(y)` cannot both hold — **exactly one
+does**, and the double-flip rate goes to zero. Measured: **77 of 90 rows satisfy exactly one**.
+
+Measured double-flip rate — **0.03333** (§3's estimand: the median over the three checkpoints) and
+**7/90 = 0.0778** (the pooled raw count). **Both sit at the coherent-blind-scorer null of 0, slightly
+above it.** Neither is "below a null": the applicable reference for an energy that orders coherently
+is 0, not 0.25.
+
+**The phrase "below the 0.25 null" is withdrawn from every text in this repository.** It suggested a
+pathology — an energy performing worse than chance — where the measurement says something else and
+more specific.
+
+**The positive reading, which is the point.** Landing on the coherent-blind-scorer null is a
+**characterisation of the model, not an absence of one**. The statement the data supports is:
+
+> **The learned energy behaves like a coherent scorer that is largely insensitive to the
+> specification.** It orders each trace pair consistently; that ordering does not invert when the
+> `Never` conjunction it is conditioned on is exchanged.
+
+This is corroborated independently by the permutation ablation (below): the channel is read — all 360
+energies move, 49 of 90 rows change cell — but a stranger's property set produces flip statistics
+indistinguishable from the true one.
+
+#### (b) Equal budget did not produce equal convergence, so §4.8's stated rationale is false
+
+§4.8 fixes the budget in optimiser steps rather than epochs and justifies it: *"if the arms
+undertrain, they undertrain equally."* Measured on the committed artefacts:
+
+| arm | `best_step` (budget 1500, dev evaluated every 250) |
+|---|---|
+| **global** | **1500 · 1500 · 1500** — all three head checkpoints peak at the **last evaluation** |
+| event-only | 1000 · 500 · 1000 |
+
+All eight global grid points at seed 0 peak at 1250 or 1500, never earlier. **The global arm was
+still improving when the budget ran out; the control had plateaued.** The budget was equal — which is
+what §4.2 requires and what was delivered — but **the convergence was not**, so the quoted rationale
+is **empirically false**.
+
+**§4.8 is not rewritten.** The sentence was false when it was written, and it is the measurement that
+establishes this; replacing it would erase the fact that the frozen contract asserted something the
+data later contradicted. It stands, with this correction beside it.
+
+#### (c) Under-training runs against the global arm, so C1's margin is conservative
+
+The corollary of (b), to be written **beside the margin every time it is quoted**: the arm that was
+still improving is the one C1 rests on. More optimisation would be expected to raise its AUROC, not
+lower it. **C1 therefore clears its floor by 0.022207 under a budget that disadvantages it**, and the
+margin is more likely understated than inflated. This weakens no claim and strengthens none — it
+fixes the direction of a known bias, which a reader would otherwise have to guess.
 
 ## 4. Control definitions (executable)
 

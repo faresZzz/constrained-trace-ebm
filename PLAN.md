@@ -242,8 +242,8 @@ rather than in a separate report. Full numbers in `results/claims_rock3.json`; p
 
 | # | Outcome | Numbers |
 |---|---|---|
-| **C1** | **Held, by a thin margin** | one-sided 95% bootstrap `LB = 0.772207` against `max(0.75, 0.544759) = 0.75` — **margin 0.022207**; point gain over the event-only control `0.247956 ≥ 0.10`; 60 held-out FSM roots, `B = 10000`, `alpha = 0.05`, paired index draw, median over three checkpoints |
-| **C1-int** | **Failed** | `LB = 0.0` against a 0.50 hurdle; double-flip rate **0.03333**, *below* the 0.25 random null; 30 shared-FSM clusters |
+| **C1** | **Held, by a thin margin** | one-sided 95% bootstrap `LB = 0.772207` against `max(0.75, 0.544759) = 0.75` — **margin 0.022207**; point gain over the event-only control `0.247956 ≥ 0.10`; 60 held-out FSM roots, `B = 10000`, `alpha = 0.05`, paired index draw, median over three checkpoints. ⚠️ **Under-training runs against this arm** — all three `global` checkpoints peak at the **last evaluated step** (`best_step = 1500/1500`) — so **the margin is more likely understated than inflated** (§3.2b–c). |
+| **C1-int** | **Failed** | `LB = 0.0` against a 0.50 hurdle; double-flip rate **0.03333**, at the null of a *coherent specification-blind* scorer (0) and slightly above it — **not** below the 0.25 random null, which assumes an independence the data refutes (`PROTOCOL.md` §3.2a); 30 shared-FSM clusters |
 
 **Three sentences that must travel with those numbers, and never be dropped from a summary.**
 

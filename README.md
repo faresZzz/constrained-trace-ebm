@@ -15,9 +15,22 @@ valid/ready handshake interface, and a bounded FIFO. All three are written from 
 synthetic. A trace is a simulation; the natural picture is a waveform with the per-cycle energy
 plotted underneath it.
 
-> **Status — phase 1 of 6.** The ground-truth core is built and tested; the measurement protocol is
-> declared but has not yet reached the `pre-registration` tag. **No learned results exist yet.**
-> Every number in *Predictions* below is a target, not a measurement, and is marked as such.
+> **Status — phase 3 of 6 complete.** The ground-truth core, the frozen corpus and the learned energy
+> are built and tested. The `pre-registration` tag was posted at M3; the first training run is at M4,
+> **four days later, proved by machine**. **The first two claims are measured.**
+>
+> **C1 holds by a thin margin** — one-sided 95% bootstrap lower bound `0.772207` against a
+> pre-registered floor of `0.75`, a margin of **0.022207**, with a point gain of `0.247956` over the
+> event-only control. *The margin is quoted with the claim every time; "C1 passes" alone misreports
+> it.* The global arm was **still improving when its step budget ran out**, so the bias runs against
+> it and the margin is more likely understated than inflated ([PROTOCOL.md](PROTOCOL.md) §3.2b–c).
+>
+> **C1-int fails** — lower bound `0.0` against a `0.50` hurdle, double-flip rate `0.03333`, measured
+> on a cohort that sits **entirely at horizon 14**. A declared permutation ablation locates the
+> failure: the specification channel is read, but a stranger's property set works as well as the true
+> one. Numbers in `results/`, method in [PROTOCOL.md](PROTOCOL.md) §3.1–§3.2.
+>
+> C2 to C6 are **not** measured. Every number in their rows below is a target, and is marked as such.
 
 ## Motivation — why a learned energy, when an exact checker exists?
 
@@ -142,8 +155,8 @@ held-out FSM root (`fsm_hash`), not a specification, trace, or optimiser seed.
 
 | # | Prediction | Falsification | Status |
 |---|---|---|---|
-| C1 | separates valid from invalid on **structurally unseen** specifications, beyond an event-only control | at the bar ⇒ *structural generalisation failed*; the cause is not asserted without an ablation | ✅ **held, thin margin** — `LB 0.772207 > max(0.75, 0.544759)`, margin **0.022207**; point gain **0.247956** ≥ 0.10 |
-| C1-int | the score tracks the **property encoding**: with the FSM held identical and only the properties swapped, the within-spec ranking flips | at the hurdle ⇒ the score does not track the properties | ❌ **failed** — `LB 0.0` against a 0.50 hurdle; double-flip rate **0.03333**, *below* the 0.25 random null. **Horizon 14 only** |
+| C1 | separates valid from invalid on **structurally unseen** specifications, beyond an event-only control | at the bar ⇒ *structural generalisation failed*; the cause is not asserted without an ablation | ✅ **held, thin margin** — `LB 0.772207 > max(0.75, 0.544759)`, margin **0.022207**; point gain **0.247956** ≥ 0.10. ⚠️ **Under-training runs against this arm** — all three `global` checkpoints peak at the **last evaluated step** (`best_step = 1500/1500`) — so **the margin is more likely understated than inflated** (§3.2b–c). |
+| C1-int | the score tracks the **property encoding**: with the FSM held identical and only the properties swapped, the within-spec ranking flips | at the hurdle ⇒ the score does not track the properties | ❌ **failed** — `LB 0.0` against a 0.50 hurdle; double-flip rate **0.03333**, sitting at the null of a *coherent specification-blind* scorer (0) and slightly above it, **not** below the 0.25 random null — the two inequalities are structurally anti-correlated, so 0.25 is the wrong reference ([PROTOCOL.md](PROTOCOL.md) §3.2a). **Horizon 14 only** |
 | C2 | per-step energies localise the violation witness **beyond a tier-and-horizon position prior** | does not beat that prior ⇒ no localisation signal | ⬜ not measured |
 | C3 | on T3, global scoring beats a local-window arm differing **only** by receptive field | local wins or ties ⇒ global scoring showed no advantage under this protocol | ⬜ not measured |
 | C4 | gradient repair of oracle-invalid traces within a fixed edit budget | below the bar, or edits far above the optimum ⇒ the landscape does not support repair | ⬜ not measured |
