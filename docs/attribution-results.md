@@ -107,3 +107,56 @@ The pre-registration states that R-d runs **unless R-c confirms the dynamics sho
 the reading is `partial`, and `dynamics` neither collapsed nor survived. **The gate therefore opens
 by the literal rule**, with the caveat that the input to the gate is not the clean branch the rule
 anticipated.
+
+---
+
+# R-c/bis — C1-int ventilated by tier: declaration, written before looking
+
+Committed before the measurement so that "written first" is verifiable in git rather than asserted.
+**Exploratory and post-hoc**, exactly like the C1 tier breakdown above: no threshold, no
+pre-registered status, and it decides no claim. It is run because R-c showed that C1's macro-average
+cancelled tiers with opposite mechanisms, and **C1-int is a macro-average over the same tiers whose
+composition nobody has looked at.**
+
+## Why this could matter, stated before the numbers
+
+In a C1-int quadruple, `PROTOCOL.md` §4.1 guarantees — and Rock 3 verified 30/30 — that the
+**dynamics channel is bit-identical between spec A and spec B**. Whatever the model computes from it
+therefore contributes **identically** to `E_A` and `E_B`. Only the property channel can move the
+*difference*, so a ranking can invert only if the property channel outweighs the dynamics-driven part
+of the ordering.
+
+R-c measured exactly that balance, per tier: on **T1** the ordering is dominated by dynamics
+(scrambling it costs 0.242); on **T3** it is driven by the property (scrambling it drops T3 below the
+frozen collapse band). So *where the registry sits* decides whether a flip was ever mechanically
+available.
+
+## How the tier is derived — the registry does not store one
+
+`InterventionQuadruple` carries no tier field. Each quadruple has **two** violating
+`(spec, trace)` combinations, `(A, y)` and `(B, x)`; each is classified from `oracle.check`'s
+`Verdict.violated`:
+
+| `violated` | tier |
+|---|---|
+| `"transition"` — an undefined event, the run reaches the sink | **T1** |
+| the id of a `Never` property | **T2** |
+| the id of a `RespondWithin` property | **T3** |
+| the id of a `Reach` property | goal, reported separately |
+
+## Reading rule
+
+- **Registry dominated by T1/T2** → C1-int asks for the property channel on tiers whose ordering
+  scores from the dynamics, which is **bit-identical between A and B by construction**. The ≈ 0 flip
+  rate is then **structurally forced**; neither the budget nor the loss is its cause, and **R-d would
+  say nothing**. → To be written as a **design defect of the control, not a failure of the model**:
+  *a control that cannot succeed by construction is information about the control.*
+- **Registry T3-heavy, or a non-trivial flip rate on T3 alone** → the failure is real on the tier
+  where the channel is actually used, and **R-d becomes interesting, restricted to T3** and therefore
+  far cheaper.
+- **Mixed composition with no per-tier signal** → published as is; R-d keeps its original shape.
+
+## What is reported
+
+Composition of the 30 quadruples by tier; flip rate per tier; and both marginals — `P(rank_a_ok)`
+and `P(rank_b_ok)` — per tier.
