@@ -78,3 +78,58 @@ Recorded here and declared in the README as honest omissions, not oversights.
   of approximating it with BFS canonicalisation plus random relabelling.
 - **Unbounded liveness / richer temporal logic** — the property grammar is deliberately bounded, and
   the product-monitor complexity argument depends on that bound.
+
+## Successors to the C1-int intervention — specified, and deferred on measured grounds
+
+Both come out of cycle 2 ([`docs/attribution-prereg.md`](docs/attribution-prereg.md),
+[`docs/attribution-results.md`](docs/attribution-results.md)). They are written here as **experiments
+with a design and a stated prior**, not as regrets: each has an argument for why it would work, a
+number saying what it would cost, and a condition that would bring it back.
+
+### 1. A T3-capable intervention — vary one `RespondWithin`, not one `Never`
+
+**The construction.** Hold the FSM, the labelling, every `Never` and the `Reach` bit-identical
+between spec A and spec B, and differ in exactly one **`RespondWithin`** — its deadline `k`, with
+`k_A != k_B`, both inside `RESPOND_K_MIN..K_MAX`. Search the two language differences by the same
+exact product-automaton BFS the current registry uses.
+
+**Why such a cohort probes T3, symmetric to §4.1's theorem for T2.** Suppose `y` is invalid under A
+and valid under B. Then `y` cannot violate a **transition** (an FSM fact, identical between A and B),
+nor a **`Never`** (identical), nor the **`Reach`** (identical) — each would make `y` invalid under B
+as well. Its only available violation under A is the differing `RespondWithin`, which is exactly the
+T3 construction: every event legal, no forbidden state, a bounded-response deadline missed. **Any
+registry built this way is 100 % T3, by the same argument that makes the current one 100 % T2.**
+
+**Why it would be worth running.** R-c measured that T3 is the tier where the specification channel
+actually carries the ordering: scrambling that channel drops T3 detection below the frozen collapse
+band, while scrambling the dynamics channel *raises* it. A T3 intervention would therefore test
+trace-specific conditionality on the tier where the channel demonstrably works, which the present
+registry structurally cannot reach.
+
+**The honest reserve, and it is why this is deferred.** T3 identity detection is **0.5972** — the
+tier where the specification channel matters most is also the tier where the model discriminates
+**worst**, barely above the event-only control's *global* level (0.539392). An intervention there
+would probe conditionality on a 0.60-AUROC substrate, for a new held-out cohort, a new
+pre-registration and a new audit. A near-chance outcome would be **ambiguous** between *"no
+specification-conditional ordering"* and *"weak discrimination on this tier"* — a second ambiguous
+negative, bought at high cost, reopening a closed unit.
+
+**What would bring it back: a measured improvement of T3 detection.** Once T3 identity AUROC is high
+enough that a chance flip rate cannot be explained by weak discrimination alone, the ambiguity
+disappears and the experiment becomes worth its cost.
+
+### 2. A synthetic discriminant for the unexplained `both` residual
+
+**The observation left open.** With *both* structural channels permuted, detection still reaches
+**0.643**, well above the separately **trained** event-only model's **0.539**. Two candidates are not
+separated by R-c: the global arm's trace pathway is simply stronger than the event-only model's, or
+the donor tensors — being real, in-distribution tensors — carry residual signal.
+
+**The discriminant.** Replace the donor's tensors with **synthetic** ones rather than another row's.
+If `both` falls toward 0.5, the residual-signal candidate is confirmed; if it stays near 0.64, the
+trace pathway is simply better.
+
+**The caveat that must travel with it.** Synthetic tensors are **out of distribution**, which the
+whole-donor design of R-c was chosen to avoid. The two arms therefore **bracket** the answer rather
+than giving it: the real-donor point is an upper bound on how much a plausible structural input can
+contribute, the synthetic point a lower bound. Reporting either alone would overstate the result.

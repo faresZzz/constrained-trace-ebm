@@ -637,6 +637,43 @@ exactly-one-`Never` change, identical other slots, legal traces, opposite L1 lab
 cluster, and uniqueness of both language-difference witnesses; exactly one result row per
 `intervention_root_id × checkpoint_seed`.
 
+#### 4.1.1 What this construction can and cannot probe — a structural result (2026-08-14)
+
+**Theorem. Any registry satisfying §4.1 is 100 % T2, and can contain no T1 and no T3 quadruple.**
+
+*Proof.* Let `(x, y, spec_A, spec_B)` satisfy §4.1: A and B share the FSM, the labelling, every
+`RespondWithin` and the `Reach`, and differ in exactly one `Never`; `y` is invalid under A and valid
+under B. Then `y` cannot violate a **transition** — that depends only on the FSM, which is identical,
+so `y` would be invalid under B too. `y` cannot violate a **`RespondWithin`** or the **`Reach`** —
+both are bit-identical between A and B, with the same consequence. Its only remaining violation under
+A is therefore `Never(P_A)`, which is precisely the T2 construction. The same argument applies to `x`
+under B. ∎
+
+The frozen 30-root registry was measured against this and is **30/30 T2 on both sides of every
+quadruple** — the measurement confirms the theorem rather than discovering it.
+
+**What it means for C1-int, and it is a statement about the control, not about the model.** The
+intervention is structurally confined to the safety (`Never`) tier and is **blind to T3** — the tier
+where the specification channel demonstrably carries the ordering (`docs/attribution-results.md`:
+scrambling that channel drops T3 detection below the event-only control's upper bound, while
+scrambling the dynamics channel *raises* it). Mechanically, write the within-specification gap as
+`D + P_A` and `D + P_B`, where `D` is the dynamics-driven part and is **the same term on both sides**
+because §4.1 makes the dynamics inputs bit-identical; a flip requires `P_A` and `P_B` to **straddle**
+`−D`, and on the one tier the control can occupy, `D` is large.
+
+This does **not** say the control cannot succeed — a flip is mechanically available on T2, and 7 of
+90 rows achieved one. It says the control **can only ever probe one of the three tiers, and not the
+one where the channel matters most**, so a near-zero flip rate is weaker evidence about the model
+than it appears. Two consequences follow directly:
+
+- **No training budget changes which tier the control probes.** That is fixed by the construction,
+  not by optimisation, so a longer-budget rerun could not resolve the ambiguity.
+- A T3-capable successor must vary exactly one **`RespondWithin`** instead of one `Never`; the
+  symmetric argument shows such a registry would be 100 % T3. It is specified and deferred in
+  `ISSUES.md`, on measured grounds.
+
+*A control confined by construction is information about the control.*
+
 ### 4.2 Event-only control (C1)
 
 Because L3 now receives dynamics-derived states, a "trace-only" model is ambiguous: keeping those

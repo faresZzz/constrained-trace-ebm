@@ -671,6 +671,11 @@ cycle is plotted as it is. README rewritten from this plan, measured numbers onl
   first written into `_private/plans/`, which is gitignored, and had to be moved to
   `docs/attribution-prereg.md` before it meant anything.
 - Figures regenerated from `results/`, never by retraining.
+- **No headline aggregate is quoted without a ventilation against the mechanism it summarises.**
+  On this project the macro-average was wrong about the mechanism three times: C1's cancelled
+  tiers with opposite channel dependencies, C1-int's hid that the control probes exactly one tier,
+  and a third instance is carried over as an open question to the sibling repository. Ventilation
+  is not a precaution, it is the measurement.
 - Public artifacts in **English**; internal governance in French.
 - `uv` venv, `src/` layout, no `sys.path` manipulation.
 - **Publication validator exits 0 before every commit.**

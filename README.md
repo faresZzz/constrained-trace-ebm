@@ -163,6 +163,25 @@ held-out FSM root (`fsm_hash`), not a specification, trace, or optimiser seed.
 | C5 | at equal forward-equivalent budget, gradient repair beats random and CEM search, **for the margin-trained energy** | the literature's default expectation at long horizon is the opposite; a negative result is published | ⬜ not measured |
 | C6 | from the prior alone, gradient descent **plans**: it produces an action sequence reaching a declared goal without violating any constraint, and near-optimally | goal unreached, or plans far longer than the exact shortest plan ⇒ the learned cost does not support planning at this budget | ⬜ not measured |
 
+> ### The most citable result of this rock is about the *control*, not the model
+>
+> **Theorem ([PROTOCOL.md](PROTOCOL.md) §4.1.1).** *Any C1-int registry satisfying §4.1 is 100 % T2,
+> and can contain no T1 and no T3 quadruple.*
+>
+> *Proof.* A and B share the FSM, the labelling, every `RespondWithin` and the `Reach`, and differ in
+> exactly one `Never`. If `y` is invalid under A and valid under B, it cannot have violated a
+> transition, a `RespondWithin` or the `Reach` — each is identical between the two specifications, so
+> `y` would be invalid under B as well. Its only remaining violation is `Never(P_A)`, which is the T2
+> construction; symmetrically for `x` under B. ∎
+>
+> The frozen registry measures **30/30 T2**, confirming the theorem rather than discovering it. So
+> C1-int is structurally confined to the safety tier and is **blind to T3 — the very tier where the
+> specification channel demonstrably carries the ordering.** A near-zero flip rate is therefore
+> weaker evidence about the model than it appears, and **no training budget can change which tier the
+> control probes.** This does not mean the control cannot succeed — 7 of 90 rows flipped — but a
+> control confined by construction is information about the control.
+
+
 C5 is deliberately scoped to the margin-trained energy. Two architectures that would be the natural
 rescue attempts if it fails — training end-to-end through the unrolled optimiser, and an input-convex
 energy — are **named in advance in [ISSUES.md](ISSUES.md) and were not run**. A negative C5 therefore
@@ -227,6 +246,26 @@ followed it: the reduction, the bootstrap, the success inequalities, the arm set
 were fixed in writing before that script ran. The cost is that a reader who could have deduced this
 from the procedure must now take the ordering on trust — which is why it is stated here rather than
 in an internal log.
+
+## Aggregates hid the mechanism three times — read this before quoting any headline number
+
+Every headline in this repository is a macro-average, and on this project the macro-average was
+**wrong about the mechanism** three times running:
+
+1. **C1's FSM-macro AUROC cancelled tiers that depend on opposite channels.** T1 leans on the
+   dynamics input (scrambling it costs 0.242); T3 leans on the specification input and is mildly
+   *hurt* by the dynamics one. The overall permutation reading came out `partial` precisely because
+   the mean of those two is uninformative about either.
+2. **C1-int's flip rate hid that the control probes a single tier** — and, by the theorem in
+   [PROTOCOL.md](PROTOCOL.md) §4.1.1, *can only ever* probe that one. A 0.0778 aggregate looks like a
+   statement about the model; ventilated, it is a statement about the control's construction.
+3. **Carried over, not measured here**: in the sibling repository `structured-latent-dynamics`, the
+   median of `m_low` may be masking a variance effect in the same way. That is an open question
+   inherited from this pattern, **not a finding of this repository**, and it is recorded as a
+   hypothesis to test there rather than a result.
+
+**Ventilation is not a precaution taken after the fact; it is the measurement.** An aggregate that
+has not been broken down against the mechanism it claims to summarise is a number, not a result.
 
 ## Limitations
 
