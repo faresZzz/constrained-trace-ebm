@@ -1,0 +1,93 @@
+{
+  "cells_changed": 49,
+  "decomposition_after": {
+    "false_false": 6,
+    "false_true": 38,
+    "true_false": 35,
+    "true_true": 11
+  },
+  "decomposition_before": {
+    "false_false": 6,
+    "false_true": 40,
+    "true_false": 37,
+    "true_true": 7
+  },
+  "delta_stats": {
+    "after": {
+      "max_abs": 6.615799617378361,
+      "median_abs": 0.6240888934913826,
+      "min_abs": 0.03396099721597112
+    },
+    "before": {
+      "max_abs": 3.5912123941484086,
+      "median_abs": 0.6639048800060245,
+      "min_abs": 0.005817545120262224
+    }
+  },
+  "derangement_verified": true,
+  "energies_changed": 360,
+  "flip_band": [
+    2,
+    12
+  ],
+  "flip_count_after": 11,
+  "flip_count_before": 7,
+  "neither_band": [
+    2,
+    10
+  ],
+  "neither_count_after": 6,
+  "neither_count_before": 6,
+  "per_seed_flip_rate_after": {
+    "0": 0.06666666666666667,
+    "1": 0.16666666666666666,
+    "2": 0.13333333333333333
+  },
+  "permutation": [
+    25,
+    19,
+    8,
+    1,
+    0,
+    10,
+    23,
+    2,
+    13,
+    12,
+    27,
+    29,
+    24,
+    17,
+    5,
+    20,
+    14,
+    26,
+    3,
+    28,
+    21,
+    22,
+    4,
+    9,
+    15,
+    7,
+    16,
+    6,
+    18,
+    11
+  ],
+  "provenance": {
+    "checkpoint_grid_index": 7,
+    "checkpoint_sha256": {
+      "0": "704beed13cd37f140ef825b8aa19f1fe343d6e1435f0d9d048a6776d7ae6c11b",
+      "1": "0ce46083992c6408ccfa3f8b5eac3d26076d15c71fa82ab9d3361ea5b21eba00",
+      "2": "c48c509cd573e4d160c23a501c279cceda6d4ab949e9058376aca0125eb83aca"
+    },
+    "config_hash": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942",
+    "corpus_manifest_commit": "2da2a7a41e421145bc17b21436a1d6944d5c52b8",
+    "eval_seed": 20260813,
+    "git_commit": "ffa31afb65de52d5d9d5c9971e8b4b94c51ae27c",
+    "rng_stream_label": 2
+  },
+  "reading": "R-a",
+  "reading_text": "R-a: the permuted flip and neither counts both stay inside their pre-declared bands. The energy does not use the specification channel in a trace-specific way: C1-int fails because the channel is not used that way, and C1 passes on trace statistics."
+}

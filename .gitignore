@@ -98,3 +98,18 @@ _private/
 
 # --- Session handoff (internal, not published) ---
 RESUME_SESSION.md
+
+# Rock 3: learned checkpoints. Same rule as data/corpus_v2 -- the payload is
+# reproducible from the frozen config, the corpus manifest and the recorded
+# seeds, so what gets committed is the provenance (results/training_runs.json
+# carries every checkpoint's sha256), not 100 MB of weights.
+results/checkpoints/
+
+# ...but the result registries themselves must be published. The blanket `*.csv`
+# rule above exists to keep data dumps out; it would also have swallowed
+# `results/detection.csv` and `results/intervention.csv`, which PROTOCOL.md §7
+# declares as the frozen registries and which PLAN.md's Rock 3 proof requires to
+# exist. `results/` is a curated output directory, not a dump ground, so the
+# negation is scoped to it rather than listing each registry by name (§7 already
+# names synthesis.csv, and Rock 4 adds baselines.csv and localisation.csv).
+!results/*.csv

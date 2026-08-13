@@ -444,6 +444,72 @@ an ambitious one that invites post-hoc adjustment.
 model memorises". C3 failing means *global scoring showed no advantage under this frozen protocol*,
 not "the families were too easy". No causal attribution without an ablation that identifies the cause.
 
+### 3.1 Measured outcomes and the caveats that must travel with them (added 2026-08-13, post-tag)
+
+**Why this section is a post-tag addition, stated plainly.** §3 fixes the decision rules; it does not
+fix how a *result* must be reported once measured. C1 cleared its floor by 0.022207 and C1-int failed
+below its own null — two outcomes that are easy to summarise misleadingly, in opposite directions.
+**Nothing below changes an estimand, a threshold, an inequality, a resampling unit, alpha, or a
+minimum effect.** Every number in §3 is untouched. What is added is a reporting obligation, and it
+was written *after* the numbers precisely because it constrains how those numbers may be quoted.
+
+| Claim | Outcome | The numbers |
+|---|---|---|
+| **C1** | **held, thin margin** | `LB 0.772207 > max(0.75, 0.544759) = 0.75`, margin **0.022207**; point gain **0.247956 ≥ 0.10** |
+| **C1-int** | **failed** | `LB 0.0` against the 0.50 hurdle; double-flip rate **0.03333**, below the 0.25 random null |
+
+Three statements are **mandatory** wherever these results are reported — abstract, README, figure
+caption, slide, or summary table:
+
+1. **C1's margin is reported with C1.** "C1 passes" without `0.772207 vs 0.75` beside it misstates
+   the result. The binding constraint was the **absolute floor of 0.75**, not the event-only control,
+   whose upper bound (0.544759) is far below it. The alternative reading of §3's `pair → spec →
+   fsm_hash` reduction — a specification's AUROC pooled across its tiers rather than averaged over
+   them — shifts the point estimate by **0.0124**; **its lower bound was not computed**, because §7's
+   per-`spec × tier` registry key does not carry the cross-tier comparisons it would need. The point
+   estimates agree. The bounds were not shown to agree, and no summary may imply otherwise.
+2. **C1-int's cohort is entirely at horizon 14.** §4.1 requires one quadruple per selected held-out
+   `fsm_hash` and does not require horizon diversity, so this is a property of the frozen registry,
+   not a defect. It bounds the statement: the failure is measured at a single horizon, and nothing
+   here speaks to the within-spec ranking at horizons 22 or 30.
+3. **One R9 deviation is disclosed, and stays disclosed.** While building the evaluation, a smoke
+   test was run against the `test_structural` split to check that the scoring path worked, where the
+   `dev` split answered the same question at the same cost; R9 confines such reads to train/dev. It
+   printed a paired ranking accuracy over 256 pairs of one checkpoint. No design decision followed
+   it — the reduction, the bootstrap, the success inequalities, the arm set and both registry schemas
+   were fixed in writing beforehand. The substance R9 protects is intact; what is lost is that a
+   reader could have deduced the ordering from the procedure and must now take it on trust. It is
+   recorded here, in the frozen contract, rather than in a working log, because a disclosure filed
+   somewhere unread is not a disclosure.
+
+**On attribution.** §3 forbids causal attribution without an ablation that identifies the cause. That
+ablation was authorised, declared in full — design, permutation, and numeric reading bands — **before
+it was run**, and executed without retraining, without a new checkpoint, and without touching a
+threshold: the same 90 rows rescored with the same three checkpoints, with the specification-property
+channel permuted between rows by a fixed derangement.
+
+**Outcome: reading `R-a`.** The permuted flip count is **11** (pre-declared band `[2, 12]`) and the
+permuted neither count is **6** (band `[2, 10]`); both inside, so the pre-declared reading is that the
+pairing has no effect. A control makes the comparison meaningful: scoring each row against **itself**
+reproduces `results/intervention.csv` **bit for bit** (360/360 energies, max difference `0.0`), so any
+difference under the real permutation comes from the permutation alone.
+
+**The attribution this licenses, stated exactly.** The specification channel is **not** an unused
+input — all 360 energies move under permutation, 49 of 90 rows change their `(rank_a_ok, rank_b_ok)`
+cell, and `(E_A(y) − E_A(x)) − (E_B(y) − E_B(x))` is never exactly zero. What the ablation shows is
+that **a stranger's property set produces flip statistics indistinguishable from the true one**: the
+real property-to-trace correspondence confers no measurable advantage over a random one. C1-int
+therefore fails because the channel is not used *in a trace-specific way*, not because a signal is
+present with the wrong sign.
+
+Three limits are part of that statement. **(a)** The permuted flip count moved *up*, 7 to 11 — 1.6
+standard deviations, inside the band, and it must not be read as the permutation performing better;
+the honest reading is no detectable difference. **(b)** With a neither count of 6 the noise is ±4.7,
+so "movement is unaligned rather than sign-inverted" is *consistent with* the data, not proved by it.
+**(c)** The permutation was run on the 90 intervention rows only. Extending the conclusion to C1's
+detection performance is an inference from the shared encoder and shared channel, **not a second
+measurement**; `detection.csv` was not permuted.
+
 ## 4. Control definitions (executable)
 
 ### 4.1 Within-spec ranking-flip intervention (C1-int)
@@ -539,7 +605,7 @@ still run and published. The coupling contract and causal decoy balance remain i
 so C3 is reported as descriptive only; this is a pre-declared design consequence, not a surprise
 failure.
 
-### 4.6 Encoder architecture and shared tuning grid (declared 2026-08-09, post-tag)
+### 4.6 Encoder architecture and shared tuning grid (committed 2026-08-12 in `ffa31af`, post-tag — dating corrected in §4.7)
 
 **Why this is a post-tag revision, stated plainly.** §4.2 and §4.3 require every control to share "the
 same tuning grid" and "the same encoder family, capacity" as the main arm. Neither the grid nor the
@@ -608,6 +674,177 @@ places.
 - **No structural-test-split quantity is read at any point during tuning** (rule R9).
 - The chosen configuration, the full grid, both parameter counts and the config hash are recorded in
   the frozen training config before the first training run.
+
+### 4.7 The dev split and the `regime` axis (declared 2026-08-12, post-tag)
+
+**Why this is a second post-tag revision.** §4.6 declares the selection metric as "paired ranking
+accuracy on the **dev** split", and rule R9 scopes every calibration to "train/dev only". The frozen
+corpus contains no `dev` split: `data/corpus_v2/` carries exactly two split labels — `train` (120 FSM
+roots, 28,832 pairs) and `test_structural` (60 roots, 7,280 pairs). Separately, §7 keys
+`results/detection.csv` on `spec × tier × split × regime × arm × checkpoint_seed` and §3 scopes C1 and
+C3 to the "matched regime", but no materialised record carries a `regime` field and Rock 2 never
+defined one. Each gap leaves a frozen rule unexecutable as written, so both are closed here under R1's
+requirement of a visible commit stating what changed and why.
+
+**What this does and does not cost.** As with §4.6: no L3 model exists, no training has run, and no
+result of any kind has been produced, so nothing declared here can have been influenced by an outcome
+— which is the substance the pre-registration protects. What is lost is again audit-trail
+cleanliness: a reader must now check three artefacts (the tag, §4.6, and this section) instead of one.
+
+#### The dev split
+
+**Carved out of `train`, never out of `test_structural`.** The unit is the FSM root (`fsm_hash`),
+because R6 and §1.2 make the root — not the spec, not the trace — the atom of every split. Two specs
+sharing a root landing on opposite sides would leak the very dynamics tuning must stay blind to.
+
+> A train root is a **dev** root iff `int(fsm_hash[:8], 16) % 5 == 0`. Every other train root is a
+> **fit** root. `test_structural` is untouched.
+
+Realised on the frozen corpus, measured at declaration time:
+
+| | roots | pairs |
+|---|---:|---:|
+| `train` → fit | 88 | 21,088 |
+| `train` → dev | 32 | 7,744 |
+| `test_structural` | 60 | 7,280 |
+
+Also verified at declaration time: `dev ∩ test_structural = 0` roots; `dev ∩ C1-int registry = 0`
+roots (the 30-root intervention cohort lies entirely inside `test_structural`); and each dev root
+occupies its own `near_cluster_id` — 32 clusters for 32 roots — so §1.8's one-root-per-cluster rule
+continues to hold inside the carve-out.
+
+The rule is a pure function of the frozen canonical identity, so it is reproducible from the manifest
+alone, introduces no new seed, and is blind to every outcome by construction. The `% 5` form reuses
+the partition idiom already present in the codebase rather than adding a second convention.
+
+**Composition of the carve-out, measured — and the order it was measured in.** The rule was fixed
+first, on the grounds above; the composition below was measured afterwards and is reported whatever it
+says. It was not selected for. Had it come out badly skewed, the honest move would have been to record
+the skew, not to shop for a modulus.
+
+| | t1 / t2 / t3 | horizon 14 / 22 / 30 | `n_states` 7 / 8 / 9 / 10 |
+|---|---|---|---|
+| fit (88 roots) | .390 / .372 / .238 | .255 / .372 / .373 | 21 / 22 / 23 / 22 |
+| dev (32 roots) | .388 / .372 / .240 | .253 / .374 / .373 | 7 / 11 / 9 / 5 |
+
+Tier and horizon composition track the fit split to within 0.002. The `n_states` stratum counts are
+lumpier — 32 roots drawn by a hash residue will not divide four strata evenly — but the deviation is
+sampling noise in a rule that cannot see `n_states`, not a systematic tilt. Nothing in §4.6's
+selection metric is stratified by `n_states`, so this does not bias configuration choice; it is
+recorded because an unrecorded imbalance is the kind of thing a reader should not have to rediscover.
+
+**Dev is a tuning split, not an evaluation split.** It selects among §4.6's 8 grid configurations and
+does nothing else. No headline estimand, confidence interval or threshold is computed on it, so §3's
+`MIN_HELDOUT_FSMS ≥ 60` does not apply to it — that bound governs headline strata on
+`test_structural`.
+
+#### The `regime` axis
+
+The frozen corpus realises **exactly one regime, `matched`**, and does so by construction rather than
+by selection: every pair in `pairs.json` is a coupled counterfactual whose positive and negative share
+the same canonical spec and the same horizon and differ at exactly one event position — audited over
+all 36,112 pairs. This is the executable form of `PLAN.md`'s counterfactual pair coupling contract,
+which replaced the v1 corpus's merely distribution-matched pairs.
+
+Consequences, stated so that a reader does not go looking for missing levels:
+
+- `regime` stays in §7's `detection.csv` key with the single declared value `matched`. Keeping the
+  column costs nothing and keeps the key stable if a second regime is ever generated; dropping it
+  would silently change the registry schema.
+- C1's and C3's "matched regime" filter is therefore **satisfied by construction, not by subsetting**.
+  It is a no-op on this corpus and is recorded as one, rather than presented as a restriction that
+  was applied.
+- No claim in §3 is widened or narrowed by this. A corpus carrying an `unmatched` regime would support
+  a comparison this cycle cannot make; that comparison is not claimed anywhere.
+
+#### Correction to §4.6's stated date
+
+§4.6 was headed "declared 2026-08-09". The git record shows its commit `ffa31af` is dated
+**2026-08-12 02:28:52 +0200**, while the `pre-registration` tag resolves to `c7a53b0`, dated
+**2026-08-09 00:56:11 +0200** — a three-day gap between the stated date and the verifiable one. The
+heading is corrected rather than left standing: only the commit date can be checked, and an audit
+trail whose stated dates disagree with the record it points at is worth less than one that admits the
+gap. The substantive guarantee is unchanged and independently checkable — no model, no training run
+and no result existed at either date, nor at the time of this section.
+
+### 4.8 Loss constant, batch size and optimisation budget (declared 2026-08-12, post-tag)
+
+Three quantities that §4.6's grid does not contain but that a training run cannot proceed without.
+All three are declared here before any model exists, so none can have been chosen to fit a number.
+Recorded in the frozen config (`config.py`) and covered by its hash.
+
+**The scale regulariser `α`.** `PLAN.md` freezes the objective as
+`max(0, m + E_pos − E_neg) + α(E_pos² + E_neg²)`, and the Rock 3 plan stated that "`m` and `α` belong
+to the grid to be frozen". §4.6's grid then froze `learning rate × weight decay × margin`: `α` appears
+in the loss, in no grid, and with no value — the loss is not executable as written. `α` is therefore a
+**fixed constant, not a tuned axis**, which also keeps §4.6's "8 configurations, identical for every
+arm" literally true rather than quietly becoming 16.
+
+> **`α = 1e-2`.**
+
+Without the term the hinge is invariant both to adding a constant to every energy and to rescaling the
+whole landscape, so a model can satisfy the margin by growing instead of by separating. `α` must stay
+small enough that the hinge — which is `O(m)`, and `m` is `0.5` or `1.0` — remains the term being
+minimised, and large enough to bite before the energies run away. At `α = 1e-2` the regulariser
+reaches the size of the margin only once `|E|` is around 7, so the landscape is anchored to single
+digits while the hinge dominates everywhere a useful solution lives.
+
+**Batch size and optimisation budget.** §4.2 requires the control to share "the same data, the same
+loss, the same tuning grid", and the Rock 3 plan adds identical seeds and stopping rule. None of those
+was a number, and without one "same data" is unverifiable: batch size decides how many gradient steps
+one pass over the corpus produces.
+
+> **Batch size `64`. Budget expressed in optimiser steps, not epochs. Dev evaluation every `250`
+> steps; the selected checkpoint is the best dev `paired ranking accuracy`, ties resolved to the
+> earliest evaluation.**
+
+Steps rather than epochs because the event-only arm drops the state-marginal and specification inputs,
+so one pass over the corpus is cheaper for it than for the global arm; equal epochs would hand the two
+arms unequal optimisation, which is the asymmetry §4.2 exists to forbid. Equal steps at equal batch
+size is the comparable budget. Resolving dev ties to the *earliest* evaluation keeps the rule from
+being nudged by simply running longer.
+
+The step count itself is set from a **measured throughput on the fit split**, before the first
+training run, and recorded in the frozen config at that point. Timing how fast the model runs is not a
+result, and R9's prohibition is on reading the structural test split, not on measuring wall time. Until
+the count is set, `config.FrozenConfig.config_hash()` refuses to produce a hash — an incomplete config
+cannot be used to train and then be reconstructed afterwards.
+
+> **Set 2026-08-13, before any training run: `1500` steps.** Measured on the target machine
+> (8 logical cores, float64, 64 pairs = 128 traces per batch, at the fit split's mean prefix length of
+> 17.2): ~800 ms/step for the global arm, ~450 ms for event-only. The run list is 8 grid points at
+> seed 0 plus 2 further seeds for the winner, per arm — 10 runs per arm, 20 in total — putting the
+> rock at roughly 5.2 h of training plus ~50 min of dev evaluation.
+
+1500 steps × 64 pairs is **96,000 pair presentations, 0.41 epochs** over the 233,427 fit prefix pairs.
+That is a compute-envelope decision, declared in advance and **identical for every arm and every grid
+point**, which is the property §4.2 actually requires. It is recorded rather than argued to be
+sufficient: if the arms undertrain they undertrain equally, and C1 failing under a declared budget is
+a claim outcome, not a protocol violation.
+
+**Selection reads a fixed dev subsample, not all of dev.** A full pass over the 85,540 dev prefix
+pairs costs ~18 minutes and would be paid six times per run, twenty runs over — more than the training
+it steers. `DEV_EVAL_PAIRS = 2048`, drawn once, stratified, and reused for **every arm, configuration
+and seed**. The estimate is noisier than a full pass; the comparison it feeds is exact, which is what
+equality across arms requires.
+
+#### Compute precision, and one measurement that decided it
+
+L3 computes in **float64**, like the rest of the project. float32 was implemented, measured and
+rejected, and the numbers are recorded because the trade is not obvious: float32 is **3.2×** faster on
+the component that dominates a step (the 4-layer encoder, 3761 ms → 1189 ms per forward+backward at
+`B = 128, T = 30`; the bilinear head is 55 ms either way).
+
+Two costs were measured against that. The first — `E` drifting **2–4e-6** from the explicit sum of its
+own unmasked `e_{t,p}`, over the `1e-6` engineering gate — is pure accumulation order and was fixed by
+accumulating the energy in float64 while the network stays in whatever `MODEL_DTYPE` says. The second
+decided it: with batches homogeneous in horizon and **no padding at all**, the same trace scored
+**5.4e-5** apart depending on how many other examples shared its batch, because float32 CPU GEMM picks
+different blocking at different batch sizes. In float64 the same measurement is **5.7e-14**.
+
+A headline energy that depends on its batch mates is not reproducible, and BLAS blocking is not stable
+across machines — `results/detection.csv` would carry numbers a rerun could not reproduce. The 3.2× is
+bought instead on the lever this section already declares for it: the step budget.
 
 ## 5. Relaxation protocol (hard/soft consistency)
 
@@ -703,10 +940,55 @@ candidate**, in every arm — soft iterates are a separate matter, treated at th
   **projected into the ball** by keeping the `r` positions whose sampled symbol is most probable
   under the current categoricals and reverting the remainder to `a⁰`.
 - **Gradient**: Adam, `lr = 0.1`, `β = (0.9, 0.999)`, on the event logits initialised at the relaxed
-  start. After each step the iterate is renormalised by softmax at `τ = 0.5` **and radius-projected**:
-  per-position deviation `1 − softmax(z_t)[a⁰_t]` is computed, the top-`r` positions stay free, and
-  every other position is reset to its start logits. The final snap is `argmax`; if the snapped trace
-  still exceeds `r`, the smallest-deviation excess positions revert to `a⁰`.
+  start. After each step the iterate is renormalised by softmax at `τ = 0.5` (**disambiguated
+  2026-08-12 — see "Renormalisation, disambiguated" below; the reading is binding, the constants are
+  unchanged**) **and radius-projected**: per-position deviation `1 − softmax(z_t)[a⁰_t]` is computed,
+  the top-`r` positions stay free, and every other position is reset to its start logits. The final
+  snap is `argmax`; if the snapped trace still exceeds `r`, the smallest-deviation excess positions
+  revert to `a⁰`.
+
+#### Renormalisation, disambiguated (declared 2026-08-12, post-tag)
+
+"the iterate is renormalised by softmax at `τ = 0.5`" admits two readings that are not equivalent
+over 100 steps, and the frozen text does not separate them:
+
+- **(A) sharpening** — `z ← log_softmax(z / τ)`. `log_softmax` is idempotent on log-probabilities, so
+  at `τ = 0.5` each step doubles the logit gaps and renormalises.
+- **(B) bounded** — `z ← log_softmax(z)` each step, with `τ` applied where §5 applies it, when the
+  objective is evaluated: `log P` is read at `z / τ`.
+
+**(A) is degenerate, and this is arithmetic, not opinion.** The relaxed prior sets a gap of `m = 3.0`;
+doubling gives `6 → 12 → 24 → 48`, and in float64 the softmax is **exactly** one-hot — `1 − p_max`
+underflows to `0.0` — by **step 4** of 100. Adam's additive `lr = 0.1` step cannot counteract a
+geometric doubling, so the arm burns its whole 300-FEU budget without moving. It does not raise, does
+not produce a `NaN`, and does not evaluate a single non-finite objective; it simply returns its
+starting point while every diagnostic looks healthy.
+
+Measured on the R3.0b pilot (fit split, 32 instances × 3 arms × 3 search seeds = 288 runs,
+`results/pilot_l2.json`):
+
+| arm | FEU spent | non-finite evals | runs with ≥1 improving step | mean improving steps /100 | oracle-verified repairs |
+|---|---|---|---|---|---|
+| random | 300 | 0 | 0 / 96 | — | **85 / 96** |
+| gradient, reading (A) | 300 | 0 | 14 / 96 | 0.2 | **1 / 96** |
+| gradient, reading (B) | 300 | 0 | 95 / 96 | 78.7 | **84 / 96** |
+
+**Reading (B) is binding** for every arm and both tasks, `repair` and `planning`. No frozen constant
+moves: `τ = 0.5`, `lr = 0.1`, `β`, the 100 steps, the projection and the snap are all unchanged. What
+changes is only which of two readings of one sentence the implementation must take — and the reading
+that is discarded is the one under which C4, C5 and C6 would have measured a gradient arm that never
+moved, and reported it as a property of the energy landscape.
+
+This is what the fixed-task L2 pilot exists to catch, and it is the reason `PLAN.md` places that pilot
+before the tag. It ran late; it still caught the defect before any claim depended on it.
+
+**One further pilot observation, recorded because it bears on C5's interpretation and not on this
+disambiguation.** On this cohort random search is as strong as the gradient arm (85/96 vs 84/96). The
+cohort is the paired-corpus negatives, so `d_opt = 1` for all 288 runs by construction — §6.3 already
+requires that experiment to be described as *finding one-edit repairs while searching a radius-three
+ball*. With `|Σ| = 6` and horizons of 14–30, a radius-3 ball is small enough that 300 draws cover the
+one-edit neighbourhood densely. This is a statement about the difficulty of this registry, not about
+the landscape, and C5's comparison is scoped accordingly.
 
 #### The planning prior `π_plan` (added 2026-08-08, closing `O5-PLAN-SEARCH`)
 

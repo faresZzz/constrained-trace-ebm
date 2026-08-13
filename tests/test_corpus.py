@@ -45,6 +45,12 @@ from constrained_trace_ebm.oracle import check, violated_property_ids
 from constrained_trace_ebm.properties import Never, Reach, RespondWithin
 from constrained_trace_ebm.validate import validate_spec
 
+# PROTOCOL/gate note: every test in this file depends on a module-scoped fixture
+# that rebuilds a corpus, so the `slow` marker has to sit at module level -- marking
+# individual tests would leave the fixture firing anyway. `pytest` still runs this
+# file by default; `pytest -m "not slow"` is the opt-out for the edit/test loop.
+pytestmark = pytest.mark.slow
+
 _HORIZON = 8
 _MIN_TRAIN = 6
 _MIN_TEST_STRUCTURAL = 4

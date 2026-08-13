@@ -1,0 +1,32 @@
+[08:19:51] global      g0 s0 dev=0.8535@1500 loss=0.4382 701s
+[08:25:33] global      g1 s0 dev=0.8608@1500 loss=0.5292 342s
+[08:31:12] global      g2 s0 dev=0.8613@1500 loss=0.4302 338s
+[08:36:50] global      g3 s0 dev=0.8721@1500 loss=0.5289 339s
+[08:42:27] global      g4 s0 dev=0.9116@1250 loss=0.2983 337s
+[08:48:05] global      g5 s0 dev=0.9185@1250 loss=0.3919 338s
+[08:53:44] global      g6 s0 dev=0.9224@1250 loss=0.3043 339s
+[08:59:22] global      g7 s0 dev=0.9292@1500 loss=0.3991 338s
+[09:05:00] global      g7 s1 dev=0.8892@1500 loss=0.2619 338s
+[09:10:36] global      g7 s2 dev=0.8623@1500 loss=0.3862 336s
+[09:14:50] event_only  g0 s0 dev=0.5703@500 loss=0.4506 254s
+[09:19:04] event_only  g1 s0 dev=0.5728@500 loss=0.8612 254s
+[09:23:19] event_only  g2 s0 dev=0.5820@1000 loss=0.4282 255s
+[09:28:05] event_only  g3 s0 dev=0.5713@1000 loss=0.8396 286s
+[09:33:33] event_only  g4 s0 dev=0.5571@1500 loss=0.4349 328s
+[09:38:36] event_only  g5 s0 dev=0.5796@1500 loss=0.9038 302s
+[09:43:19] event_only  g6 s0 dev=0.5757@1000 loss=0.4372 283s
+[09:48:02] event_only  g7 s0 dev=0.5527@1500 loss=0.8295 283s
+[09:52:19] event_only  g2 s1 dev=0.6025@500 loss=0.3946 257s
+[09:55:19] event_only  g2 s2 dev=0.5811@1000 loss=0.4574 180s
+
+global: winning grid point 7 {'learning_rate': 0.001, 'weight_decay': 0.01, 'margin': 1.0}
+    seed 0  dev=0.9292  704beed13cd3
+    seed 1  dev=0.8892  0ce46083992c
+    seed 2  dev=0.8623  c48c509cd573
+
+event_only: winning grid point 2 {'learning_rate': 0.0003, 'weight_decay': 0.01, 'margin': 0.5}
+    seed 0  dev=0.5820  a3a7639e5397
+    seed 1  dev=0.6025  3b7fa39d8c6d
+    seed 2  dev=0.5811  60066841358a
+
+written: results/training_runs.json

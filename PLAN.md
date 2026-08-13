@@ -234,6 +234,62 @@ uses a **train/dev-only** phase, including a **fixed-task L2 optimisation pilot*
 | **C5** | For the **margin-trained** energy on the frozen corpus, horizons and repair protocol, **gradient beats that same energy's random and CEM arms** at equal budget | L2 × {gradient, random, CEM} and the classifier-logit arm, both **strictly controls**, never the evidence | the literature's default expectation at long horizon is the opposite; a negative result is published |
 | **C6** | **Margin-trained L3 under gradient plans**: from the prior alone, it produces an action sequence that **reaches a declared goal without violating any safety constraint**, and does so near-optimally | the exact product-automaton search supplies both existence and the **shortest** valid plan; L2 and classifier-logit cells are controls | goal not reached, or plans far longer than optimal ⇒ the learned cost does not support planning at this budget |
 
+### Measured outcomes — C1 and C1-int (2026-08-13)
+
+Recorded here, in the same table's own file, so a reader meets the result where the claim is stated
+rather than in a separate report. Full numbers in `results/claims_rock3.json`; provenance in
+`results/detection.run_config.json` and `results/intervention.run_config.json`.
+
+| # | Outcome | Numbers |
+|---|---|---|
+| **C1** | **Held, by a thin margin** | one-sided 95% bootstrap `LB = 0.772207` against `max(0.75, 0.544759) = 0.75` — **margin 0.022207**; point gain over the event-only control `0.247956 ≥ 0.10`; 60 held-out FSM roots, `B = 10000`, `alpha = 0.05`, paired index draw, median over three checkpoints |
+| **C1-int** | **Failed** | `LB = 0.0` against a 0.50 hurdle; double-flip rate **0.03333**, *below* the 0.25 random null; 30 shared-FSM clusters |
+
+**Three sentences that must travel with those numbers, and never be dropped from a summary.**
+
+1. **C1 clears its pre-registered floor by a thin margin, and the margin is part of the result.**
+   `0.772207` against `0.75` is `0.022207` of headroom. The alternative reading of the same reduction
+   — a specification's AUROC pooled across its tiers instead of averaged over them — shifts the point
+   estimate by **0.0124**, and **its lower bound was never computed**, because §7's frozen
+   per-`(spec, tier)` registry key does not carry the cross-tier comparisons that would be required.
+   The point estimates agree; the *bounds* were not shown to agree, and no summary may imply they
+   were. Writing "C1 passes" without the margin beside it misreports this result.
+2. **The 30 C1-int quadruples all sit at horizon 14.** The failure is measured at a single horizon
+   and the statement carries that scope. `PROTOCOL.md` §4.1 does not require horizon diversity in the
+   intervention cohort, so this is a property of the frozen registry rather than a defect — but
+   nothing here licenses a claim about the within-spec ranking at horizons 22 or 30.
+3. **A disclosure that stays visible.** While the evaluation was being built, a smoke test was run
+   against the `test_structural` split to check the scoring path, when `dev` answered the same
+   question at the same cost and `PROTOCOL.md` R9 confines such reads to train/dev. It printed a
+   paired ranking accuracy on 256 pairs of one checkpoint. No design decision followed it — the
+   reduction, the bootstrap, the success inequalities, the arm set and both CSV schemas were fixed in
+   writing beforehand. The cost is that this ordering must now be taken on trust instead of deduced
+   from the procedure, which is exactly why it is recorded in the plan rather than in a working log.
+
+**What C1 does not establish**, scoped in advance by `PROTOCOL.md` §4.2: beating the event-only
+control shows the model uses more than event statistics, and "the property-specific evidence comes
+from C1-int, not from C1". C1-int is the half that failed. The 0.248 gain is not evidence of
+property-specific reasoning, and must not be cited as such.
+
+**Why C1-int failed — the attribution ablation.** §3 forbids asserting a cause without an ablation
+that identifies it, so one was declared in full before being run and executed without retraining:
+the same 90 rows, the same three checkpoints, the specification-property channel permuted between
+rows by a fixed derangement. Reading **`R-a`** — permuted flip count **11** (pre-declared band
+`[2, 12]`), permuted neither count **6** (band `[2, 10]`), both inside. The control that makes the
+comparison mean anything: scoring each row against itself reproduces `results/intervention.csv` bit
+for bit, 360/360 energies, max difference `0.0`.
+
+The channel is **not** unused: all 360 energies move, 49 of 90 rows change cell, and the A-versus-B
+gap difference is never exactly zero. What the ablation establishes is narrower and sharper — **a
+stranger's property set produces flip statistics indistinguishable from the true one**. The real
+property-to-trace correspondence buys nothing over a random one, so the failure is *non-use in a
+trace-specific way*, not a sign or calibration error. Limits that travel with it: the permuted flip
+count moved *up* (7 → 11, 1.6σ, inside the band — not "permutation does better", just no detectable
+difference); on a count of 6 the noise is ±4.7, so "unaligned rather than inverted" is consistent
+with the data rather than proved; and the permutation touched the intervention registry only, so the
+statement about C1 is an inference from the shared encoder, not a second measurement.
+Full numbers in `results/ablation_c1int.json` and `results/ablation_c1int.csv`.
+
 **On C6's history**, because the audit trail should be readable without cross-referencing: goal-directed
 synthesis was **cut in review** (as "C4a") for a precise reason — the plan never said how a goal enters
 L3 — and was **reinstated as C6** once that gap was closed by expressing a goal as a `Reach` property in

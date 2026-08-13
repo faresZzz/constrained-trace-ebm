@@ -29,6 +29,12 @@ from constrained_trace_ebm.properties import Never, Reach
 from constrained_trace_ebm.search import min_hamming_repair, shortest_goal_plan
 from constrained_trace_ebm.traces import Record, build_dataset
 
+# PROTOCOL/gate note: every test in this file depends on a module-scoped fixture
+# that rebuilds a corpus, so the `slow` marker has to sit at module level -- marking
+# individual tests would leave the fixture firing anyway. `pytest` still runs this
+# file by default; `pytest -m "not slow"` is the opt-out for the edit/test loop.
+pytestmark = pytest.mark.slow
+
 _LENGTH = 14
 
 

@@ -1,0 +1,18 @@
+{
+  "M3": {
+    "commit": "c7a53b00b778c8284453032f276f7ddd19e4bb8e",
+    "tag": "pre-registration",
+    "timestamp": "2026-08-09T00:56:11+02:00"
+  },
+  "M4": {
+    "arm": "global",
+    "commit": "ffa31afb65de52d5d9d5c9971e8b4b94c51ae27c",
+    "config_hash": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942",
+    "corpus_manifest_commit": "2da2a7a41e421145bc17b21436a1d6944d5c52b8",
+    "corpus_seed": 20260808,
+    "declared_before_first_optimiser_step": true,
+    "grid_index": 0,
+    "model_seed": 0,
+    "timestamp": "2026-08-13T06:08:09.947753+00:00"
+  }
+}

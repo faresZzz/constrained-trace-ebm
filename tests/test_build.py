@@ -31,6 +31,12 @@ import pytest
 
 from constrained_trace_ebm import build
 
+# PROTOCOL/gate note: every test in this file depends on a module-scoped fixture
+# that rebuilds a corpus, so the `slow` marker has to sit at module level -- marking
+# individual tests would leave the fixture firing anyway. `pytest` still runs this
+# file by default; `pytest -m "not slow"` is the opt-out for the edit/test loop.
+pytestmark = pytest.mark.slow
+
 _SEED = 20260808
 
 # The coordinator's own reduced-scale parameters for this step's central

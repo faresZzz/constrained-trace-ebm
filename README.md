@@ -122,16 +122,28 @@ test from passing merely because the implementation accepts every input or ignor
 
 ## Results and pre-registered predictions
 
-**There are no results yet** — the learned model does not exist. What follows are targets declared
-for freezing before any run; the `pre-registration` tag is created at M3. Decision rules —
-estimand, metric, minimum effect, confidence method, resampling unit, alpha, success inequality —
-are in [PROTOCOL.md](PROTOCOL.md) §3. The resampling unit is the held-out FSM root
-(`fsm_hash`), not a specification, trace, or optimiser seed.
+**C1 and C1-int are measured; C2 to C6 are not.** Predictions were frozen before any run — the
+`pre-registration` tag is at M3, and the first training run is at M4, four days later, proved by
+machine. Decision rules — estimand, metric, minimum effect, confidence method, resampling unit,
+alpha, success inequality — are in [PROTOCOL.md](PROTOCOL.md) §3. The resampling unit is the
+held-out FSM root (`fsm_hash`), not a specification, trace, or optimiser seed.
+
+> **C1 clears its pre-registered floor by a THIN margin, and that margin is part of the result.**
+> One-sided 95% bootstrap lower bound **0.772207** against a floor of **0.75** — a margin of
+> **0.022207**. The alternative reading of the same reduction (AUROC pooled across a
+> specification's tiers rather than averaged over them) moves the point estimate by **0.0124**, and
+> **its lower bound was not computed**, because `detection.csv`'s frozen per-`(spec, tier)` key does
+> not carry the cross-tier comparisons that would be needed. *Never write "C1 passes" without the
+> margin beside it.*
+>
+> **C1-int's 30 quadruples all sit at horizon 14.** The failure is measured at a single horizon, and
+> the statement carries that: nothing here says how the within-spec ranking behaves at horizons 22
+> or 30.
 
 | # | Prediction | Falsification | Status |
 |---|---|---|---|
-| C1 | separates valid from invalid on **structurally unseen** specifications, beyond an event-only control | at the bar ⇒ *structural generalisation failed*; the cause is not asserted without an ablation | ⬜ not measured |
-| C1-int | the score tracks the **property encoding**: with the FSM held identical and only the properties swapped, the within-spec ranking flips | at the hurdle ⇒ the score does not track the properties | ⬜ not measured |
+| C1 | separates valid from invalid on **structurally unseen** specifications, beyond an event-only control | at the bar ⇒ *structural generalisation failed*; the cause is not asserted without an ablation | ✅ **held, thin margin** — `LB 0.772207 > max(0.75, 0.544759)`, margin **0.022207**; point gain **0.247956** ≥ 0.10 |
+| C1-int | the score tracks the **property encoding**: with the FSM held identical and only the properties swapped, the within-spec ranking flips | at the hurdle ⇒ the score does not track the properties | ❌ **failed** — `LB 0.0` against a 0.50 hurdle; double-flip rate **0.03333**, *below* the 0.25 random null. **Horizon 14 only** |
 | C2 | per-step energies localise the violation witness **beyond a tier-and-horizon position prior** | does not beat that prior ⇒ no localisation signal | ⬜ not measured |
 | C3 | on T3, global scoring beats a local-window arm differing **only** by receptive field | local wins or ties ⇒ global scoring showed no advantage under this protocol | ⬜ not measured |
 | C4 | gradient repair of oracle-invalid traces within a fixed edit budget | below the bar, or edits far above the optimum ⇒ the landscape does not support repair | ⬜ not measured |
@@ -146,9 +158,43 @@ that gradient-based repair fails in general. The L2 exact-objective control is w
 two: if gradient descent succeeds on the exact objective and fails on the learned one, the failure is
 in the learned landscape rather than in the problem's geometry.
 
-No measured result is reported yet. Thresholds and metrics are not moved after the fact; any protocol
-revision is a visible commit explaining why. If a measurement contradicts the premise of this
-repository, it is published as measured.
+**What C1 does not establish, scoped in advance.** [PROTOCOL.md](PROTOCOL.md) §4.2 says it before the
+measurement: beating the event-only control shows the model uses *more than event statistics*, and
+"the property-specific evidence comes from **C1-int**, not from C1". C1-int is exactly the half that
+failed. The 0.248 gain over the control is **not** evidence of property-specific reasoning.
+
+**Why C1-int failed — an ablation, declared before it was run.** The protocol forbids asserting a
+cause without an ablation that identifies it. One was declared in full — design, permutation, and
+numeric reading bands — and then executed with no retraining and no new checkpoint: the same 90 rows,
+the same three checkpoints, the specification-property channel permuted between rows by a fixed
+derangement. The reading is **`R-a`**: permuted flip count **11** against a pre-declared band of
+`[2, 12]`, permuted "neither" count **6** against `[2, 10]` — both inside, so the pairing has no
+effect. Scoring each row against *itself* reproduces the original registry bit for bit (360/360
+energies, max difference `0.0`), which is what makes the comparison mean anything.
+
+The specification channel is **not** an unused input: all 360 energies move under permutation, 49 of
+90 rows change their ranking cell. What the ablation shows is sharper — **a stranger's property set
+produces flip statistics indistinguishable from the true one.** The real property-to-trace
+correspondence buys nothing over a random one. So C1-int fails through *non-use in a trace-specific
+way*, not through a sign or calibration error. Three limits travel with that: the permuted flip count
+moved **up** (7 → 11, 1.6σ, inside the band — no detectable difference, and certainly not
+"permutation does better"); on a count of 6 the noise is ±4.7, so "unaligned rather than inverted" is
+consistent with the data rather than proved by it; and the permutation touched the intervention
+registry only, so what it says about C1 is an inference from the shared encoder, not a second
+measurement. Numbers: `results/ablation_c1int.json`, `results/ablation_c1int.csv`.
+
+Thresholds and metrics are not moved after the fact; any protocol revision is a visible commit
+explaining why. A measurement that contradicts the premise of this repository is published as
+measured — C1-int is that case, and it is reported at the same weight as C1.
+
+**Disclosure, kept visible rather than filed away.** While building the evaluation, a smoke test was
+run against the `test_structural` split to check that the scoring path worked, when the `dev` split
+answered the same question at the same cost and [PROTOCOL.md](PROTOCOL.md) R9 confines such reads to
+train/dev. It printed a paired ranking accuracy on 256 pairs of one checkpoint. No design decision
+followed it: the reduction, the bootstrap, the success inequalities, the arm set and both CSV schemas
+were fixed in writing before that script ran. The cost is that a reader who could have deduced this
+from the procedure must now take the ordering on trust — which is why it is stated here rather than
+in an internal log.
 
 ## Limitations
 

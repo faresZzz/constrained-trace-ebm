@@ -44,3 +44,36 @@ def test_data_command_prints_the_tier_by_family_cross_table_with_no_empty_cell(c
     }
     for tier in ("pos", "t1", "t2", "t3"):
         assert all(c > 0 for c in block[tier]), (tier, block[tier])
+
+
+def test_eval_claims_only_reads_the_csvs_and_prints_both_verdicts(tmp_path, capsys) -> None:
+    """`ctebm eval --claims-only` must reach a verdict from the registries alone.
+
+    PLAN.md's Rock 3 proof is `ctebm train --seeds 0-2 && ctebm eval`; if that
+    command ended at "two files were written" the proof would pass while nothing
+    had been decided. The flag also *is* the reproducibility demonstration: it
+    touches no checkpoint and no corpus, so a run that succeeds here proves the
+    CSVs carry enough to recompute the headline numbers.
+
+    Built on synthetic registries rather than `results/`, so the test states a
+    property of the command instead of depending on artefacts a clean checkout
+    does not have.
+    """
+    from tests.test_claims import (
+        _constant_c1_rows,
+        _make_intervention_rows,
+        _write_detection_csv,
+        _write_intervention_csv,
+    )
+
+    _write_detection_csv(tmp_path / "detection.csv", _constant_c1_rows(global_value=0.9, event_value=0.5))
+    _write_intervention_csv(
+        tmp_path / "intervention.csv", _make_intervention_rows(n_roots=30, flip_fn=lambda i, s: True)
+    )
+
+    main(["eval", "--claims-only", "--results-dir", str(tmp_path)])
+    out = capsys.readouterr().out
+    assert "C1      success=True" in out
+    assert "C1-int  success=True" in out
+    assert "C1 held:" in out and "C1-int held:" in out
+    assert (tmp_path / "claims_rock3.json").exists()

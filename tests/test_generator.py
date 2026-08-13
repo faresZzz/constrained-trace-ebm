@@ -29,6 +29,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import pytest
+
 from constrained_trace_ebm import generator, identity, validate
 from constrained_trace_ebm.fsm import EVENTS, FSM, bounded_counter
 
@@ -426,6 +428,7 @@ def test_generate_roots_bin_quotas_respect_pilot_derived_caps(monkeypatch) -> No
         assert sum(counts) == n_target
 
 
+@pytest.mark.slow  # exhausts the generator abandon path: 141.7 s and 30.3 s measured 2026-08-13
 def test_generate_roots_hard_abandon_raises(monkeypatch) -> None:
     """An n_target that cannot possibly be satisfied within the candidate
     budget must raise loudly, never return a partial corpus. Uses the
@@ -444,6 +447,7 @@ def test_generate_roots_hard_abandon_raises(monkeypatch) -> None:
         raise AssertionError("generate_roots did not raise for an unsatisfiable n_target")
 
 
+@pytest.mark.slow  # exhausts the generator abandon path: 141.7 s and 30.3 s measured 2026-08-13
 def test_generate_roots_hard_abandon_names_starved_bin(monkeypatch) -> None:
     """When the construction cannot possibly satisfy a feature's pilot-derived
     share, the hard-abandon RuntimeError must name exactly which

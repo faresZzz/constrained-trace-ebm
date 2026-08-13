@@ -39,3 +39,24 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+# The `slow` marker separates a fast development loop from the gate run. It does
+# NOT change the default: a bare `pytest` still runs everything, because a gate
+# that silently skips the corpus-reproducibility proof stops protecting anything.
+# The marker is an opt-OUT for the edit/test loop:
+#
+#   pytest -m "not slow"    # the fast loop
+#   pytest -m slow          # the heavy corpus-construction tests alone
+#   pytest                  # everything -- what a gate runs
+#
+# Measured 2026-08-13 with `--durations=20` on 609 tests / 2425.19 s: the 20
+# slowest entries account for 98.1% of the wall time and the other 589 tests
+# share 44.92 s. Three files carry it through module-scoped fixtures that rebuild
+# a corpus (`test_build`, `test_audit`, `test_corpus` -- their fixtures are used
+# by nearly every test in the file, so the marker has to sit at module level to
+# save anything), plus two abandon-path tests in `test_generator`. Nothing is
+# deleted or weakened; the same tests run, on demand or at the gate.
+markers = [
+    "slow: rebuilds a corpus or exhausts a generator abandon path (minutes, not seconds)",
+]
