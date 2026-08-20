@@ -734,6 +734,45 @@ still run and published. The coupling contract and causal decoy balance remain i
 so C3 is reported as descriptive only; this is a pre-declared design consequence, not a surprise
 failure.
 
+#### 4.5a The grouping axis, revised 2026-08-18 (R1) — the rule as written is not executable on the corpus it audits
+
+**What changed.** §4.5 above says "per family". That word names `traces.Record.family`, the three
+archetypes (`arbiter`, `handshake`, `bounded_counter`) of the **legacy v1** generator. The frozen
+corpus this section is supposed to audit — `data/corpus_v2/`, defined in §1 — has **no `family` field
+and no synonym**: its roots come from constructive stratified FSM sampling, an axis unrelated to those
+archetypes. §4.5's own instruction, *"The revised audit is still run and published"*, therefore could
+not be carried out at all.
+
+**Why this is revised rather than worked around.** This repository's rule for touching a frozen
+document is that a rule must be **literally unexecutable**, which is what justified the four earlier
+revisions. This one names a field that does not exist in the data it governs. The alternative —
+silently substituting a grouping axis in the code — would be exactly the invisible revision the freeze
+exists to prevent.
+
+**What is revised, and what is not.**
+
+> **The grouping axis on the revised corpus is `horizon` (`{22, 30}`), and the pooled cohort is
+> reported beside it.**
+
+- **The four tolerances do not move.** `0.50`, `0.10`, `0.10`, `0.10`, exactly as tabled above. This
+  revision changes *how the cohort is partitioned*, never what is measured or what counts as a breach.
+- **`horizon` is chosen for §4.5's own reason.** "Per family" existed so an imbalance inside one
+  stratum could not be diluted by the others. On this corpus `horizon` is what partitions the timing
+  distributions — which is precisely what two of the four statistics measure — and it splits the T3
+  cohort evenly, 4 264 pairs each.
+- **Scope**: the 8 528 T3 pairs, with the `test_structural` subset (1 648) reported separately, since
+  that is the split C3 is measured on. Every pair in this corpus is counterfactually coupled by
+  construction, so "the matched T3 cohort" is the whole of T3 here; there is no `regime` field to
+  filter on and none is invented.
+- **C3's status is untouched.** §4.5 already reports C3 as descriptive only, for a reason independent
+  of this audit's outcome. Nothing here can change that, in either direction.
+
+**Prediction recorded before the revised audit is run.** The **response-event count** tolerance is
+expected to **fail**. §4.5 above states the mechanism that forces it: for a `RespondWithin` violation
+the single edit that makes the trace valid *is* the one supplying the response, so twins carry more
+response evidence than their negatives by construction. An audit that passed would be more surprising
+than one that fails, and would itself need explaining.
+
 ### 4.6 Encoder architecture and shared tuning grid (committed 2026-08-12 in `ffa31af`, post-tag — dating corrected in §4.7)
 
 **Why this is a post-tag revision, stated plainly.** §4.2 and §4.3 require every control to share "the
