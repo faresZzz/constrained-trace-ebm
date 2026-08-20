@@ -1,0 +1,212 @@
+{
+  "c1": {
+    "arms": {
+      "event_only": {
+        "dispersion_max_minus_min": 0.000983796296296302,
+        "lower_bound": 0.5344798900462963,
+        "n_contributing_fsm_hash": 60,
+        "per_seed_macro_auroc": {
+          "0": 0.540212673611111,
+          "1": 0.5392288773148147,
+          "2": 0.5393916377314815
+        },
+        "point_estimate": 0.5393916377314815,
+        "upper_bound": 0.5447591145833334
+      },
+      "global": {
+        "dispersion_max_minus_min": 0.040704571759259234,
+        "lower_bound": 0.866061740451389,
+        "n_contributing_fsm_hash": 60,
+        "per_seed_macro_auroc": {
+          "0": 0.8795934606481481,
+          "1": 0.8706271701388889,
+          "2": 0.9113317418981481
+        },
+        "point_estimate": 0.8795934606481481,
+        "upper_bound": 0.8931425419560185
+      },
+      "local_window": {
+        "dispersion_max_minus_min": 0.030504918981481555,
+        "lower_bound": 0.8129193793402777,
+        "n_contributing_fsm_hash": 60,
+        "per_seed_macro_auroc": {
+          "0": 0.8129738136574074,
+          "1": 0.843478732638889,
+          "2": 0.8273365162037037
+        },
+        "point_estimate": 0.8273365162037037,
+        "upper_bound": 0.8416312210648149
+      }
+    },
+    "bootstrap": {
+      "alpha": 0.05,
+      "replications": 10000
+    },
+    "claim": "C1",
+    "filter": {
+      "dropped_by_regime_filter": 0,
+      "dropped_by_split_filter": 0,
+      "rows_total": 4095,
+      "rows_used": 4095
+    },
+    "per_tier": {
+      "t1": {
+        "event_only": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.5617838541666667
+        },
+        "global": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.950857204861111
+        },
+        "local_window": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.9132052951388889
+        }
+      },
+      "t2": {
+        "event_only": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.5449652777777777
+        },
+        "global": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.9012369791666667
+        },
+        "local_window": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.8385199652777777
+        }
+      },
+      "t3": {
+        "event_only": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.4812282986111111
+        },
+        "global": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.6849500868055556
+        },
+        "local_window": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.6248155381944444
+        }
+      }
+    },
+    "point_gain_global_minus_event_only": 0.3402018229166667,
+    "success": true,
+    "success_conditions": {
+      "hurdle": 0.75,
+      "lower_bound_exceeds_hurdle": true,
+      "minimum_point_gain": 0.1,
+      "point_gain_meets_minimum": true
+    },
+    "verdict_text": "C1 held: the lower bound exceeded max(0.75, the event-only control's upper bound) and the point gain reached 0.10 AUROC."
+  },
+  "c1_int": {
+    "bootstrap": {
+      "alpha": 0.05,
+      "replications": 10000
+    },
+    "claim": "C1-int",
+    "dispersion_max_minus_min": 0.16666666666666669,
+    "hurdle": 0.5,
+    "lower_bound": 0.2,
+    "n_contributing_fsm_hash": 30,
+    "per_seed_flip_rate": {
+      "0": 0.3333333333333333,
+      "1": 0.26666666666666666,
+      "2": 0.43333333333333335
+    },
+    "point_estimate": 0.3333333333333333,
+    "random_null": 0.25,
+    "success": false,
+    "upper_bound": 0.4666666666666667,
+    "verdict_text": "C1-int failed: the learned energy's within-spec ranking did not respond to the isolated Never change under this frozen protocol. No causal attribution is made without an ablation that identifies the cause."
+  },
+  "c3": {
+    "arms": {
+      "global": {
+        "dispersion_max_minus_min": 0.019444444444444375,
+        "lower_bound": 0.6512586805555556,
+        "n_contributing_fsm_hash": 60,
+        "per_seed_macro_auroc": {
+          "0": 0.6849500868055556,
+          "1": 0.6785698784722223,
+          "2": 0.6980143229166667
+        },
+        "point_estimate": 0.6849500868055556,
+        "upper_bound": 0.7200846354166667
+      },
+      "local_window": {
+        "dispersion_max_minus_min": 0.033235677083333304,
+        "lower_bound": 0.5848735894097221,
+        "n_contributing_fsm_hash": 60,
+        "per_seed_macro_auroc": {
+          "0": 0.6114040798611111,
+          "1": 0.6446397569444444,
+          "2": 0.6248155381944444
+        },
+        "point_estimate": 0.6248155381944444,
+        "upper_bound": 0.6649527994791667
+      }
+    },
+    "bootstrap": {
+      "alpha": 0.05,
+      "replications": 10000
+    },
+    "claim": "C3",
+    "delta_global_minus_local_window": {
+      "lower_bound": 0.037911783854166534,
+      "point_estimate": 0.06013454861111123,
+      "upper_bound": 0.08417154947916672
+    },
+    "filter": {
+      "dropped_by_regime_filter": 0,
+      "dropped_by_split_filter": 0,
+      "dropped_by_tier_filter": 3168,
+      "rows_total": 4095,
+      "rows_used": 927
+    },
+    "n_contributing_fsm_hash": 60,
+    "per_tier": {
+      "t1": {
+        "delta": 0.0376519097222221,
+        "global": 0.950857204861111,
+        "local_window": 0.9132052951388889,
+        "n_contributing_fsm_hash": {
+          "global": 60,
+          "local_window": 60
+        }
+      },
+      "t2": {
+        "delta": 0.06271701388888895,
+        "global": 0.9012369791666667,
+        "local_window": 0.8385199652777777,
+        "n_contributing_fsm_hash": {
+          "global": 60,
+          "local_window": 60
+        }
+      },
+      "t3": {
+        "delta": 0.06013454861111123,
+        "global": 0.6849500868055556,
+        "local_window": 0.6248155381944444,
+        "n_contributing_fsm_hash": {
+          "global": 60,
+          "local_window": 60
+        }
+      }
+    },
+    "success": false,
+    "success_conditions": {
+      "lower_bound_meets_minimum": false,
+      "minimum_lower_bound": 0.1
+    },
+    "verdict_text": "C3 failed: global scoring showed no advantage under this frozen protocol. This is not evidence that the families were too easy; no causal attribution is made without an ablation that identifies the cause."
+  },
+  "reproduction_check": {
+    "max_abs_reproduction_gap": 0.0,
+    "source": "/private/tmp/claude-501/-Users-captain-Documents-Projects-constrained-trace-ebm/89688993-8f96-4bcc-a387-e97a49edb661/scratchpad/staging/rung10000/detection.run_config.json"
+  }
+}

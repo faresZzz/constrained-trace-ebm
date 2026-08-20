@@ -1,0 +1,244 @@
+{
+  "checkpoints": [
+    {
+      "all_parameter_tensors_equal": true,
+      "arm": "event_only",
+      "best_dev_accuracy": {
+        "published": 0.58203125,
+        "rung": 0.58203125
+      },
+      "best_step": {
+        "published": 1000,
+        "rung": 1000
+      },
+      "config_hash": {
+        "published": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942",
+        "rung": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942"
+      },
+      "file_digests_match": false,
+      "grid_index": 2,
+      "model_seed": 0,
+      "n_parameters_compared": 52,
+      "published_path": "results/checkpoints/event_only_g2_s0.pt",
+      "published_sha256": "a3a7639e53973301e48ead61b87d05d67943ad69c87e33435b4173e6cef971cd",
+      "rung_path": "results/rd15k/checkpoints/event_only_g2_s0_rung1500.pt",
+      "rung_sha256": "aef257ba6de25746725796a076e7c57f091745735725a7f4dde4a917098e108c",
+      "unequal_parameters": []
+    },
+    {
+      "all_parameter_tensors_equal": true,
+      "arm": "event_only",
+      "best_dev_accuracy": {
+        "published": 0.6025390625,
+        "rung": 0.6025390625
+      },
+      "best_step": {
+        "published": 500,
+        "rung": 500
+      },
+      "config_hash": {
+        "published": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942",
+        "rung": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942"
+      },
+      "file_digests_match": false,
+      "grid_index": 2,
+      "model_seed": 1,
+      "n_parameters_compared": 52,
+      "published_path": "results/checkpoints/event_only_g2_s1.pt",
+      "published_sha256": "3b7fa39d8c6d4dcf908131eebb0f939aef5c574b1633f16c93885bc04541d8c8",
+      "rung_path": "results/rd15k/checkpoints/event_only_g2_s1_rung1500.pt",
+      "rung_sha256": "1c83db919b1026ce24dd1c4db000c23f9a62f09d20535258168f1985254e77a5",
+      "unequal_parameters": []
+    },
+    {
+      "all_parameter_tensors_equal": true,
+      "arm": "event_only",
+      "best_dev_accuracy": {
+        "published": 0.5810546875,
+        "rung": 0.5810546875
+      },
+      "best_step": {
+        "published": 1000,
+        "rung": 1000
+      },
+      "config_hash": {
+        "published": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942",
+        "rung": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942"
+      },
+      "file_digests_match": false,
+      "grid_index": 2,
+      "model_seed": 2,
+      "n_parameters_compared": 52,
+      "published_path": "results/checkpoints/event_only_g2_s2.pt",
+      "published_sha256": "60066841358ab36ade86546dde60e82a86c66bbb3b6a90842b10cc0bb7cbb6e7",
+      "rung_path": "results/rd15k/checkpoints/event_only_g2_s2_rung1500.pt",
+      "rung_sha256": "3d33b8377d8e414b825c6f223da1b66473c6ef26babb10e31e8086f706f8ae98",
+      "unequal_parameters": []
+    },
+    {
+      "all_parameter_tensors_equal": true,
+      "arm": "global",
+      "best_dev_accuracy": {
+        "published": 0.92919921875,
+        "rung": 0.92919921875
+      },
+      "best_step": {
+        "published": 1500,
+        "rung": 1500
+      },
+      "config_hash": {
+        "published": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942",
+        "rung": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942"
+      },
+      "file_digests_match": false,
+      "grid_index": 7,
+      "model_seed": 0,
+      "n_parameters_compared": 58,
+      "published_path": "results/checkpoints/global_g7_s0.pt",
+      "published_sha256": "704beed13cd37f140ef825b8aa19f1fe343d6e1435f0d9d048a6776d7ae6c11b",
+      "rung_path": "results/rd15k/checkpoints/global_g7_s0_rung1500.pt",
+      "rung_sha256": "33d1b7bcc42f96de2ac866968efa560b46681d07c2075d08fef1fbe43db37ee6",
+      "unequal_parameters": []
+    },
+    {
+      "all_parameter_tensors_equal": true,
+      "arm": "global",
+      "best_dev_accuracy": {
+        "published": 0.88916015625,
+        "rung": 0.88916015625
+      },
+      "best_step": {
+        "published": 1500,
+        "rung": 1500
+      },
+      "config_hash": {
+        "published": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942",
+        "rung": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942"
+      },
+      "file_digests_match": false,
+      "grid_index": 7,
+      "model_seed": 1,
+      "n_parameters_compared": 58,
+      "published_path": "results/checkpoints/global_g7_s1.pt",
+      "published_sha256": "0ce46083992c6408ccfa3f8b5eac3d26076d15c71fa82ab9d3361ea5b21eba00",
+      "rung_path": "results/rd15k/checkpoints/global_g7_s1_rung1500.pt",
+      "rung_sha256": "0604e6ceda7616f80b4a99778ab54e137902373f35d0ee941c3bcc29579f9d90",
+      "unequal_parameters": []
+    },
+    {
+      "all_parameter_tensors_equal": true,
+      "arm": "global",
+      "best_dev_accuracy": {
+        "published": 0.8623046875,
+        "rung": 0.8623046875
+      },
+      "best_step": {
+        "published": 1500,
+        "rung": 1500
+      },
+      "config_hash": {
+        "published": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942",
+        "rung": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942"
+      },
+      "file_digests_match": false,
+      "grid_index": 7,
+      "model_seed": 2,
+      "n_parameters_compared": 58,
+      "published_path": "results/checkpoints/global_g7_s2.pt",
+      "published_sha256": "c48c509cd573e4d160c23a501c279cceda6d4ab949e9058376aca0125eb83aca",
+      "rung_path": "results/rd15k/checkpoints/global_g7_s2_rung1500.pt",
+      "rung_sha256": "522639ebd6a4fb1fcabcd12cd09e712c86f45769d3acce3f00386d1aa72d992e",
+      "unequal_parameters": []
+    },
+    {
+      "all_parameter_tensors_equal": true,
+      "arm": "local_window",
+      "best_dev_accuracy": {
+        "published": 0.8935546875,
+        "rung": 0.8935546875
+      },
+      "best_step": {
+        "published": 1250,
+        "rung": 1250
+      },
+      "config_hash": {
+        "published": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942",
+        "rung": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942"
+      },
+      "file_digests_match": false,
+      "grid_index": 5,
+      "model_seed": 0,
+      "n_parameters_compared": 58,
+      "published_path": "results/checkpoints/local_window_g5_s0.pt",
+      "published_sha256": "f22a4961abab8c27ff45c21f303eea7080d1045a6bb4b4ee97e17a232d3a08ad",
+      "rung_path": "results/rd15k/checkpoints/local_window_g5_s0_rung1500.pt",
+      "rung_sha256": "97328dd406dc4d38c88f8837a85d39857f3f507a117a535115766db1ce499d6c",
+      "unequal_parameters": []
+    },
+    {
+      "all_parameter_tensors_equal": true,
+      "arm": "local_window",
+      "best_dev_accuracy": {
+        "published": 0.875,
+        "rung": 0.875
+      },
+      "best_step": {
+        "published": 1500,
+        "rung": 1500
+      },
+      "config_hash": {
+        "published": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942",
+        "rung": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942"
+      },
+      "file_digests_match": false,
+      "grid_index": 5,
+      "model_seed": 1,
+      "n_parameters_compared": 58,
+      "published_path": "results/checkpoints/local_window_g5_s1.pt",
+      "published_sha256": "531002534853a3775250aa4576340ad761df315cf9f0c66da96b673f6dc208a4",
+      "rung_path": "results/rd15k/checkpoints/local_window_g5_s1_rung1500.pt",
+      "rung_sha256": "4c1ae4c269f5b276989c83e8501f1db8a2ec374851a22e4b23accec0910bfe60",
+      "unequal_parameters": []
+    },
+    {
+      "all_parameter_tensors_equal": true,
+      "arm": "local_window",
+      "best_dev_accuracy": {
+        "published": 0.8623046875,
+        "rung": 0.8623046875
+      },
+      "best_step": {
+        "published": 1500,
+        "rung": 1500
+      },
+      "config_hash": {
+        "published": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942",
+        "rung": "641495f4424ae2b43d8e038d06c68c4f9f0713141e1c9e664ecc72484d076942"
+      },
+      "file_digests_match": false,
+      "grid_index": 5,
+      "model_seed": 2,
+      "n_parameters_compared": 58,
+      "published_path": "results/checkpoints/local_window_g5_s2.pt",
+      "published_sha256": "34f576ebdabf40d31a451242dab73c0c39f82237c01e78b993a4c8fd41284c55",
+      "rung_path": "results/rd15k/checkpoints/local_window_g5_s2_rung1500.pt",
+      "rung_sha256": "3fc0afa8349b7f64c8a3de30714ec1520553ce60ef6b7875741ff52e9b71735d",
+      "unequal_parameters": []
+    }
+  ],
+  "git_commit": "1a86add24a834c849376aa908ecb882b70d36b28",
+  "rung": 1500,
+  "verdict": {
+    "all_nine_checkpoints_bit_identical_in_parameters": true,
+    "detection_max_abs_difference": 0.0,
+    "text_columns_differing": {
+      "checkpoint_sha256": 2730
+    },
+    "text_columns_required_to_match_and_matching": [
+      "config_hash",
+      "corpus_manifest_commit"
+    ]
+  },
+  "what_this_proves": "The first 1500 optimiser steps of a 15,000-step run are the same computation as a 1500-step run: same arm, grid point, seeds, data order and selection rule. This is the reproduction control declared in docs/rd-learning-curve-prereg.md \u00a74, and it is what licenses accepting 2730 checkpoint_sha256 differences in the rung-1500 detection diff.",
+  "why_the_files_differ_while_the_models_do_not": "torch.save serialises storage metadata alongside the tensors, so two .pt files holding bit-identical parameters need not be byte-identical. The tensors are compared directly with torch.equal below; the file digests are recorded, not required to match."
+}

@@ -1,0 +1,138 @@
+{
+  "exact_step": {
+    "arms": {
+      "global": {
+        "dispersion_max_minus_min": 0.05656462094807942,
+        "lower_bound": 0.10927774770816799,
+        "n_contributing_fsm_hash": 60,
+        "per_seed_macro_auroc": {
+          "0": 0.18090892058458952,
+          "1": 0.1243442996365101,
+          "2": 0.13019670840283068
+        },
+        "point_estimate": 0.13019670840283068,
+        "upper_bound": 0.15720896277076488
+      },
+      "position_only": {
+        "dispersion_max_minus_min": 0.0,
+        "lower_bound": 0.0662115976051768,
+        "n_contributing_fsm_hash": 60,
+        "per_seed_macro_auroc": {
+          "0": 0.07540058810819249,
+          "1": 0.07540058810819249,
+          "2": 0.07540058810819249
+        },
+        "point_estimate": 0.07540058810819249,
+        "upper_bound": 0.08542838128241001
+      }
+    },
+    "bootstrap": {
+      "alpha": 0.05,
+      "replications": 10000
+    },
+    "claim": "C2",
+    "effect_global_minus_position_only": 0.05479612029463819,
+    "metric": "exact_step",
+    "n_contributing_fsm_hash": 60,
+    "per_tier": {
+      "t2": {
+        "effect": 0.0949039617789618,
+        "global": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.1784280996780997
+        },
+        "position_only": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.08352413789913789
+        }
+      },
+      "t3": {
+        "effect": 0.019538582559415887,
+        "global": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.09712855431605431
+        },
+        "position_only": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.07758997175663843
+        }
+      }
+    },
+    "success": false,
+    "success_conditions": {
+      "baseline_upper_bound": 0.08542838128241001,
+      "effect_meets_minimum": false,
+      "lower_bound_exceeds_baseline_upper_bound": true,
+      "minimum_effect": 0.15
+    },
+    "verdict_text": "C2 failed: witness localisation did not beat the declared tier-and-horizon positional prior by the pre-registered margin under this frozen protocol. This is not evidence that the energy carries no positional information; no causal attribution is made without an ablation that identifies the cause."
+  },
+  "within_pm1": {
+    "arms": {
+      "global": {
+        "dispersion_max_minus_min": 0.03672978343201608,
+        "lower_bound": 0.2454346057825819,
+        "n_contributing_fsm_hash": 60,
+        "per_seed_macro_auroc": {
+          "0": 0.28665840969133105,
+          "1": 0.24992862625931497,
+          "2": 0.2782321090519993
+        },
+        "point_estimate": 0.2782321090519993,
+        "upper_bound": 0.3048143626880539
+      },
+      "position_only": {
+        "dispersion_max_minus_min": 0.0,
+        "lower_bound": 0.13758713039628628,
+        "n_contributing_fsm_hash": 60,
+        "per_seed_macro_auroc": {
+          "0": 0.14939757414232577,
+          "1": 0.14939757414232577,
+          "2": 0.14939757414232577
+        },
+        "point_estimate": 0.14939757414232577,
+        "upper_bound": 0.16203577039350883
+      }
+    },
+    "bootstrap": {
+      "alpha": 0.05,
+      "replications": 10000
+    },
+    "claim": "C2",
+    "effect_global_minus_position_only": 0.12883453490967353,
+    "metric": "within_pm1",
+    "n_contributing_fsm_hash": 60,
+    "per_tier": {
+      "t2": {
+        "effect": 0.14784514097014093,
+        "global": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.32269737207237204
+        },
+        "position_only": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.1748522311022311
+        }
+      },
+      "t3": {
+        "effect": 0.11218653645736981,
+        "global": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.2545203754578755
+        },
+        "position_only": {
+          "n_contributing_fsm_hash": 60,
+          "point_estimate": 0.14233383900050567
+        }
+      }
+    },
+    "success": false,
+    "success_conditions": {
+      "baseline_upper_bound": 0.16203577039350883,
+      "effect_meets_minimum": false,
+      "lower_bound_exceeds_baseline_upper_bound": true,
+      "minimum_effect": 0.15
+    },
+    "verdict_text": "C2 failed: witness localisation did not beat the declared tier-and-horizon positional prior by the pre-registered margin under this frozen protocol. This is not evidence that the energy carries no positional information; no causal attribution is made without an ablation that identifies the cause."
+  }
+}

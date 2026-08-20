@@ -1,0 +1,105 @@
+{
+  "all_pairs_bit_identical": true,
+  "control": "margin inertness in the BCE path",
+  "costs_nothing": "The 8 runs are required by \u00a74.6 regardless; this control reads numbers already paid for.",
+  "git_commit": "1a86add24a834c849376aa908ecb882b70d36b28",
+  "pairs": [
+    {
+      "best_dev_accuracy": {
+        "a": 0.931640625,
+        "b": 0.931640625,
+        "equal": true
+      },
+      "best_step": {
+        "a": 250,
+        "b": 250,
+        "equal": true
+      },
+      "differ_only_in": "margin",
+      "final_loss": {
+        "a": 0.17286815645882087,
+        "b": 0.17286815645882087,
+        "equal": true
+      },
+      "grid_indices": [
+        0,
+        1
+      ]
+    },
+    {
+      "best_dev_accuracy": {
+        "a": 0.931640625,
+        "b": 0.931640625,
+        "equal": true
+      },
+      "best_step": {
+        "a": 250,
+        "b": 250,
+        "equal": true
+      },
+      "differ_only_in": "margin",
+      "final_loss": {
+        "a": 0.28998421006150743,
+        "b": 0.28998421006150743,
+        "equal": true
+      },
+      "grid_indices": [
+        2,
+        3
+      ]
+    },
+    {
+      "best_dev_accuracy": {
+        "a": 0.93505859375,
+        "b": 0.93505859375,
+        "equal": true
+      },
+      "best_step": {
+        "a": 1000,
+        "b": 1000,
+        "equal": true
+      },
+      "differ_only_in": "margin",
+      "final_loss": {
+        "a": 0.1830409497010843,
+        "b": 0.1830409497010843,
+        "equal": true
+      },
+      "grid_indices": [
+        4,
+        5
+      ]
+    },
+    {
+      "best_dev_accuracy": {
+        "a": 0.9404296875,
+        "b": 0.9404296875,
+        "equal": true
+      },
+      "best_step": {
+        "a": 750,
+        "b": 750,
+        "equal": true
+      },
+      "differ_only_in": "margin",
+      "final_loss": {
+        "a": 0.35457926389288374,
+        "b": 0.35457926389288374,
+        "equal": true
+      },
+      "grid_indices": [
+        6,
+        7
+      ]
+    }
+  ],
+  "tie_break_note": "The winner g6 carries margin=0.5, the lower of its duplicate pair {g6, g7} -- config.tie_break_key's declared order (lowest learning rate, then weight decay, then margin) makes the choice between identical runs deterministic rather than arbitrary.",
+  "what_this_proves": "PROTOCOL.md \u00a74.6's grid is learning_rate x weight_decay x margin, and margin has no term in a binary-cross-entropy objective. The classifier therefore runs 8 grid points that are only 4 distinct configurations. This control asserts that directly: the four pairs differing solely in margin must train to bit-identical metrics. If any pair differed, margin would have leaked into the BCE path and the arm would silently have had more selection attempts than the energy arms.",
+  "why_it_is_sound": "torch.manual_seed(model_seed) and random.Random(data_seed + model_seed) in train_one depend on model_seed only, never on grid_index, and all 8 points run at seed 0 -- so two points differing only in an unused hyperparameter are the same computation, not merely a similar one.",
+  "winning_grid_index": 6,
+  "winning_grid_point": {
+    "learning_rate": 0.001,
+    "margin": 0.5,
+    "weight_decay": 0.01
+  }
+}

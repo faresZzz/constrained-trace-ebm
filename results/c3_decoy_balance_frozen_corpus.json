@@ -1,0 +1,103 @@
+{
+  "all_t3": {
+    "grouping_axis": "horizon",
+    "grouping_axis_authority": "PROTOCOL.md \u00a74.5a (revised 2026-08-18, R1)",
+    "per_horizon": {
+      "22": {
+        "breaches": [
+          "response_count_mad",
+          "state_event_next_tv"
+        ],
+        "event_3gram_tv": 0.02428470919324578,
+        "n_pairs": 4264,
+        "response_count_mad": 3.3735928705440905,
+        "response_count_mean_signed_twin_minus_negative": 3.37359287054409,
+        "response_timing_tv": 0.08146348164443729,
+        "state_event_next_tv": 0.14213073511854
+      },
+      "30": {
+        "breaches": [
+          "response_count_mad",
+          "state_event_next_tv"
+        ],
+        "event_3gram_tv": 0.01849370142053069,
+        "n_pairs": 4264,
+        "response_count_mad": 4.435272045028142,
+        "response_count_mean_signed_twin_minus_negative": 4.435272045028142,
+        "response_timing_tv": 0.054385788909508265,
+        "state_event_next_tv": 0.14149468417761102
+      }
+    },
+    "pooled": {
+      "breaches": [
+        "response_count_mad",
+        "state_event_next_tv"
+      ],
+      "event_3gram_tv": 0.0199343339587242,
+      "n_pairs": 8528,
+      "response_count_mad": 3.9044324577861165,
+      "response_count_mean_signed_twin_minus_negative": 3.9044324577861165,
+      "response_timing_tv": 0.06591761583625999,
+      "state_event_next_tv": 0.14106472795497185
+    },
+    "split_filter": null,
+    "tolerances": {
+      "event_3gram_tv": 0.1,
+      "response_count_mad": 0.5,
+      "response_timing_tv": 0.1,
+      "state_event_next_tv": 0.1
+    }
+  },
+  "descriptive_only": "A breach downgrades nothing here: \u00a74.5 already reports C3 as descriptive only, for a reason independent of this audit. \u00a74.5a recorded, before this ran, that the response-count tolerance was expected to fail, and why.",
+  "git_commit": "1a86add24a834c849376aa908ecb882b70d36b28",
+  "test_structural_only": {
+    "grouping_axis": "horizon",
+    "grouping_axis_authority": "PROTOCOL.md \u00a74.5a (revised 2026-08-18, R1)",
+    "per_horizon": {
+      "22": {
+        "breaches": [
+          "response_count_mad",
+          "state_event_next_tv"
+        ],
+        "event_3gram_tv": 0.040655339805825245,
+        "n_pairs": 824,
+        "response_count_mad": 3.1844660194174756,
+        "response_count_mean_signed_twin_minus_negative": 3.1844660194174756,
+        "response_timing_tv": 0.0821239115804881,
+        "state_event_next_tv": 0.135536187113857
+      },
+      "30": {
+        "breaches": [
+          "response_count_mad",
+          "state_event_next_tv"
+        ],
+        "event_3gram_tv": 0.030253120665742022,
+        "n_pairs": 824,
+        "response_count_mad": 3.8944174757281544,
+        "response_count_mean_signed_twin_minus_negative": 3.8944174757281553,
+        "response_timing_tv": 0.051724006232370154,
+        "state_event_next_tv": 0.12872168284789645
+      }
+    },
+    "pooled": {
+      "breaches": [
+        "response_count_mad",
+        "state_event_next_tv"
+      ],
+      "event_3gram_tv": 0.031224716828478966,
+      "n_pairs": 1648,
+      "response_count_mad": 3.539441747572816,
+      "response_count_mean_signed_twin_minus_negative": 3.5394417475728157,
+      "response_timing_tv": 0.06618327934921994,
+      "state_event_next_tv": 0.13050784167289023
+    },
+    "split_filter": "test_structural",
+    "tolerances": {
+      "event_3gram_tv": 0.1,
+      "response_count_mad": 0.5,
+      "response_timing_tv": 0.1,
+      "state_event_next_tv": 0.1
+    }
+  },
+  "what_this_is": "PROTOCOL.md \u00a74.5's four frozen decoy tolerances, run on the FROZEN corpus for the first time. The legacy numbers \u00a74.5 cites are explicitly 'pilot evidence, not results for the revised corpus defined in \u00a71'; these are those missing results. Grouping axis per \u00a74.5a (revised 2026-08-18, R1): the rule as written grouped 'per family', a field the frozen corpus does not have, so the instruction 'the revised audit is still run and published' was not executable."
+}

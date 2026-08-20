@@ -1,5 +1,447 @@
 {
   "arms": {
+    "binary_classifier": {
+      "arm": "binary_classifier",
+      "checkpoints": [
+        {
+          "arm": "binary_classifier",
+          "best_dev_accuracy": 0.9404296875,
+          "best_step": 750,
+          "checkpoint_path": "results/checkpoints/binary_classifier_g6_s0.pt",
+          "checkpoint_sha256": "33eb298be09820650137d61065eb28b73d242302ba2f516448a1760c000792ad",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.93115234375,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.904296875,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.9404296875,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.92529296875,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.93701171875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.92138671875,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.35457926389288374,
+          "grid_index": 6,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 414.95059180259705
+        },
+        {
+          "arm": "binary_classifier",
+          "best_dev_accuracy": 0.94677734375,
+          "best_step": 1250,
+          "checkpoint_path": "results/checkpoints/binary_classifier_g6_s1.pt",
+          "checkpoint_sha256": "7dc75980870c3342072dc9ad41940bc3faddeba0def06a4260d93542a0920523",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.89794921875,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.9052734375,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.92626953125,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.94287109375,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.94677734375,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.916015625,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.21973762922651013,
+          "grid_index": 6,
+          "model_seed": 1,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 866.6475341320038
+        },
+        {
+          "arm": "binary_classifier",
+          "best_dev_accuracy": 0.9345703125,
+          "best_step": 250,
+          "checkpoint_path": "results/checkpoints/binary_classifier_g6_s2.pt",
+          "checkpoint_sha256": "bd859f087d809689e770ff141ff909e3698d4ca47e62c9cfc06257a5554715f6",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.9345703125,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.904296875,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.90673828125,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.9306640625,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.91845703125,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.9140625,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.2579480408874447,
+          "grid_index": 6,
+          "model_seed": 2,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 488.41986107826233
+        }
+      ],
+      "grid": [
+        {
+          "arm": "binary_classifier",
+          "best_dev_accuracy": 0.931640625,
+          "best_step": 250,
+          "checkpoint_path": "results/checkpoints/binary_classifier_g0_s0.pt",
+          "checkpoint_sha256": "405bfaef7ae0323cac0eb9d1f9cb47e7c90f50a1bcb75606af0f29f7239c6f64",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.931640625,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.875,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.92529296875,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.93115234375,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.90966796875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.93115234375,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.17286815645882087,
+          "grid_index": 0,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 322.0721218585968
+        },
+        {
+          "arm": "binary_classifier",
+          "best_dev_accuracy": 0.931640625,
+          "best_step": 250,
+          "checkpoint_path": "results/checkpoints/binary_classifier_g1_s0.pt",
+          "checkpoint_sha256": "ce5ebd8337b9e96127e60aef0fa1cff6a59dc7674c2f10662fd80689f1c204c1",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.931640625,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.875,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.92529296875,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.93115234375,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.90966796875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.93115234375,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.17286815645882087,
+          "grid_index": 1,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 353.061155796051
+        },
+        {
+          "arm": "binary_classifier",
+          "best_dev_accuracy": 0.931640625,
+          "best_step": 250,
+          "checkpoint_path": "results/checkpoints/binary_classifier_g2_s0.pt",
+          "checkpoint_sha256": "7ccf59a5a8974a9c1f08c8d32a7fe9c06bd5a1213ea9f324b2bf79e0b163472c",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.931640625,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.8876953125,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.90673828125,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.9287109375,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.91357421875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.92236328125,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.28998421006150743,
+          "grid_index": 2,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 366.38578605651855
+        },
+        {
+          "arm": "binary_classifier",
+          "best_dev_accuracy": 0.931640625,
+          "best_step": 250,
+          "checkpoint_path": "results/checkpoints/binary_classifier_g3_s0.pt",
+          "checkpoint_sha256": "2ed6cf912ee46a2e39e2cec96d64441977f662e2f9fb8adc67ee8595cf008783",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.931640625,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.8876953125,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.90673828125,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.9287109375,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.91357421875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.92236328125,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.28998421006150743,
+          "grid_index": 3,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 327.41680097579956
+        },
+        {
+          "arm": "binary_classifier",
+          "best_dev_accuracy": 0.93505859375,
+          "best_step": 1000,
+          "checkpoint_path": "results/checkpoints/binary_classifier_g4_s0.pt",
+          "checkpoint_sha256": "9cda08e906088accd83be6578bbe1093fa0aa52fa6e5deec413f1d4bef84099d",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.91845703125,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.9111328125,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.93115234375,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.93505859375,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.9189453125,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.93310546875,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.1830409497010843,
+          "grid_index": 4,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 413.9285080432892
+        },
+        {
+          "arm": "binary_classifier",
+          "best_dev_accuracy": 0.93505859375,
+          "best_step": 1000,
+          "checkpoint_path": "results/checkpoints/binary_classifier_g5_s0.pt",
+          "checkpoint_sha256": "e6439a9ed875bbf68523f1219eb2c26d7b17f70326feee755e7d9167f290729e",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.91845703125,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.9111328125,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.93115234375,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.93505859375,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.9189453125,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.93310546875,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.1830409497010843,
+          "grid_index": 5,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 455.909588098526
+        },
+        {
+          "arm": "binary_classifier",
+          "best_dev_accuracy": 0.9404296875,
+          "best_step": 750,
+          "checkpoint_path": "results/checkpoints/binary_classifier_g6_s0.pt",
+          "checkpoint_sha256": "33eb298be09820650137d61065eb28b73d242302ba2f516448a1760c000792ad",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.93115234375,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.904296875,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.9404296875,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.92529296875,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.93701171875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.92138671875,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.35457926389288374,
+          "grid_index": 6,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 414.95059180259705
+        },
+        {
+          "arm": "binary_classifier",
+          "best_dev_accuracy": 0.9404296875,
+          "best_step": 750,
+          "checkpoint_path": "results/checkpoints/binary_classifier_g7_s0.pt",
+          "checkpoint_sha256": "065698affe99e9f6e73da2d98864e9ec53d1ecf6ece58184f2c3139a9f13a744",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.93115234375,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.904296875,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.9404296875,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.92529296875,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.93701171875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.92138671875,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.35457926389288374,
+          "grid_index": 7,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 658.0486812591553
+        }
+      ],
+      "winning_grid_index": 6,
+      "winning_grid_point": {
+        "learning_rate": 0.001,
+        "margin": 0.5,
+        "weight_decay": 0.01
+      }
+    },
     "event_only": {
       "arm": "event_only",
       "checkpoints": [
@@ -311,6 +753,448 @@
         "margin": 1.0,
         "weight_decay": 0.01
       }
+    },
+    "local_window": {
+      "arm": "local_window",
+      "checkpoints": [
+        {
+          "arm": "local_window",
+          "best_dev_accuracy": 0.8935546875,
+          "best_step": 1250,
+          "checkpoint_path": "results/checkpoints/local_window_g5_s0.pt",
+          "checkpoint_sha256": "f22a4961abab8c27ff45c21f303eea7080d1045a6bb4b4ee97e17a232d3a08ad",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.73291015625,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.79833984375,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.82080078125,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.8310546875,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.8935546875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.880859375,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.5863087739794492,
+          "grid_index": 5,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 350.5375928878784
+        },
+        {
+          "arm": "local_window",
+          "best_dev_accuracy": 0.875,
+          "best_step": 1500,
+          "checkpoint_path": "results/checkpoints/local_window_g5_s1.pt",
+          "checkpoint_sha256": "531002534853a3775250aa4576340ad761df315cf9f0c66da96b673f6dc208a4",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.77685546875,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.80419921875,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.853515625,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.85986328125,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.87109375,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.875,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.39036430620925827,
+          "grid_index": 5,
+          "model_seed": 1,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 344.93002915382385
+        },
+        {
+          "arm": "local_window",
+          "best_dev_accuracy": 0.8623046875,
+          "best_step": 1500,
+          "checkpoint_path": "results/checkpoints/local_window_g5_s2.pt",
+          "checkpoint_sha256": "34f576ebdabf40d31a451242dab73c0c39f82237c01e78b993a4c8fd41284c55",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.681640625,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.7666015625,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.80224609375,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.8134765625,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.83349609375,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.8623046875,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.6158979918348833,
+          "grid_index": 5,
+          "model_seed": 2,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 341.0779130458832
+        }
+      ],
+      "grid": [
+        {
+          "arm": "local_window",
+          "best_dev_accuracy": 0.87744140625,
+          "best_step": 1250,
+          "checkpoint_path": "results/checkpoints/local_window_g0_s0.pt",
+          "checkpoint_sha256": "f54cd5c76392ea46c8b37be7705905dde4d783b7cfda8b15274cfea5443044ed",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.748046875,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.79296875,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.74462890625,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.82470703125,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.87744140625,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.84912109375,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.41123196782813004,
+          "grid_index": 0,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 442.5928680896759
+        },
+        {
+          "arm": "local_window",
+          "best_dev_accuracy": 0.8916015625,
+          "best_step": 1250,
+          "checkpoint_path": "results/checkpoints/local_window_g1_s0.pt",
+          "checkpoint_sha256": "cd8147d76cfe2d3d9688637a6beb781bb860fb1eb05c444d1c5f42037a0f7161",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.7626953125,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.80029296875,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.78759765625,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.84716796875,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.8916015625,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.8623046875,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.49508954686263057,
+          "grid_index": 1,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 361.9996609687805
+        },
+        {
+          "arm": "local_window",
+          "best_dev_accuracy": 0.8779296875,
+          "best_step": 1250,
+          "checkpoint_path": "results/checkpoints/local_window_g2_s0.pt",
+          "checkpoint_sha256": "7ed2df6f18298c41757dabef2d234270e9740c3cbc7042a10a0ac324946002d0",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.73876953125,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.7802734375,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.73095703125,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.82177734375,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.8779296875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.8427734375,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.41473222489581474,
+          "grid_index": 2,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 351.18978810310364
+        },
+        {
+          "arm": "local_window",
+          "best_dev_accuracy": 0.89013671875,
+          "best_step": 1250,
+          "checkpoint_path": "results/checkpoints/local_window_g3_s0.pt",
+          "checkpoint_sha256": "f80ff8e99af1905766a6f0f5f3b1fa9133edc11b06e0c949ab5fc9f19d31053b",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.748046875,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.79150390625,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.75634765625,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.828125,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.89013671875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.865234375,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.5477424805179844,
+          "grid_index": 3,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 359.69018602371216
+        },
+        {
+          "arm": "local_window",
+          "best_dev_accuracy": 0.87548828125,
+          "best_step": 1500,
+          "checkpoint_path": "results/checkpoints/local_window_g4_s0.pt",
+          "checkpoint_sha256": "555d60fc4cbe497e4d499c9a6e57526124a2fb4ed0ef1d00f6ab001c1f046143",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.7294921875,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.7880859375,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.80322265625,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.80810546875,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.8662109375,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.87548828125,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.4657260612980481,
+          "grid_index": 4,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 347.1867091655731
+        },
+        {
+          "arm": "local_window",
+          "best_dev_accuracy": 0.8935546875,
+          "best_step": 1250,
+          "checkpoint_path": "results/checkpoints/local_window_g5_s0.pt",
+          "checkpoint_sha256": "f22a4961abab8c27ff45c21f303eea7080d1045a6bb4b4ee97e17a232d3a08ad",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.73291015625,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.79833984375,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.82080078125,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.8310546875,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.8935546875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.880859375,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.5863087739794492,
+          "grid_index": 5,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 350.5375928878784
+        },
+        {
+          "arm": "local_window",
+          "best_dev_accuracy": 0.87109375,
+          "best_step": 1250,
+          "checkpoint_path": "results/checkpoints/local_window_g6_s0.pt",
+          "checkpoint_sha256": "156da5fb66a730010c6feb20161dc16947e2f314f8760f9ad3251c4b71d0b869",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.7294921875,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.78662109375,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.81494140625,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.8115234375,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.87109375,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.86181640625,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.4342225283708586,
+          "grid_index": 6,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 344.0295441150665
+        },
+        {
+          "arm": "local_window",
+          "best_dev_accuracy": 0.89013671875,
+          "best_step": 1250,
+          "checkpoint_path": "results/checkpoints/local_window_g7_s0.pt",
+          "checkpoint_sha256": "ec68b1ad27f96c97ddf567e2b90bf6aa641085104dcf572d5ad592ba544e6060",
+          "dev_curve": [
+            {
+              "dev_accuracy": 0.74755859375,
+              "step": 250
+            },
+            {
+              "dev_accuracy": 0.798828125,
+              "step": 500
+            },
+            {
+              "dev_accuracy": 0.82275390625,
+              "step": 750
+            },
+            {
+              "dev_accuracy": 0.8291015625,
+              "step": 1000
+            },
+            {
+              "dev_accuracy": 0.89013671875,
+              "step": 1250
+            },
+            {
+              "dev_accuracy": 0.8837890625,
+              "step": 1500
+            }
+          ],
+          "final_loss": 0.5752215626760978,
+          "grid_index": 7,
+          "model_seed": 0,
+          "nonfinite_losses": 0,
+          "steps": 1500,
+          "wall_seconds": 344.05835795402527
+        }
+      ],
+      "winning_grid_index": 5,
+      "winning_grid_point": {
+        "learning_rate": 0.001,
+        "margin": 1.0,
+        "weight_decay": 0.0
+      }
     }
   },
   "moments": {
@@ -339,7 +1223,7 @@
     "dev_pairs": 2048,
     "dev_roots": 32,
     "grid_points": 8,
-    "head_commit": "ffa31afb65de52d5d9d5c9971e8b4b94c51ae27c",
+    "head_commit": "1a86add24a834c849376aa908ecb882b70d36b28",
     "head_descends_from_m3": true,
     "heldout_examples_read": 0,
     "m3_commit": "c7a53b00b778c8284453032f276f7ddd19e4bb8e",
@@ -615,6 +1499,786 @@
       "nonfinite_losses": 0,
       "steps": 1500,
       "wall_seconds": 180.31201004981995
+    },
+    {
+      "arm": "local_window",
+      "best_dev_accuracy": 0.87744140625,
+      "best_step": 1250,
+      "checkpoint_path": "results/checkpoints/local_window_g0_s0.pt",
+      "checkpoint_sha256": "f54cd5c76392ea46c8b37be7705905dde4d783b7cfda8b15274cfea5443044ed",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.748046875,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.79296875,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.74462890625,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.82470703125,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.87744140625,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.84912109375,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.41123196782813004,
+      "grid_index": 0,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 442.5928680896759
+    },
+    {
+      "arm": "local_window",
+      "best_dev_accuracy": 0.8916015625,
+      "best_step": 1250,
+      "checkpoint_path": "results/checkpoints/local_window_g1_s0.pt",
+      "checkpoint_sha256": "cd8147d76cfe2d3d9688637a6beb781bb860fb1eb05c444d1c5f42037a0f7161",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.7626953125,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.80029296875,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.78759765625,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.84716796875,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.8916015625,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.8623046875,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.49508954686263057,
+      "grid_index": 1,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 361.9996609687805
+    },
+    {
+      "arm": "local_window",
+      "best_dev_accuracy": 0.8779296875,
+      "best_step": 1250,
+      "checkpoint_path": "results/checkpoints/local_window_g2_s0.pt",
+      "checkpoint_sha256": "7ed2df6f18298c41757dabef2d234270e9740c3cbc7042a10a0ac324946002d0",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.73876953125,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.7802734375,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.73095703125,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.82177734375,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.8779296875,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.8427734375,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.41473222489581474,
+      "grid_index": 2,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 351.18978810310364
+    },
+    {
+      "arm": "local_window",
+      "best_dev_accuracy": 0.89013671875,
+      "best_step": 1250,
+      "checkpoint_path": "results/checkpoints/local_window_g3_s0.pt",
+      "checkpoint_sha256": "f80ff8e99af1905766a6f0f5f3b1fa9133edc11b06e0c949ab5fc9f19d31053b",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.748046875,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.79150390625,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.75634765625,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.828125,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.89013671875,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.865234375,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.5477424805179844,
+      "grid_index": 3,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 359.69018602371216
+    },
+    {
+      "arm": "local_window",
+      "best_dev_accuracy": 0.87548828125,
+      "best_step": 1500,
+      "checkpoint_path": "results/checkpoints/local_window_g4_s0.pt",
+      "checkpoint_sha256": "555d60fc4cbe497e4d499c9a6e57526124a2fb4ed0ef1d00f6ab001c1f046143",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.7294921875,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.7880859375,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.80322265625,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.80810546875,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.8662109375,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.87548828125,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.4657260612980481,
+      "grid_index": 4,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 347.1867091655731
+    },
+    {
+      "arm": "local_window",
+      "best_dev_accuracy": 0.8935546875,
+      "best_step": 1250,
+      "checkpoint_path": "results/checkpoints/local_window_g5_s0.pt",
+      "checkpoint_sha256": "f22a4961abab8c27ff45c21f303eea7080d1045a6bb4b4ee97e17a232d3a08ad",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.73291015625,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.79833984375,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.82080078125,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.8310546875,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.8935546875,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.880859375,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.5863087739794492,
+      "grid_index": 5,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 350.5375928878784
+    },
+    {
+      "arm": "local_window",
+      "best_dev_accuracy": 0.87109375,
+      "best_step": 1250,
+      "checkpoint_path": "results/checkpoints/local_window_g6_s0.pt",
+      "checkpoint_sha256": "156da5fb66a730010c6feb20161dc16947e2f314f8760f9ad3251c4b71d0b869",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.7294921875,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.78662109375,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.81494140625,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.8115234375,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.87109375,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.86181640625,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.4342225283708586,
+      "grid_index": 6,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 344.0295441150665
+    },
+    {
+      "arm": "local_window",
+      "best_dev_accuracy": 0.89013671875,
+      "best_step": 1250,
+      "checkpoint_path": "results/checkpoints/local_window_g7_s0.pt",
+      "checkpoint_sha256": "ec68b1ad27f96c97ddf567e2b90bf6aa641085104dcf572d5ad592ba544e6060",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.74755859375,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.798828125,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.82275390625,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.8291015625,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.89013671875,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.8837890625,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.5752215626760978,
+      "grid_index": 7,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 344.05835795402527
+    },
+    {
+      "arm": "local_window",
+      "best_dev_accuracy": 0.875,
+      "best_step": 1500,
+      "checkpoint_path": "results/checkpoints/local_window_g5_s1.pt",
+      "checkpoint_sha256": "531002534853a3775250aa4576340ad761df315cf9f0c66da96b673f6dc208a4",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.77685546875,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.80419921875,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.853515625,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.85986328125,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.87109375,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.875,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.39036430620925827,
+      "grid_index": 5,
+      "model_seed": 1,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 344.93002915382385
+    },
+    {
+      "arm": "local_window",
+      "best_dev_accuracy": 0.8623046875,
+      "best_step": 1500,
+      "checkpoint_path": "results/checkpoints/local_window_g5_s2.pt",
+      "checkpoint_sha256": "34f576ebdabf40d31a451242dab73c0c39f82237c01e78b993a4c8fd41284c55",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.681640625,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.7666015625,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.80224609375,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.8134765625,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.83349609375,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.8623046875,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.6158979918348833,
+      "grid_index": 5,
+      "model_seed": 2,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 341.0779130458832
+    },
+    {
+      "arm": "binary_classifier",
+      "best_dev_accuracy": 0.931640625,
+      "best_step": 250,
+      "checkpoint_path": "results/checkpoints/binary_classifier_g0_s0.pt",
+      "checkpoint_sha256": "405bfaef7ae0323cac0eb9d1f9cb47e7c90f50a1bcb75606af0f29f7239c6f64",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.931640625,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.875,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.92529296875,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.93115234375,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.90966796875,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.93115234375,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.17286815645882087,
+      "grid_index": 0,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 322.0721218585968
+    },
+    {
+      "arm": "binary_classifier",
+      "best_dev_accuracy": 0.931640625,
+      "best_step": 250,
+      "checkpoint_path": "results/checkpoints/binary_classifier_g1_s0.pt",
+      "checkpoint_sha256": "ce5ebd8337b9e96127e60aef0fa1cff6a59dc7674c2f10662fd80689f1c204c1",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.931640625,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.875,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.92529296875,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.93115234375,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.90966796875,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.93115234375,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.17286815645882087,
+      "grid_index": 1,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 353.061155796051
+    },
+    {
+      "arm": "binary_classifier",
+      "best_dev_accuracy": 0.931640625,
+      "best_step": 250,
+      "checkpoint_path": "results/checkpoints/binary_classifier_g2_s0.pt",
+      "checkpoint_sha256": "7ccf59a5a8974a9c1f08c8d32a7fe9c06bd5a1213ea9f324b2bf79e0b163472c",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.931640625,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.8876953125,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.90673828125,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.9287109375,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.91357421875,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.92236328125,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.28998421006150743,
+      "grid_index": 2,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 366.38578605651855
+    },
+    {
+      "arm": "binary_classifier",
+      "best_dev_accuracy": 0.931640625,
+      "best_step": 250,
+      "checkpoint_path": "results/checkpoints/binary_classifier_g3_s0.pt",
+      "checkpoint_sha256": "2ed6cf912ee46a2e39e2cec96d64441977f662e2f9fb8adc67ee8595cf008783",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.931640625,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.8876953125,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.90673828125,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.9287109375,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.91357421875,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.92236328125,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.28998421006150743,
+      "grid_index": 3,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 327.41680097579956
+    },
+    {
+      "arm": "binary_classifier",
+      "best_dev_accuracy": 0.93505859375,
+      "best_step": 1000,
+      "checkpoint_path": "results/checkpoints/binary_classifier_g4_s0.pt",
+      "checkpoint_sha256": "9cda08e906088accd83be6578bbe1093fa0aa52fa6e5deec413f1d4bef84099d",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.91845703125,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.9111328125,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.93115234375,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.93505859375,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.9189453125,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.93310546875,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.1830409497010843,
+      "grid_index": 4,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 413.9285080432892
+    },
+    {
+      "arm": "binary_classifier",
+      "best_dev_accuracy": 0.93505859375,
+      "best_step": 1000,
+      "checkpoint_path": "results/checkpoints/binary_classifier_g5_s0.pt",
+      "checkpoint_sha256": "e6439a9ed875bbf68523f1219eb2c26d7b17f70326feee755e7d9167f290729e",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.91845703125,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.9111328125,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.93115234375,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.93505859375,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.9189453125,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.93310546875,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.1830409497010843,
+      "grid_index": 5,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 455.909588098526
+    },
+    {
+      "arm": "binary_classifier",
+      "best_dev_accuracy": 0.9404296875,
+      "best_step": 750,
+      "checkpoint_path": "results/checkpoints/binary_classifier_g6_s0.pt",
+      "checkpoint_sha256": "33eb298be09820650137d61065eb28b73d242302ba2f516448a1760c000792ad",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.93115234375,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.904296875,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.9404296875,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.92529296875,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.93701171875,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.92138671875,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.35457926389288374,
+      "grid_index": 6,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 414.95059180259705
+    },
+    {
+      "arm": "binary_classifier",
+      "best_dev_accuracy": 0.9404296875,
+      "best_step": 750,
+      "checkpoint_path": "results/checkpoints/binary_classifier_g7_s0.pt",
+      "checkpoint_sha256": "065698affe99e9f6e73da2d98864e9ec53d1ecf6ece58184f2c3139a9f13a744",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.93115234375,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.904296875,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.9404296875,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.92529296875,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.93701171875,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.92138671875,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.35457926389288374,
+      "grid_index": 7,
+      "model_seed": 0,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 658.0486812591553
+    },
+    {
+      "arm": "binary_classifier",
+      "best_dev_accuracy": 0.94677734375,
+      "best_step": 1250,
+      "checkpoint_path": "results/checkpoints/binary_classifier_g6_s1.pt",
+      "checkpoint_sha256": "7dc75980870c3342072dc9ad41940bc3faddeba0def06a4260d93542a0920523",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.89794921875,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.9052734375,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.92626953125,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.94287109375,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.94677734375,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.916015625,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.21973762922651013,
+      "grid_index": 6,
+      "model_seed": 1,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 866.6475341320038
+    },
+    {
+      "arm": "binary_classifier",
+      "best_dev_accuracy": 0.9345703125,
+      "best_step": 250,
+      "checkpoint_path": "results/checkpoints/binary_classifier_g6_s2.pt",
+      "checkpoint_sha256": "bd859f087d809689e770ff141ff909e3698d4ca47e62c9cfc06257a5554715f6",
+      "dev_curve": [
+        {
+          "dev_accuracy": 0.9345703125,
+          "step": 250
+        },
+        {
+          "dev_accuracy": 0.904296875,
+          "step": 500
+        },
+        {
+          "dev_accuracy": 0.90673828125,
+          "step": 750
+        },
+        {
+          "dev_accuracy": 0.9306640625,
+          "step": 1000
+        },
+        {
+          "dev_accuracy": 0.91845703125,
+          "step": 1250
+        },
+        {
+          "dev_accuracy": 0.9140625,
+          "step": 1500
+        }
+      ],
+      "final_loss": 0.2579480408874447,
+      "grid_index": 6,
+      "model_seed": 2,
+      "nonfinite_losses": 0,
+      "steps": 1500,
+      "wall_seconds": 488.41986107826233
     }
   ]
 }

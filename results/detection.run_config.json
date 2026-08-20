@@ -41,6 +41,27 @@
       "model_seed": 2,
       "path": "results/checkpoints/event_only_g2_s2.pt",
       "sha256": "60066841358ab36ade86546dde60e82a86c66bbb3b6a90842b10cc0bb7cbb6e7"
+    },
+    {
+      "arm": "local_window",
+      "grid_index": 5,
+      "model_seed": 0,
+      "path": "results/checkpoints/local_window_g5_s0.pt",
+      "sha256": "f22a4961abab8c27ff45c21f303eea7080d1045a6bb4b4ee97e17a232d3a08ad"
+    },
+    {
+      "arm": "local_window",
+      "grid_index": 5,
+      "model_seed": 1,
+      "path": "results/checkpoints/local_window_g5_s1.pt",
+      "sha256": "531002534853a3775250aa4576340ad761df315cf9f0c66da96b673f6dc208a4"
+    },
+    {
+      "arm": "local_window",
+      "grid_index": 5,
+      "model_seed": 2,
+      "path": "results/checkpoints/local_window_g5_s2.pt",
+      "sha256": "34f576ebdabf40d31a451242dab73c0c39f82237c01e78b993a4c8fd41284c55"
     }
   ],
   "config": {
@@ -117,7 +138,8 @@
   "corpus_seed": 20260808,
   "declared_arms": [
     "global",
-    "event_only"
+    "event_only",
+    "local_window"
   ],
   "eval_fsm_hashes": [
     "088c3375fde6c8b6",
@@ -243,8 +265,8 @@
     542,
     545
   ],
-  "expected_rows": 2730,
-  "git_commit": "ffa31afb65de52d5d9d5c9971e8b4b94c51ae27c",
+  "expected_rows": 4095,
+  "git_commit": "1a86add24a834c849376aa908ecb882b70d36b28",
   "intersections": {
     "fsm_hash": 0,
     "near_cluster_id": 0
@@ -261,7 +283,7 @@
     "t3": 60,
     "test_structural_matched": 60
   },
-  "observed_rows": 2730,
+  "observed_rows": 4095,
   "point_estimates": {
     "event_only": {
       "0": 0.540212673611111,
@@ -272,6 +294,11 @@
       "0": 0.8014395254629629,
       "1": 0.7873480902777777,
       "2": 0.7717845775462963
+    },
+    "local_window": {
+      "0": 0.7358543113425926,
+      "1": 0.7531177662037037,
+      "2": 0.7540400752314814
     }
   },
   "pooled_point_estimates": {
@@ -284,6 +311,11 @@
       "0": 0.7938771942515432,
       "1": 0.7749626253858024,
       "2": 0.7642994068287037
+    },
+    "local_window": {
+      "0": 0.7264341001157407,
+      "1": 0.7411042390046296,
+      "2": 0.7474832417052469
     }
   },
   "regime_filter": "matched",

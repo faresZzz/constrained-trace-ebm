@@ -113,3 +113,35 @@ results/checkpoints/
 # negation is scoped to it rather than listing each registry by name (§7 already
 # names synthesis.csv, and Rock 4 adds baselines.csv and localisation.csv).
 !results/*.csv
+
+# R-d's per-rung registries. `!results/*.csv` above is scoped to one level, so
+# the blanket `*.csv` swallows anything a directory deeper. R-d writes one
+# detection registry per rung -- five rungs cannot share one file, because
+# `claims._DETECTION_KEY` has no rung axis and `_load_rows` rejects a duplicate
+# key -- and those registries are results, not scratch: they must be publishable
+# on the same footing as `results/detection.csv`. The weights beside them stay
+# ignored via `checkpoints/` and `*.pt`.
+!results/rd15k/*.csv
+!results/rd15k/*.json
+
+# Rock 4's PER-INSTANCE registries. Same rule, and the same reason, as
+# `results/checkpoints/` above: the payload is reproducible from the frozen
+# config, the corpus manifest, the recorded seeds and the hashed checkpoints --
+# `ctebm eval --baselines` regenerates them byte-for-byte -- so what gets
+# committed is the provenance, not 150 MB of rows.
+#
+# The AGGREGATE registries stay committed and must: `results/detection.csv` is
+# 4 095 rows / 830 KB and carries C1's verdict. These are 131 040 and 21 012
+# rows because PROTOCOL.md §7 keys them per `instance x arm x checkpoint_seed`,
+# which is 32x detection's row count; at 59 MB and 21 MB they are past the
+# publication validator's 5 MB ceiling by an order of magnitude, and no column
+# trimming closes that gap.
+#
+# What IS committed beside them: `baselines.run_config.json`,
+# `localisation.run_config.json` (commit, config, manifest and checkpoint
+# hashes) and `claims_c2.json` -- everything needed to check a regeneration
+# against the run that produced these numbers.
+results/baselines.csv
+results/localisation.csv
+results/rd15k/baselines_rung15000.csv
+results/rd15k/localisation_rung15000.csv
