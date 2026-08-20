@@ -38,6 +38,7 @@ same caching applies to `encode_spec`, which is a pure function of the spec.
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import random
@@ -53,8 +54,8 @@ import torch
 from constrained_trace_ebm import config, dataset, pairs
 from constrained_trace_ebm.dataset import DEV, FIT, FrozenCorpus
 from constrained_trace_ebm.features import encode_events, encode_spec, hard_state_marginal
-from constrained_trace_ebm.losses import margin_loss, paired_ranking_accuracy
-from constrained_trace_ebm.model import EnergyModel
+from constrained_trace_ebm.losses import classifier_bce_loss, classifier_energy_equivalent, margin_loss, paired_ranking_accuracy
+from constrained_trace_ebm.model import BinaryClassifier, EnergyModel
 from constrained_trace_ebm.pairs import PrefixPair
 from constrained_trace_ebm.validate import ValidationError
 
@@ -214,10 +215,31 @@ def _stack(cache: FeatureCache, batch: list[PrefixPair], side: str, arm: str) ->
     return inputs
 
 
-def energies(model: EnergyModel, cache: FeatureCache, batch: list[PrefixPair], arm: str):
-    pos = model(**_stack(cache, batch, "positive", arm)).energy
-    neg = model(**_stack(cache, batch, "negative", arm)).energy
-    return pos, neg
+def _build_model(arm: str) -> EnergyModel | BinaryClassifier:
+    """`binary_classifier` gets its own class (`model.BinaryClassifier`, not
+    a fourth `EnergyModel` arm -- see `TRAINABLE_ARMS`); every other
+    trainable arm still goes through `EnergyModel`."""
+    if arm == "binary_classifier":
+        return BinaryClassifier()
+    return EnergyModel(arm=arm)
+
+
+def energies(model: EnergyModel | BinaryClassifier, cache: FeatureCache, batch: list[PrefixPair], arm: str):
+    """Returns `(pos, neg)` always on the shared "higher = more violating"
+    energy scale (`model.EnergyOutput.energy`'s convention), regardless of
+    arm. For `binary_classifier` this is `classifier_energy_equivalent`
+    applied to the model's own `logit_valid` (`model.ClassifierOutput`'s
+    convention is the opposite one -- higher means more valid). Returning a
+    uniform scale here is what lets `evaluate`, `paired_ranking_accuracy`
+    and `select_winner` stay arm-agnostic below: only this function and
+    `train_one`'s loss branch need to know the classifier's raw output
+    means something different.
+    """
+    pos_out = model(**_stack(cache, batch, "positive", arm))
+    neg_out = model(**_stack(cache, batch, "negative", arm))
+    if arm == "binary_classifier":
+        return classifier_energy_equivalent(pos_out.logit_valid), classifier_energy_equivalent(neg_out.logit_valid)
+    return pos_out.energy, neg_out.energy
 
 
 # ---------------------------------------------------------------------------
@@ -238,6 +260,7 @@ class RunResult:
     wall_seconds: float
     checkpoint_path: str
     checkpoint_sha256: str
+    dev_curve: tuple[dict, ...] = ()
 
 
 def assert_no_heldout(examples: list[PrefixPair], corpus: FrozenCorpus, allowed: set[str]) -> None:
@@ -266,7 +289,7 @@ def dev_subsample(corpus: FrozenCorpus, size: int = config.DEV_EVAL_PAIRS) -> li
     return chosen
 
 
-def evaluate(model: EnergyModel, cache: FeatureCache, examples: list[PrefixPair], arm: str) -> float:
+def evaluate(model: EnergyModel | BinaryClassifier, cache: FeatureCache, examples: list[PrefixPair], arm: str) -> float:
     model.eval()
     correct = 0.0
     total = 0
@@ -279,6 +302,51 @@ def evaluate(model: EnergyModel, cache: FeatureCache, examples: list[PrefixPair]
     return correct / total if total else 0.0
 
 
+def _write_checkpoint(
+    path: Path,
+    *,
+    arm: str,
+    grid_index: int,
+    point: config.GridPoint,
+    model_seed: int,
+    state_dict: dict,
+    best_dev_accuracy: float,
+    best_step: int,
+    frozen: config.FrozenConfig,
+    corpus: FrozenCorpus,
+    training: list[PrefixPair],
+) -> None:
+    """The checkpoint payload, factored out so a rung checkpoint (written
+    mid-run, at a step count short of the full budget) and the final
+    checkpoint carry exactly the same provenance fields."""
+    torch.save(
+        {
+            "arm": arm,
+            "grid_index": grid_index,
+            "grid_point": asdict(point),
+            "model_seed": model_seed,
+            "state_dict": state_dict,
+            "best_dev_accuracy": best_dev_accuracy,
+            "best_step": best_step,
+            "config_hash": frozen.config_hash(),
+            "config": frozen.to_dict(),
+            "corpus_manifest_commit": corpus.manifest["git_commit"],
+            "corpus_seed": corpus.manifest["seed"],
+            "materialized_file_hashes": corpus.manifest["materialized_file_hashes"],
+            "train_fsm_hashes": sorted({e.fsm_hash for e in training}),
+            # PROTOCOL.md §7: checkpoint provenance must record the real
+            # near-cluster ids (ints), not a second copy of fsm_hash under a
+            # name that says otherwise -- joined via manifest.near_cluster_assignment,
+            # the same source dataset.py reads them from.
+            "train_near_cluster_ids": sorted(
+                {corpus.manifest["near_cluster_assignment"][e.fsm_hash]["near_cluster_id"] for e in training}
+            ),
+            "git_commit": _git("rev-parse", "HEAD"),
+        },
+        path,
+    )
+
+
 def train_one(
     corpus: FrozenCorpus,
     *,
@@ -287,17 +355,36 @@ def train_one(
     model_seed: int,
     checkpoint_dir: Path = DEFAULT_CHECKPOINT_DIR,
     budget: int | None = None,
+    frozen: config.FrozenConfig | None = None,
+    rung_steps: tuple[int, ...] = (),
     training_examples: list[PrefixPair] | None = None,
     dev_examples: list[PrefixPair] | None = None,
     cache: FeatureCache | None = None,
     declare_moment: bool = True,
 ) -> RunResult:
-    """One (arm, grid point, model seed) run. Returns measured numbers only."""
-    frozen = config.FrozenConfig()
-    point = frozen.grid[grid_index]
-    steps = budget if budget is not None else frozen.training_budget_steps
+    """One (arm, grid point, model seed) run. Returns measured numbers only.
+
+    `budget`, if given, rebuilds `frozen` at that step count rather than merely
+    overriding the loop bound -- so the config hash written to the checkpoint
+    always names the budget actually run, never the default's.
+    """
+    frozen = frozen if frozen is not None else config.FrozenConfig()
+    if budget is not None and budget != frozen.training_budget_steps:
+        frozen = dataclasses.replace(frozen, training_budget_steps=budget)
+    steps = frozen.training_budget_steps
     if steps is None:
         raise ValidationError("train_one: no step budget; PROTOCOL.md §4.8 requires it frozen before any run")
+    # A rung writes whatever `best_state` holds at that step, and `best_state`
+    # only advances on a dev evaluation. A rung off the dev-eval grid would
+    # therefore silently checkpoint a state up to dev_eval_every_steps-1 steps
+    # stale -- a wrong provenance no downstream guard can detect.
+    bad_rungs = [r for r in rung_steps if r > steps or r % frozen.dev_eval_every_steps != 0]
+    if bad_rungs:
+        raise ValidationError(
+            f"train_one: rung_steps {bad_rungs} must each be <= the budget ({steps}) and a multiple of "
+            f"dev_eval_every_steps ({frozen.dev_eval_every_steps}); otherwise the rung checkpoints a stale state"
+        )
+    point = frozen.grid[grid_index]
 
     cache = cache or FeatureCache(corpus)
     training = training_examples if training_examples is not None else pairs.build_training_pairs(corpus, FIT)
@@ -306,7 +393,7 @@ def train_one(
     assert_no_heldout(list(dev), corpus, {DEV})
 
     torch.manual_seed(model_seed)
-    model = EnergyModel(arm=arm)
+    model = _build_model(arm)
     model.train()
     optimiser = torch.optim.Adam(
         model.parameters(), lr=point.learning_rate, weight_decay=point.weight_decay
@@ -326,8 +413,10 @@ def train_one(
         )
 
     best_accuracy, best_step, best_state = -1.0, -1, None
+    dev_curve: list[dict] = []
     nonfinite = 0
     last_loss = float("nan")
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
     started = time.time()
     step = 0
     while step < steps:
@@ -335,7 +424,14 @@ def train_one(
             if step >= steps:
                 break
             pos, neg = energies(model, cache, batch, arm)
-            loss = margin_loss(pos, neg, margin=point.margin, alpha=frozen.scale_regulariser_alpha)
+            if arm == "binary_classifier":
+                # `point.margin` is still read from the same 8-point grid
+                # every arm runs in full (PROTOCOL.md:801), but a BCE head
+                # has no margin to bound -- see TRAINABLE_ARMS for what that
+                # makes of this arm's grid.
+                loss = classifier_bce_loss(pos, neg)
+            else:
+                loss = margin_loss(pos, neg, margin=point.margin, alpha=frozen.scale_regulariser_alpha)
             if not torch.isfinite(loss):
                 nonfinite += 1
             optimiser.zero_grad()
@@ -349,35 +445,26 @@ def train_one(
                 if accuracy > best_accuracy:
                     best_accuracy, best_step = accuracy, step
                     best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+                dev_curve.append({"step": step, "dev_accuracy": accuracy})
+                if step in rung_steps:
+                    rung_path = checkpoint_dir / f"{arm}_g{grid_index}_s{model_seed}_rung{step}.pt"
+                    _write_checkpoint(
+                        rung_path,
+                        arm=arm, grid_index=grid_index, point=point, model_seed=model_seed,
+                        state_dict=best_state if best_state is not None else model.state_dict(),
+                        best_dev_accuracy=best_accuracy, best_step=best_step,
+                        frozen=dataclasses.replace(frozen, training_budget_steps=step),
+                        corpus=corpus, training=training,
+                    )
 
-    checkpoint_dir.mkdir(parents=True, exist_ok=True)
     name = f"{arm}_g{grid_index}_s{model_seed}.pt"
     path = checkpoint_dir / name
-    torch.save(
-        {
-            "arm": arm,
-            "grid_index": grid_index,
-            "grid_point": asdict(point),
-            "model_seed": model_seed,
-            "state_dict": best_state if best_state is not None else model.state_dict(),
-            "best_dev_accuracy": best_accuracy,
-            "best_step": best_step,
-            "config_hash": frozen.config_hash(),
-            "config": frozen.to_dict(),
-            "corpus_manifest_commit": corpus.manifest["git_commit"],
-            "corpus_seed": corpus.manifest["seed"],
-            "materialized_file_hashes": corpus.manifest["materialized_file_hashes"],
-            "train_fsm_hashes": sorted({e.fsm_hash for e in training}),
-            # PROTOCOL.md §7: checkpoint provenance must record the real
-            # near-cluster ids (ints), not a second copy of fsm_hash under a
-            # name that says otherwise -- joined via manifest.near_cluster_assignment,
-            # the same source dataset.py reads them from.
-            "train_near_cluster_ids": sorted(
-                {corpus.manifest["near_cluster_assignment"][e.fsm_hash]["near_cluster_id"] for e in training}
-            ),
-            "git_commit": _git("rev-parse", "HEAD"),
-        },
+    _write_checkpoint(
         path,
+        arm=arm, grid_index=grid_index, point=point, model_seed=model_seed,
+        state_dict=best_state if best_state is not None else model.state_dict(),
+        best_dev_accuracy=best_accuracy, best_step=best_step,
+        frozen=frozen, corpus=corpus, training=training,
     )
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -393,6 +480,7 @@ def train_one(
         wall_seconds=time.time() - started,
         checkpoint_path=str(path),
         checkpoint_sha256=digest,
+        dev_curve=tuple(dev_curve),
     )
 
 
@@ -415,6 +503,9 @@ def run_arm(
     dev: list[PrefixPair],
     cache: FeatureCache,
     checkpoint_dir: Path = DEFAULT_CHECKPOINT_DIR,
+    frozen: config.FrozenConfig | None = None,
+    rung_steps: tuple[int, ...] = (),
+    grid_indices: tuple[int, ...] | None = None,
     on_result=None,
 ) -> dict:
     """All 8 grid points at seed 0, then the winner at seeds 1 and 2.
@@ -422,12 +513,27 @@ def run_arm(
     The winner's seed-0 run **is** one of the eight, so it is not retrained: 10
     runs per arm, not 11. Every arm receives the same 8 points in the same order
     (§4.6) -- giving one arm more attempts would advantage it silently.
+
+    `grid_indices` restricts which points run, and **must not be used to tune**:
+    §4.6's "every arm runs all 8 configurations" is the fairness property the
+    default upholds, and narrowing it for one arm of a comparison would break
+    exactly that. It exists for a re-run that extends an **already-selected**
+    winner -- the R-d learning curve, where re-tuning all 8 points at ten times
+    the budget would both cost ~52 h instead of ~18 h and change which
+    configuration is being extended, making the curve's two ends incomparable.
     """
+    frozen = frozen if frozen is not None else config.FrozenConfig()
+    indices = grid_indices if grid_indices is not None else tuple(range(len(frozen.grid)))
+    unknown = [i for i in indices if not 0 <= i < len(frozen.grid)]
+    if unknown:
+        raise ValidationError(f"run_arm: grid_indices {unknown} outside the {len(frozen.grid)}-point grid")
+
     grid_results: list[RunResult] = []
-    for index in range(len(config.FrozenConfig().grid)):
+    for index in indices:
         result = train_one(
             corpus, arm=arm, grid_index=index, model_seed=0,
             training_examples=training, dev_examples=dev, cache=cache, checkpoint_dir=checkpoint_dir,
+            frozen=frozen, rung_steps=rung_steps,
         )
         grid_results.append(result)
         if on_result:
@@ -439,6 +545,7 @@ def run_arm(
         result = train_one(
             corpus, arm=arm, grid_index=winner.grid_index, model_seed=seed,
             training_examples=training, dev_examples=dev, cache=cache, checkpoint_dir=checkpoint_dir,
+            frozen=frozen, rung_steps=rung_steps,
         )
         seed_results.append(result)
         if on_result:
@@ -453,29 +560,116 @@ def run_arm(
     }
 
 
+ARMS: tuple[str, ...] = ("global", "event_only", "local_window")
+
+# Rock 4 (`PLAN.md`, wave 4.1): `binary_classifier` is trainable --
+# `ctebm train --arms binary_classifier` must work -- but it is deliberately
+# absent from `ARMS`. `ARMS` is `run_all`'s *default* arm set (a plain
+# `ctebm train` with no `--arms`) and PROTOCOL.md:784's three arms sharing
+# §4.6's grid; the classifier is neither of those, so it stays out of `ARMS`
+# and `_validate_arms` checks against this wider vocabulary instead. It is
+# also never added to `evaluation.DECLARED_ARMS` (a file this task does not
+# touch): `DETECTION_COLUMNS` requires `mean_energy_pos`/`mean_energy_neg`,
+# which a logit head cannot honestly fill (`docs/rock4-registry-decision.md`
+# §3) -- its scores belong to `results/baselines.csv` only.
+#
+# **`margin` is inert for this arm, on purpose, and that is a visible
+# artefact, not a bug.** `config.GRID` is `lr x wd x margin`, 8 points,
+# frozen identically for every arm (`PROTOCOL.md:801`: "every arm runs all 8
+# configurations... selecting a different number per arm would silently
+# advantage whichever arm got more attempts"). `classifier_bce_loss` has no
+# margin parameter -- a BCE head has nothing for a margin to bound -- so the
+# 8 grid points collapse to 4 *effective* configurations for this arm alone:
+# any two grid indices that share `(learning_rate, weight_decay)` and differ
+# only in `margin` train to bit-identical results (same seed, same data
+# order, same loss value at every step). `select_winner`'s tie-break
+# (`config.tie_break_key`: learning rate ascending, then weight decay, then
+# margin) already resolves the resulting ties deterministically with no
+# extra code -- the lower-margin duplicate wins -- so a reader who sees four
+# pairs of identical `best_dev_accuracy` values in this arm's grid results
+# is seeing this inertia, not a defect. Running all 8 anyway, rather than 4,
+# is the protocol-compliant choice (§4.6 above), not an oversight.
+TRAINABLE_ARMS: tuple[str, ...] = ARMS + ("binary_classifier",)
+
+
+def _validate_arms(arms: tuple[str, ...]) -> None:
+    invalid = [a for a in arms if a not in TRAINABLE_ARMS]
+    if invalid:
+        raise ValidationError(f"run_all: unknown arm(s) {invalid}; valid arms are {TRAINABLE_ARMS}")
+
+
+def _merge_training_runs(existing: dict, record: dict) -> dict:
+    """Overlay a freshly-produced `record` onto `existing` (`out`'s prior
+    contents, or `{}` if `out` did not exist yet).
+
+    Every top-level field outside `arms` takes `record`'s value whenever
+    `record` sets one -- `run_all` always sets `preflight`/`arms`/`runs`, and
+    `moments` once its loop finishes -- and otherwise falls through from
+    `existing`, so a field this version of `run_all` does not itself produce
+    (e.g. one a human added by hand) is never dropped.
+
+    `arms` is merged one level deeper instead of taken wholesale: only the
+    arm keys THIS call trained (`record["arms"]`) replace their entry; every
+    other arm already in `existing["arms"]` -- e.g. `global`/`event_only`
+    when this call trains only `local_window` -- passes through unchanged.
+    Without this, retraining a subset of arms would silently amputate the
+    others' registry entries and break `evaluation._load_checkpoints`.
+
+    `runs` -- the flat chronological log -- gets the same treatment for the
+    same reason, keyed by each entry's own `arm`: entries belonging to an arm
+    this call retrained are dropped and replaced, entries belonging to any
+    other arm are kept. Taking `record`'s list wholesale would discard the
+    twenty existing run records the moment a third arm was trained. Nothing
+    reads this list back today, which is not a reason to destroy it: it is a
+    provenance record in a git-tracked file, and filtering by arm also keeps
+    it from growing without bound when one arm is retrained repeatedly.
+    """
+    merged = {**existing, **record}
+    merged["arms"] = {**existing.get("arms", {}), **record.get("arms", {})}
+    if "runs" in record:
+        retrained = set(record.get("arms", {})) | {e["arm"] for e in record["runs"] if "arm" in e}
+        kept = [e for e in existing.get("runs", []) if e.get("arm") not in retrained]
+        merged["runs"] = kept + record["runs"]
+    return merged
+
+
 def run_all(
     corpus: FrozenCorpus | None = None,
     *,
     checkpoint_dir: Path = DEFAULT_CHECKPOINT_DIR,
     out: Path = RUNS_PATH,
+    frozen: config.FrozenConfig | None = None,
+    rung_steps: tuple[int, ...] = (),
+    arms: tuple[str, ...] | None = None,
 ) -> dict:
-    """The full Rock 3 training programme: both arms, grid then seeds.
+    """The full Rock 3 training programme: every arm in `arms` (default: all
+    three -- `ARMS`), grid then seeds.
 
     Written to disk after **every** run rather than at the end, so a crash six
     hours in leaves the completed runs recoverable instead of discarding them.
+    Training a subset of `arms` merges onto whatever `out` already contains
+    (`_merge_training_runs`) instead of overwriting it, so retraining e.g.
+    `local_window` alone cannot amputate `global`/`event_only`'s entries.
     """
+    arms = arms if arms is not None else ARMS
+    _validate_arms(arms)
+
     torch.set_num_threads(config.TORCH_THREADS)
     corpus = corpus if corpus is not None else dataset.load_corpus()
     training = pairs.build_training_pairs(corpus, FIT)
     dev = dev_subsample(corpus)
     cache = FeatureCache(corpus)
 
-    record: dict = {"preflight": preflight(corpus), "arms": {}, "runs": []}
+    existing = json.loads(out.read_text()) if out.exists() else {}
+    # `frozen` must reach preflight too: its whole value is that the config hash
+    # it records is the one the checkpoints will carry, so a non-default budget
+    # reporting the default's hash would make this file misdescribe its own run.
+    record: dict = {"preflight": preflight(corpus, frozen=frozen), "arms": {}, "runs": []}
     out.parent.mkdir(parents=True, exist_ok=True)
 
     def flush(result: RunResult) -> None:
         record["runs"].append(asdict(result))
-        out.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
+        out.write_text(json.dumps(_merge_training_runs(existing, record), indent=2, sort_keys=True) + "\n")
         print(
             f"[{time.strftime('%H:%M:%S')}] {result.arm:11s} g{result.grid_index} s{result.model_seed} "
             f"dev={result.best_dev_accuracy:.4f}@{result.best_step} loss={result.final_loss:.4f} "
@@ -483,27 +677,33 @@ def run_all(
             flush=True,
         )
 
-    for arm in ("global", "event_only"):
+    for arm in arms:
         record["arms"][arm] = run_arm(
             corpus, arm, training=training, dev=dev, cache=cache,
-            checkpoint_dir=checkpoint_dir, on_result=flush,
+            checkpoint_dir=checkpoint_dir, on_result=flush, frozen=frozen, rung_steps=rung_steps,
         )
-        out.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
+        out.write_text(json.dumps(_merge_training_runs(existing, record), indent=2, sort_keys=True) + "\n")
 
     record["moments"] = json.loads(MOMENTS_PATH.read_text()) if MOMENTS_PATH.exists() else {}
+    record = _merge_training_runs(existing, record)
     out.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
     return record
 
 
-def preflight(corpus: FrozenCorpus | None = None) -> dict:
+def preflight(corpus: FrozenCorpus | None = None, frozen: config.FrozenConfig | None = None) -> dict:
     """Everything checkable without taking an optimiser step (R3.3a).
 
     Produces no checkpoint and does not cross M4 -- that is the whole point:
     the run can be validated, and its provenance written, before the
     irreversible moment.
+
+    `frozen` must be the same config the run will use: preflight's whole value is
+    that the hash it reports is the one the checkpoints will carry, and a
+    non-default budget reporting the default's hash would misdescribe the run at
+    the exact moment the report is consulted.
     """
     corpus = corpus if corpus is not None else dataset.load_corpus()
-    frozen = config.FrozenConfig()
+    frozen = frozen if frozen is not None else config.FrozenConfig()
     commit = m3_commit()
     head = _git("rev-parse", "HEAD")
 

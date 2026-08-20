@@ -46,6 +46,7 @@ module sees one scalar per trace and cannot accidentally average over pad.
 from __future__ import annotations
 
 import torch
+import torch.nn.functional as F
 
 from constrained_trace_ebm.validate import ValidationError
 
@@ -94,3 +95,71 @@ def paired_ranking_accuracy(energy_pos: torch.Tensor, energy_neg: torch.Tensor) 
     if energy_pos.numel() == 0:
         raise ValidationError("paired_ranking_accuracy: empty batch")
     return (energy_neg > energy_pos).double().mean().item()
+
+
+# ---------------------------------------------------------------------------
+# The `binary_classifier` control arm (`PLAN.md` Rock 4, wave 4.1). A
+# separate objective, not a variant of `margin_loss`: there is no margin to
+# bound a BCE head, and `paired_ranking_accuracy` above is reused unchanged
+# for this arm's dev selection (`train.energies`) rather than duplicated,
+# via the same energy-equivalent transform defined here.
+# ---------------------------------------------------------------------------
+
+
+def classifier_energy_equivalent(logit_valid: torch.Tensor) -> torch.Tensor:
+    """`PROTOCOL.md` §6.2's synthesis cost for the `binary_classifier` arm:
+    `-logit(valid)`, on the same "higher = more violating" scale as every
+    energy arm's `E` (this module's own sign convention above). Applying
+    this twice is the identity (`-(-x) = x`), which is exactly what lets
+    `classifier_bce_loss` below take its inputs on the energy-equivalent
+    scale and recover the original logits with the same function.
+    """
+    return -logit_valid
+
+
+def classifier_bce_loss(energy_pos: torch.Tensor, energy_neg: torch.Tensor) -> torch.Tensor:
+    """BCE loss for the `binary_classifier` control arm, in place of
+    `margin_loss`'s hinge for the three energy arms.
+
+    Takes its two arguments on the same energy-equivalent scale
+    `train.py`'s `energies()` returns for *every* arm (higher = more
+    violating), purely so that call site needs no classifier-specific
+    return type; converts back to `logit(valid) = -energy` -- this arm's
+    frozen, documented sign (`model.BinaryClassifier`) -- via
+    `classifier_energy_equivalent` before scoring, rather than inlining the
+    sign flip here too.
+
+    `label_valid` is implicit in which side of the pair a score came from,
+    the same convention `margin_loss` and `paired_ranking_accuracy` already
+    use: `1` (the trace satisfies the spec) for `energy_pos`'s side, `0`
+    (it violates the spec) for `energy_neg`'s side -- exactly
+    `pairs.PrefixPair`'s `positive`/`negative` split, which `pairs.prefixes`
+    already enforces to mean precisely that (`pairs.py`).
+
+    **`margin` never appears in this function's signature, on purpose.**
+    The classifier's grid point still carries one (`config.GRID`'s
+    `lr x wd x margin` product, run in full per `PROTOCOL.md:801`), but a
+    BCE head has nothing for a margin to bound -- see `train.TRAINABLE_ARMS`
+    for what that makes of the 8-point grid for this arm alone.
+
+    Uses `torch.nn.functional.binary_cross_entropy_with_logits` rather than
+    a hand-written `-[y*log(sigmoid(x)) + (1-y)*log(1-sigmoid(x))]`: the
+    built-in applies the log-sum-exp trick, so a confidently wrong logit
+    (large in magnitude) cannot silently produce `log(0) = -inf` or a
+    saturated-sigmoid `nan` gradient the way the naive formula can.
+    """
+    if energy_pos.shape != energy_neg.shape:
+        raise ValidationError(
+            f"classifier_bce_loss: energy_pos {tuple(energy_pos.shape)} and energy_neg "
+            f"{tuple(energy_neg.shape)} must align pairwise"
+        )
+    if energy_pos.ndim != 1:
+        raise ValidationError(f"classifier_bce_loss: expected 1-D energies, got {energy_pos.ndim}-D")
+    if energy_pos.numel() == 0:
+        raise ValidationError("classifier_bce_loss: empty batch")
+
+    logit_valid = torch.cat(
+        [classifier_energy_equivalent(energy_pos), classifier_energy_equivalent(energy_neg)]
+    )
+    label_valid = torch.cat([torch.ones_like(energy_pos), torch.zeros_like(energy_neg)])
+    return F.binary_cross_entropy_with_logits(logit_valid, label_valid)

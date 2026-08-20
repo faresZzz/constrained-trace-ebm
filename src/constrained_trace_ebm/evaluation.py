@@ -51,14 +51,21 @@ from constrained_trace_ebm.dataset import FrozenCorpus, PairRecord
 from constrained_trace_ebm.features import encode_events, encode_spec, hard_state_marginal
 from constrained_trace_ebm.fsm import Spec, Trace
 from constrained_trace_ebm.intervention import InterventionQuadruple, audit_quadruple
-from constrained_trace_ebm.model import EnergyModel
+from constrained_trace_ebm.model import BinaryClassifier, EnergyModel, EnergyOutput
 from constrained_trace_ebm.pairs import PrefixPair
 from constrained_trace_ebm.validate import ValidationError
 
-# Rock 3 evaluates exactly these two arms. "local_window" is Rock 4's C3
-# baseline (PROTOCOL.md §4.3) -- adding it here would run C3 ahead of its own
-# rock, against a checkpoint that (as of Rock 3) does not exist yet.
-DECLARED_ARMS: tuple[str, ...] = ("global", "event_only")
+# The three arms PROTOCOL.md §4.6 names as sharing the frozen tuning grid, and
+# therefore the three §7 requires present in every detection cell. Rock 3 ran
+# with the first two; Rock 4 added `local_window` once its checkpoints existed,
+# never before -- `_load_checkpoints` refuses a declared arm with no entry, so
+# extending this tuple ahead of training fails every `ctebm eval` outright.
+#
+# `binary_classifier` is deliberately NOT here and must not be added:
+# `DETECTION_COLUMNS` requires `mean_energy_pos`/`mean_energy_neg`, which a
+# scalar-logit head has no honest value for. It lives in `baselines.csv` only
+# (docs/rock4-registry-decision.md §3).
+DECLARED_ARMS: tuple[str, ...] = ("global", "event_only", "local_window")
 
 DEFAULT_RESULTS_DIR = Path("results")
 
@@ -101,35 +108,43 @@ class _Checkpoint:
     train_fsm_hashes: tuple[str, ...]
     state_dict: dict
 
-    def build_model(self) -> EnergyModel:
-        """A fresh `EnergyModel(arm=self.arm)` with this checkpoint's weights
-        loaded. Architecture is never passed explicitly: `EnergyModel`'s own
+    def build_model(self) -> EnergyModel | BinaryClassifier:
+        """A fresh model of this checkpoint's own arm, with its weights loaded.
+        Architecture is never passed explicitly: `EnergyModel`'s own
         `_default_architecture(arm)` reproduces exactly what `train_one` built
-        (event-only's `d_ff` included), so the state dict always matches."""
-        model = EnergyModel(arm=self.arm)
+        (event-only's `d_ff` included), so the state dict always matches.
+
+        `binary_classifier` is a different class, not a fourth `EnergyModel`
+        arm -- it replaces the per-`(t, p)` energy head with a scalar validity
+        logit -- so the dispatch lives here rather than inside `EnergyModel`,
+        whose `_ARMS` deliberately rejects it."""
+        model = BinaryClassifier() if self.arm == "binary_classifier" else EnergyModel(arm=self.arm)
         model.load_state_dict(self.state_dict)
         return model
 
 
-def _load_checkpoints(checkpoint_dir: Path, runs_path: Path) -> list[_Checkpoint]:
-    """The 2 arms x 3 seeds = 6 HEAD checkpoints, selected via
+def _load_checkpoints(
+    checkpoint_dir: Path, runs_path: Path, arms: tuple[str, ...] = DECLARED_ARMS
+) -> list[_Checkpoint]:
+    """The `len(arms) x 3` seeds HEAD checkpoints (6 for the default two Rock
+    3 arms, 9 for Rock 4's `baselines.BASELINE_ARMS`), selected via
     `runs_path`'s (`results/training_runs.json`) per-arm `winning_grid_index`
     -- never a hardcoded grid index, so a re-run with a different winner is
-    picked up automatically. Fails loudly, naming the missing file, if any of
-    the six is absent."""
+    picked up automatically. Fails loudly, naming the missing file, if any
+    declared arm/seed combination is absent."""
     if not runs_path.exists():
         raise ValidationError(f"_load_checkpoints: {runs_path} does not exist -- run `ctebm train` first")
     runs = json.loads(runs_path.read_text())
-    arms = runs.get("arms", {})
+    arms_available = runs.get("arms", {})
 
     out: list[_Checkpoint] = []
-    for arm in DECLARED_ARMS:
-        if arm not in arms:
+    for arm in arms:
+        if arm not in arms_available:
             raise ValidationError(
                 f"_load_checkpoints: {runs_path} has no entry for declared arm {arm!r}; arms present: "
-                f"{sorted(arms)}"
+                f"{sorted(arms_available)}"
             )
-        grid_index = arms[arm]["winning_grid_index"]
+        grid_index = arms_available[arm]["winning_grid_index"]
         for seed in config.MODEL_SEEDS:
             path = checkpoint_dir / f"{arm}_g{grid_index}_s{seed}.pt"
             if not path.exists():
@@ -159,9 +174,9 @@ def _load_checkpoints(checkpoint_dir: Path, runs_path: Path) -> list[_Checkpoint
                 )
             )
 
-    if len(out) != len(DECLARED_ARMS) * len(config.MODEL_SEEDS):
+    if len(out) != len(arms) * len(config.MODEL_SEEDS):
         raise ValidationError(
-            f"_load_checkpoints: expected {len(DECLARED_ARMS) * len(config.MODEL_SEEDS)} HEAD checkpoints, "
+            f"_load_checkpoints: expected {len(arms) * len(config.MODEL_SEEDS)} HEAD checkpoints, "
             f"found {len(out)}"
         )
     return out
@@ -195,8 +210,8 @@ def _near_cluster_ids_of(corpus: FrozenCorpus, fsm_hashes: Sequence[str]) -> set
 # ---------------------------------------------------------------------------
 
 
-def _guard_stale_checkpoints(checkpoints: Sequence[_Checkpoint]) -> None:
-    expected = config.FrozenConfig().config_hash()
+def _guard_stale_checkpoints(checkpoints: Sequence[_Checkpoint], expected: str | None = None) -> None:
+    expected = expected if expected is not None else config.FrozenConfig().config_hash()
     bad = [c for c in checkpoints if c.config_hash != expected]
     if bad:
         offenders = {f"{c.arm}_s{c.model_seed}": c.config_hash for c in bad}
@@ -546,12 +561,18 @@ def _audit_registry(corpus: FrozenCorpus) -> dict[str, int]:
     return counts
 
 
-def _score_trace_under_spec(model: EnergyModel, spec: Spec, events: tuple[str, ...]) -> float:
-    """Score one trace under one spec directly through `EnergyModel.forward`.
-    Intervention quadruples have no `pair_hash`/`parent_pair_hash` to join
-    against `train.FeatureCache`'s corpus-keyed cache, so this builds the
-    four input tensors itself -- via the same `features.py` functions
-    `train._stack` calls, at batch size 1."""
+def _score_trace_under_spec(model: EnergyModel, spec: Spec, events: tuple[str, ...]) -> EnergyOutput:
+    """Score one trace under one spec directly through `EnergyModel.forward`,
+    returning the full `EnergyOutput` (pooled `energy` plus the raw, ungated
+    `step_property_energy` grid). Intervention quadruples have no
+    `pair_hash`/`parent_pair_hash` to join against `train.FeatureCache`'s
+    corpus-keyed cache, so this builds the four input tensors itself -- via
+    the same `features.py` functions `train._stack` calls, at batch size 1.
+
+    `_run_intervention` (below) only ever reads `.energy.item()`; Rock 4's
+    `baselines.py` reuses this same function for `results/localisation.csv`
+    and needs the per-step grid too, which is why this returns the whole
+    `EnergyOutput` rather than the scalar alone."""
     event_dist = encode_events(events).unsqueeze(0)
     step_mask = torch.ones(1, len(events), dtype=torch.float64)
     if model.arm == "event_only":
@@ -568,7 +589,7 @@ def _score_trace_under_spec(model: EnergyModel, spec: Spec, events: tuple[str, .
             spec_properties=feats.properties.unsqueeze(0),
             slot_mask=feats.slot_mask.unsqueeze(0),
         )
-    return output.energy.item()
+    return output
 
 
 def _intervention_root_ids(registry: Sequence[InterventionQuadruple]) -> dict[str, str]:
@@ -767,10 +788,10 @@ def _run_intervention(
         model.eval()
         with torch.no_grad():
             for q in corpus.registry:
-                e_a_x = _score_trace_under_spec(model, q.spec_a, q.x)
-                e_a_y = _score_trace_under_spec(model, q.spec_a, q.y)
-                e_b_x = _score_trace_under_spec(model, q.spec_b, q.x)
-                e_b_y = _score_trace_under_spec(model, q.spec_b, q.y)
+                e_a_x = _score_trace_under_spec(model, q.spec_a, q.x).energy.item()
+                e_a_y = _score_trace_under_spec(model, q.spec_a, q.y).energy.item()
+                e_b_x = _score_trace_under_spec(model, q.spec_b, q.x).energy.item()
+                e_b_y = _score_trace_under_spec(model, q.spec_b, q.y).energy.item()
                 rank_a_ok = e_a_x < e_a_y
                 rank_b_ok = e_b_x > e_b_y
                 rows.append(
@@ -824,6 +845,7 @@ def run_evaluation(
     *,
     checkpoint_dir: Path = train.DEFAULT_CHECKPOINT_DIR,
     results_dir: Path = DEFAULT_RESULTS_DIR,
+    frozen: config.FrozenConfig | None = None,
 ) -> dict:
     """Score the six HEAD checkpoints against `test_structural` and write
     `detection.csv`/`intervention.csv` plus their `run_config.json`s under
@@ -840,7 +862,7 @@ def run_evaluation(
     corpus = corpus if corpus is not None else dataset.load_corpus()
 
     checkpoints = _load_checkpoints(checkpoint_dir, results_dir / "training_runs.json")
-    _guard_stale_checkpoints(checkpoints)
+    _guard_stale_checkpoints(checkpoints, frozen.config_hash() if frozen is not None else None)
     _guard_artifact_hashes(checkpoints, corpus)
     _guard_commit_consistency(checkpoints)
 

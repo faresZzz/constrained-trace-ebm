@@ -336,3 +336,189 @@ class EnergyModel(nn.Module):
         # entries, which is nothing next to the encoder.
         energy = (raw * gate).to(torch.float64).sum(dim=(1, 2))
         return EnergyOutput(energy=energy, step_property_energy=raw)
+
+
+@dataclass(frozen=True)
+class ClassifierOutput:
+    """`logit_valid`: `[B]`. **Frozen sign convention, the mirror image of
+    `EnergyOutput.energy`'s** ("higher = more violating"): here **higher
+    means more valid** -- `score_valid = logit_valid`, by definition
+    (`docs/rock4-registry-schemas.md` §2). The energy-equivalent for a
+    future Rock 5 gradient search (`PROTOCOL.md` §6.2) is `-logit_valid`;
+    `losses.classifier_energy_equivalent` computes it so no call site
+    inlines the sign itself.
+    """
+
+    logit_valid: torch.Tensor
+
+
+class BinaryClassifier(nn.Module):
+    """Rock 4's classifier-logit control arm (`PLAN.md` Rock 4, wave 4.1;
+    `PROTOCOL.md` §6.2 names its later use as a Rock 5 search cost). Not one
+    of `EnergyModel`'s three arms and not added to it -- see the module
+    docstring's "three arms share this one class" and the "what changes"
+    paragraph below for why a fourth arm does not belong inside
+    `EnergyModel`.
+
+    **Same encoder family, same allowed inputs as `"global"`.** Token
+    construction is copied verbatim from `EnergyModel.__init__`/`.forward`
+    (`W_event`, `pos_emb`, `W_state_pre`, `W_state_post`, `spec_pool`, the
+    same `nn.TransformerEncoder` built from the frozen `Architecture()` --
+    no new architecture axis) rather than shared by subclassing or
+    composition, so that nothing about `EnergyModel`'s three existing arms
+    -- in particular the `global`/`local_window` 658 433-parameter equality
+    `preflight` enforces -- can be perturbed by a change made here.
+    ponytail: ~25 duplicated lines against composing over
+    `EnergyModel(arm="global")`; the alternative risks exactly the equality
+    this file must not touch, which is worth more than the duplication. If
+    `EnergyModel`'s token construction ever changes, this class's
+    `__init__`/`forward` need the same edit by hand -- both are short
+    enough to diff at a glance. Attention masking reuses
+    `EnergyModel._attention_mask` **by calling it** (`band=False`: this arm
+    has no receptive-field restriction, like `"global"`), not by copying
+    it -- that function's NaN-avoidance trick for an all-padding query is
+    exactly the kind of subtle correctness code duplication would risk
+    getting wrong a second way.
+
+    **What changes from `"global"` is the head, on purpose** -- replacing
+    the energy head with a scalar logit head is this arm's whole
+    specification. `"global"`'s bilinear per-`(t, p)` head exists to
+    support §4.4's step/property localisation (C2); a whole-trace validity
+    judgement never predicts a witness step or property, so it has no use
+    for that per-property axis. The head here instead pools the encoder's
+    per-step hidden state with this project's own `sum_over_t` convention,
+    `step_mask`-gated so padding contributes exactly nothing -- the same
+    masked-sum pattern `EnergyModel.forward` already uses for
+    `"event_only"`'s single-slot gate (`gate = step_mask.unsqueeze(-1)`) --
+    and applies one linear map to a scalar. Because there is no property
+    axis, `spec_properties` and `slot_mask` are accepted below, for
+    call-signature parity with `EnergyModel` so `train.py`'s
+    feature-stacking loader (`train._stack`) needs no arm-specific branch,
+    but are not consumed: there is no padded property slot here to gate, so
+    the bias-on-the-padded-slot pitfall `config.PROPERTY_SLOTS` creates for
+    the bilinear head (this module's own docstring; `EnergyModel.forward`'s
+    `gate = step_mask * slot_mask`) cannot arise in a head that never
+    reaches the property axis.
+
+    **Sign convention, frozen and stated because getting it backwards is
+    silent** (mirroring `losses.py`'s own warning for the energy arms):
+    this head's raw scalar output *is* `logit(valid)` by definition, and is
+    trained to be so directly by `losses.classifier_bce_loss`'s BCE
+    objective -- there is no separate transform to get backwards.
+    `score_valid = logit(valid)`, higher meaning more valid; the
+    energy-equivalent `-logit(valid)` is computed only where the "higher =
+    more violating" convention is actually consumed (`train.py`'s
+    `energies()`, and later Rock 5), never inlined at a call site.
+
+    **Not capacity-matched to `"global"` by requirement.** Unlike
+    `"local_window"`, C3's paired arm, which must land the exact equality
+    `preflight` asserts, this is a Rock 5 control with no matching
+    requirement (`PLAN.md` Rock 4: its capacity "doesn't need to be
+    equal"). Its parameter count is measured and recorded
+    (`tests/test_binary_classifier.py`), not constrained to any band.
+    """
+
+    def __init__(self, architecture: Architecture | None = None) -> None:
+        super().__init__()
+        arch = architecture if architecture is not None else Architecture()
+        if arch.pooling != "sum_over_t":
+            raise ValidationError(
+                f"BinaryClassifier: only 'sum_over_t' pooling is implemented, got {arch.pooling!r}"
+            )
+        self.architecture = arch
+        d = arch.d_model
+
+        # --- Trunk: verbatim copy of EnergyModel's "global"-arm token
+        # construction. See class docstring for why this is a copy, not a
+        # shared call.
+        self.W_event = nn.Parameter(torch.empty(N_EVENTS, d, dtype=_DTYPE))
+        self.pos_emb = nn.Parameter(torch.empty(arch.max_positions, d, dtype=_DTYPE))
+        nn.init.xavier_uniform_(self.W_event)
+        nn.init.xavier_uniform_(self.pos_emb)
+
+        self.W_state_pre = nn.Parameter(torch.empty(STATE_SLOTS, d, dtype=_DTYPE))
+        self.W_state_post = nn.Parameter(torch.empty(STATE_SLOTS, d, dtype=_DTYPE))
+        nn.init.xavier_uniform_(self.W_state_pre)
+        nn.init.xavier_uniform_(self.W_state_post)
+
+        spec_flat_dim = STATE_SLOTS * N_EVENTS * STATE_SLOTS + STATE_SLOTS * N_ATOMIC_PROPS
+        self.spec_pool = nn.Linear(spec_flat_dim, d, dtype=_DTYPE)
+
+        encoder_layer = nn.TransformerEncoderLayer(
+            d_model=d,
+            nhead=arch.heads,
+            dim_feedforward=arch.d_ff,
+            dropout=arch.dropout,
+            batch_first=True,
+            norm_first=True,
+            dtype=_DTYPE,
+        )
+        self.encoder = nn.TransformerEncoder(encoder_layer, num_layers=arch.layers, enable_nested_tensor=False)
+
+        # --- Head: the one thing that is NOT a copy of EnergyModel's
+        # "global" arm. See class docstring.
+        self.head = nn.Linear(d, 1, dtype=_DTYPE)
+
+    def num_parameters(self) -> int:
+        return sum(p.numel() for p in self.parameters())
+
+    def forward(
+        self,
+        event_dist: torch.Tensor,
+        step_mask: torch.Tensor,
+        state_marginal: torch.Tensor,
+        spec_transitions: torch.Tensor,
+        spec_labels: torch.Tensor,
+        spec_properties: torch.Tensor | None = None,  # accepted, unused -- see class docstring
+        slot_mask: torch.Tensor | None = None,  # accepted, unused -- see class docstring
+    ) -> ClassifierOutput:
+        """Same input contract as `EnergyModel.forward` when `arm="global"`,
+        minus the two arguments this head never reads. Returns a
+        `ClassifierOutput`; see it and the class docstring for the sign
+        convention.
+        """
+        if event_dist.ndim != 3 or event_dist.shape[2] != N_EVENTS:
+            raise ValidationError(
+                f"BinaryClassifier: event_dist must have shape [B, T, {N_EVENTS}], got {tuple(event_dist.shape)}"
+            )
+        batch, horizon, _ = event_dist.shape
+        if tuple(step_mask.shape) != (batch, horizon):
+            raise ValidationError(
+                f"BinaryClassifier: step_mask must have shape [{batch}, {horizon}], got {tuple(step_mask.shape)}"
+            )
+        if horizon > self.architecture.max_positions:
+            raise ValidationError(
+                f"BinaryClassifier: horizon {horizon} exceeds architecture.max_positions={self.architecture.max_positions}"
+            )
+        expected_marginal_shape = (batch, horizon + 1, STATE_SLOTS)
+        if tuple(state_marginal.shape) != expected_marginal_shape:
+            raise ValidationError(
+                f"BinaryClassifier: state_marginal must have shape {list(expected_marginal_shape)}, "
+                f"got {tuple(state_marginal.shape)}"
+            )
+
+        event_dist = event_dist.to(_DTYPE)
+        step_mask_dt = step_mask.to(_DTYPE)
+        state_marginal = state_marginal.to(_DTYPE)
+
+        token = event_dist @ self.W_event + self.pos_emb[:horizon].unsqueeze(0)  # [B, T, d]
+        marginal_pre = state_marginal[:, :-1, :]
+        marginal_post = state_marginal[:, 1:, :]
+        token = token + marginal_pre @ self.W_state_pre + marginal_post @ self.W_state_post
+
+        spec_flat = torch.cat(
+            [spec_transitions.to(_DTYPE).reshape(batch, -1), spec_labels.to(_DTYPE).reshape(batch, -1)],
+            dim=-1,
+        )
+        token = token + self.spec_pool(spec_flat).unsqueeze(1)
+
+        mask = EnergyModel._attention_mask(step_mask_dt, band=False, heads=self.architecture.heads)
+        hidden = self.encoder(token, mask=mask)  # [B, T, d]
+
+        # sum_over_t, step_mask-gated: the same masked-sum pattern
+        # EnergyModel.forward uses throughout (module docstring), here with
+        # no property axis to also gate (see class docstring).
+        gate = step_mask_dt.unsqueeze(-1)  # [B, T, 1]
+        pooled = (hidden * gate).sum(dim=1)  # [B, d]
+        logit_valid = self.head(pooled).squeeze(-1).to(torch.float64)  # [B]
+        return ClassifierOutput(logit_valid=logit_valid)

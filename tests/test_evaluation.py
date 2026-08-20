@@ -143,8 +143,13 @@ def test_full_length_pair_raises_if_negative_member_is_valid(corpus: dataset.Fro
 
 
 def test_expected_detection_keys_count_matches_the_real_corpus(corpus: dataset.FrozenCorpus) -> None:
+    # 455 (spec_id, tier) cells x 3 declared arms x 3 seeds. Was 2730 while
+    # `DECLARED_ARMS` held two arms; Rock 4 added `local_window`, which
+    # PROTOCOL.md §4.6 names alongside global and event-only as the three arms
+    # sharing the grid, and §7 requires every declared arm in every cell.
+    assert len(evaluation.DECLARED_ARMS) == 3
     expected = evaluation._expected_detection_keys(corpus)
-    assert len(expected) == 2730
+    assert len(expected) == 4095
 
 
 def _rows_from_keys(keys) -> list[dict]:
@@ -233,12 +238,20 @@ def test_real_checkpoints_pass_every_provenance_guard(corpus: dataset.FrozenCorp
     evaluation._guard_proximity_leak(corpus, real_checkpoints, eval_near_cluster_ids)
 
 
-def test_load_checkpoints_selects_the_six_head_checkpoints_by_winning_grid_index(real_checkpoints) -> None:
-    assert len(real_checkpoints) == 6
-    by_arm = {arm: sorted(c.model_seed for c in real_checkpoints if c.arm == arm) for arm in ("global", "event_only")}
-    assert by_arm == {"global": [0, 1, 2], "event_only": [0, 1, 2]}
+def test_load_checkpoints_selects_one_head_checkpoint_per_declared_arm_and_seed(real_checkpoints) -> None:
+    # One per (declared arm, model seed): six while `DECLARED_ARMS` held two
+    # arms, nine since Rock 4 declared `local_window`. Asserted against the
+    # constant rather than a literal, so the count and the declaration cannot
+    # drift apart the way they just did.
+    expected = len(evaluation.DECLARED_ARMS) * len(config.MODEL_SEEDS)
+    assert len(real_checkpoints) == expected == 9
+    by_arm = {arm: sorted(c.model_seed for c in real_checkpoints if c.arm == arm) for arm in evaluation.DECLARED_ARMS}
+    assert by_arm == {"global": [0, 1, 2], "event_only": [0, 1, 2], "local_window": [0, 1, 2]}
+    # Each arm selects its own grid winner on dev (§4.6); they are not expected
+    # to agree, and global/event_only already disagreed before local_window.
     assert {c.grid_index for c in real_checkpoints if c.arm == "global"} == {7}
     assert {c.grid_index for c in real_checkpoints if c.arm == "event_only"} == {2}
+    assert {c.grid_index for c in real_checkpoints if c.arm == "local_window"} == {5}
 
 
 def test_load_checkpoints_raises_when_a_checkpoint_file_is_missing(tmp_path: Path) -> None:

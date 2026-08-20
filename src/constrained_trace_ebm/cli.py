@@ -6,7 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from constrained_trace_ebm import claims, evaluation, pilot, train
+from constrained_trace_ebm import baselines, claims, config, evaluation, pilot, train
 from constrained_trace_ebm.audit import run_all_audits
 from constrained_trace_ebm.corpus import build_corpus
 from constrained_trace_ebm.traces import FAMILIES, DatasetStats, Record, build_dataset, t2_near_miss_signature, t3_trigger_stats
@@ -172,8 +172,10 @@ def main(argv: list[str] | None = None) -> None:
     train_parser = subparsers.add_parser(
         "train",
         help=(
-            "train L3 and its event-only control: 8 grid points at seed 0 per arm, then the winner "
-            "at seeds 1 and 2. --preflight validates everything without taking an optimiser step and "
+            "train L3, its event-only control and the local-window control: 8 grid points at seed 0 "
+            "per arm, then the winner at seeds 1 and 2. --arms selects a subset (default: all three); "
+            "training a subset merges into an existing --out file rather than overwriting the arms "
+            "not retrained. --preflight validates everything without taking an optimiser step and "
             "creates no checkpoint (it does not cross M4)."
         ),
     )
@@ -184,6 +186,27 @@ def main(argv: list[str] | None = None) -> None:
     )
     train_parser.add_argument("--checkpoint-dir", type=Path, default=train.DEFAULT_CHECKPOINT_DIR)
     train_parser.add_argument("--out", type=Path, default=train.RUNS_PATH)
+    train_parser.add_argument(
+        "--arms",
+        type=str,
+        default=",".join(train.ARMS),
+        help=f"comma-separated arms to train, merging into an existing --out file "
+        f"(default: all three -- {','.join(train.ARMS)})",
+    )
+    train_parser.add_argument(
+        "--training-budget-steps",
+        type=int,
+        default=None,
+        help="override training_budget_steps for this run (rebuilds the frozen config so the "
+        "checkpoint's config_hash names the budget actually run; default: unchanged, 1500)",
+    )
+    train_parser.add_argument(
+        "--rung-steps",
+        type=str,
+        default="",
+        help="comma-separated step counts at which to also write a "
+        "{arm}_g{grid}_s{seed}_rung{step}.pt checkpoint (default: none)",
+    )
 
     eval_parser = subparsers.add_parser(
         "eval",
@@ -207,17 +230,45 @@ def main(argv: list[str] | None = None) -> None:
         action="store_true",
         help="recompute C1/C1-int from the existing CSVs without rescoring anything",
     )
+    eval_parser.add_argument(
+        "--baselines",
+        action="store_true",
+        help=(
+            "write results/baselines.csv (C3: global vs local_window vs binary_classifier, "
+            "PROTOCOL.md §4.3) and results/localisation.csv (C2: global vs position_only, §4.4) "
+            "instead of detection/intervention, each with its own run_config.json. Requires "
+            "checkpoints for all three baselines.csv arms, including binary_classifier -- refuses "
+            "cleanly, writing neither file, until it is trained (see baselines.py's module "
+            "docstring). Mutually exclusive with --claims-only."
+        ),
+    )
+    eval_parser.add_argument(
+        "--training-budget-steps",
+        type=int,
+        default=None,
+        help="the training_budget_steps the checkpoints under evaluation were produced with "
+        "(default: unchanged, 1500) -- must match or the stale-checkpoint guard refuses to score them",
+    )
 
     args = parser.parse_args(argv)
 
     if args.command == "train":
+        frozen = (
+            config.FrozenConfig(training_budget_steps=args.training_budget_steps)
+            if args.training_budget_steps is not None
+            else None
+        )
         if args.preflight:
-            report = train.preflight()
+            report = train.preflight(frozen=frozen)
             for key, value in report.items():
                 print(f"  {key:34s} {value}")
             print("\n  preflight only -- no optimiser step taken, no checkpoint written, M4 not crossed")
             return
-        record = train.run_all(checkpoint_dir=args.checkpoint_dir, out=args.out)
+        rung_steps = tuple(int(s) for s in args.rung_steps.split(",") if s.strip())
+        arms = tuple(a.strip() for a in args.arms.split(",") if a.strip())
+        record = train.run_all(
+            checkpoint_dir=args.checkpoint_dir, out=args.out, frozen=frozen, rung_steps=rung_steps, arms=arms
+        )
         for arm, summary in record["arms"].items():
             print(f"\n{arm}: winning grid point {summary['winning_grid_index']} {summary['winning_grid_point']}")
             for checkpoint in summary["checkpoints"]:
@@ -229,8 +280,49 @@ def main(argv: list[str] | None = None) -> None:
         return
 
     if args.command == "eval":
+        if args.baselines:
+            frozen = (
+                config.FrozenConfig(training_budget_steps=args.training_budget_steps)
+                if args.training_budget_steps is not None
+                else None
+            )
+            summary = baselines.run_baselines(
+                checkpoint_dir=args.checkpoint_dir, results_dir=args.results_dir, frozen=frozen
+            )
+            b, loc = summary["baselines"], summary["localisation"]
+            print(f"ctebm eval --baselines -- baselines: {b['rows']}/{b['expected_rows']} rows")
+            print(
+                f"  localisation: {loc['rows']}/{loc['expected_rows']} rows "
+                f"({loc['n_c2_eligible_instances']} C2-eligible instances, "
+                f"baseline_table_hash={loc['baseline_table_hash'][:12]})"
+            )
+            print(f"\nwritten: {args.results_dir / 'baselines.csv'}, {args.results_dir / 'localisation.csv'}")
+
+            # C2's verdict, recomputed from the registry this command just wrote --
+            # the same independence `--claims-only` gives C1 for detection: the
+            # verdict is derived from the CSV alone, never from a checkpoint.
+            import csv as _csv
+            import json as _json
+
+            with open(args.results_dir / "localisation.csv", newline="", encoding="utf-8") as _fh:
+                _rows = list(_csv.DictReader(_fh))
+            _c2 = {m: claims.c2_verdict(_rows, metric=m) for m in ("within_pm1", "exact_step")}
+            (args.results_dir / "claims_c2.json").write_text(_json.dumps(_c2, indent=2, sort_keys=True) + "\n")
+            _h = _c2["within_pm1"]
+            print(f"\n  C2      success={_h['success']}  (headline metric within_pm1)")
+            print(f"    {_h['verdict_text']}")
+            print(f"  written: {args.results_dir / 'claims_c2.json'}")
+            return
+
         if not args.claims_only:
-            summary = evaluation.run_evaluation(checkpoint_dir=args.checkpoint_dir, results_dir=args.results_dir)
+            frozen = (
+                config.FrozenConfig(training_budget_steps=args.training_budget_steps)
+                if args.training_budget_steps is not None
+                else None
+            )
+            summary = evaluation.run_evaluation(
+                checkpoint_dir=args.checkpoint_dir, results_dir=args.results_dir, frozen=frozen
+            )
             detection, intervention = summary["detection"], summary["intervention"]
             print(f"ctebm eval -- detection: {detection['rows']}/{detection['expected_rows']} rows")
             for arm, seeds in detection["point_estimates"].items():
@@ -247,7 +339,7 @@ def main(argv: list[str] | None = None) -> None:
         # leaving it at "two files were written" would let the proof pass while nothing was decided.
         verdicts = claims.run_claims(results_dir=args.results_dir)
         print()
-        for key in ("c1", "c1_int"):
+        for key in ("c1", "c1_int", "c3"):
             v = verdicts[key]
             print(f"  {v['claim']:7s} success={v['success']}")
             print(f"    {v['verdict_text']}")

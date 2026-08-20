@@ -24,12 +24,15 @@ from constrained_trace_ebm.claims import (
     C1_INT_ROOT_COUNT,
     C1_INT_SUCCESS_TEXT,
     C1_SUCCESS_TEXT,
+    C3_FAILURE_TEXT,
+    C3_SUCCESS_TEXT,
     DETECTION_COLUMNS,
     INTERVENTION_COLUMNS,
     _fsm_hash_by_spec,
     _fsm_macro_by_seed,
     c1_int_verdict,
     c1_verdict,
+    c3_verdict,
     load_detection,
     load_intervention,
     run_claims,
@@ -80,11 +83,23 @@ def _write_detection_csv(path, rows):
     _write_csv(path, DETECTION_COLUMNS, rows)
 
 
-def _make_detection_rows(*, n_roots, global_fn, event_fn, seeds=config.MODEL_SEEDS, tiers=("t1",), specs_per_root=1):
+def _make_detection_rows(
+    *, n_roots, global_fn, event_fn, local_fn=None, seeds=config.MODEL_SEEDS, tiers=("t1",), specs_per_root=1
+):
     """`n_roots` FSM roots, each with `specs_per_root` specs and `tiers` tier
-    cells, for both arms and every seed. `global_fn`/`event_fn` take
-    `(root_index, spec_index, tier, seed)` and return an auroc.
+    cells, for `global`/`event_only`/`local_window` and every seed.
+    `global_fn`/`event_fn`/`local_fn` take `(root_index, spec_index, tier,
+    seed)` and return an auroc.
+
+    `local_fn` defaults to `event_fn`: `claims._ARMS` reduces all three arms
+    (`c1_verdict`'s `_common_roots` check spans them), so every fixture must
+    give `local_window` the same root coverage as the other two even in tests
+    that have no opinion on its value -- mirroring `event_fn`'s values is an
+    arbitrary but harmless choice there. Tests that DO care about
+    `local_window` (C3's own tests) pass `local_fn` explicitly.
     """
+    if local_fn is None:
+        local_fn = event_fn
     rows = []
     for root_i in range(n_roots):
         fsm_hash = f"fsm{root_i:04d}"
@@ -92,7 +107,11 @@ def _make_detection_rows(*, n_roots, global_fn, event_fn, seeds=config.MODEL_SEE
             spec_id = f"{fsm_hash}-s{spec_j}"
             for tier in tiers:
                 for seed in seeds:
-                    for arm, fn in (("global", global_fn), ("event_only", event_fn)):
+                    for arm, fn in (
+                        ("global", global_fn),
+                        ("event_only", event_fn),
+                        ("local_window", local_fn),
+                    ):
                         rows.append(
                             _detection_row(
                                 spec_id=spec_id,
@@ -106,11 +125,17 @@ def _make_detection_rows(*, n_roots, global_fn, event_fn, seeds=config.MODEL_SEE
     return rows
 
 
-def _constant_c1_rows(*, global_value, event_value, n_roots=config.MIN_HELDOUT_FSMS):
+def _constant_c1_rows(
+    *, global_value, event_value, local_value=None, n_roots=config.MIN_HELDOUT_FSMS, tiers=("t1",)
+):
+    if local_value is None:
+        local_value = event_value
     return _make_detection_rows(
         n_roots=n_roots,
         global_fn=lambda *_: global_value,
         event_fn=lambda *_: event_value,
+        local_fn=lambda *_: local_value,
+        tiers=tiers,
     )
 
 
@@ -474,12 +499,171 @@ def test_c1_root_mismatch_between_arms_raises(tmp_path):
 
 
 # --------------------------------------------------------------------------
+# C3: paired delta bootstrap, per-tier ventilation, oracle fixtures
+# --------------------------------------------------------------------------
+
+
+def test_c3_per_tier_ventilation_known_by_hand(tmp_path):
+    # Constant-per-tier values (root/seed-invariant), distinct per tier so no
+    # two tiers could pass by an index mix-up: t1 delta=0.35, t2 delta=0.20,
+    # t3 delta=0.15 (the headline). Degenerate data (zero variance across
+    # roots and seeds) collapses the bootstrap to a point mass, so the
+    # headline lower/upper bound must equal the point estimate exactly.
+    def global_fn(_root, _spec, tier, _seed):
+        return {"t1": 0.90, "t2": 0.80, "t3": 0.75}[tier]
+
+    def local_fn(_root, _spec, tier, _seed):
+        return {"t1": 0.55, "t2": 0.60, "t3": 0.60}[tier]
+
+    rows = _make_detection_rows(
+        n_roots=config.MIN_HELDOUT_FSMS, global_fn=global_fn, event_fn=global_fn, local_fn=local_fn,
+        tiers=("t1", "t2", "t3"),
+    )
+    path = tmp_path / "detection.csv"
+    _write_detection_csv(path, rows)
+    verdict = c3_verdict(load_detection(path))
+
+    t1, t2, t3 = verdict["per_tier"]["t1"], verdict["per_tier"]["t2"], verdict["per_tier"]["t3"]
+    assert t1["global"] == pytest.approx(0.90) and t1["local_window"] == pytest.approx(0.55)
+    assert t1["delta"] == pytest.approx(0.35)
+    assert t2["global"] == pytest.approx(0.80) and t2["local_window"] == pytest.approx(0.60)
+    assert t2["delta"] == pytest.approx(0.20)
+    assert t3["global"] == pytest.approx(0.75) and t3["local_window"] == pytest.approx(0.60)
+    assert t3["delta"] == pytest.approx(0.15)
+    for tier_entry in (t1, t2, t3):
+        assert tier_entry["n_contributing_fsm_hash"] == {"global": 60, "local_window": 60}
+
+    # The headline (T3-only) reduction must agree with per_tier["t3"].
+    delta = verdict["delta_global_minus_local_window"]
+    assert delta["point_estimate"] == pytest.approx(0.15)
+    assert delta["lower_bound"] == delta["upper_bound"] == pytest.approx(0.15)  # degenerate: no spread
+    assert verdict["n_contributing_fsm_hash"] == 60
+    assert verdict["success"] is True
+    assert verdict["verdict_text"] == C3_SUCCESS_TEXT
+
+
+def test_c3_pairing_uses_shared_bootstrap_indices(tmp_path):
+    # Real per-root variance, but global and local_window see the IDENTICAL
+    # function -- so if (and only if) both arms resample the same root
+    # indices at every replicate, global_replicates - local_replicates is
+    # exactly the zero vector and the delta bound collapses to bit-exact 0.0.
+    # An unpaired implementation (independent index draws per arm) would
+    # almost surely NOT cancel exactly here, since resampling 60 varying
+    # values independently on each side essentially never yields the same
+    # per-replicate mean.
+    def value_fn(root_i, *_):
+        return 0.5 + 0.005 * root_i
+
+    rows = _make_detection_rows(
+        n_roots=config.MIN_HELDOUT_FSMS, global_fn=value_fn, event_fn=value_fn, local_fn=value_fn,
+        tiers=("t3",),
+    )
+    path = tmp_path / "detection.csv"
+    _write_detection_csv(path, rows)
+    verdict = c3_verdict(load_detection(path))
+
+    delta = verdict["delta_global_minus_local_window"]
+    assert delta["point_estimate"] == 0.0
+    assert delta["lower_bound"] == 0.0
+    assert delta["upper_bound"] == 0.0
+    assert verdict["success"] is False  # 0.0 < the 0.10 minimum
+
+
+def test_c3_fails_when_lower_bound_below_minimum(tmp_path):
+    # Constant delta 0.05, clearly under the 0.10 minimum -- mirrors the real
+    # T3 result's shape (a thin, sub-threshold gain), not just the boundary.
+    rows = _make_detection_rows(
+        n_roots=config.MIN_HELDOUT_FSMS,
+        global_fn=lambda *_: 0.60,
+        event_fn=lambda *_: 0.60,
+        local_fn=lambda *_: 0.55,
+        tiers=("t3",),
+    )
+    path = tmp_path / "detection.csv"
+    _write_detection_csv(path, rows)
+    verdict = c3_verdict(load_detection(path))
+
+    assert verdict["success_conditions"]["lower_bound_meets_minimum"] is False
+    assert verdict["success"] is False
+    assert verdict["verdict_text"] == C3_FAILURE_TEXT
+
+
+def test_c3_succeeds_when_lower_bound_meets_minimum(tmp_path):
+    # Constant delta 0.15, clearly over the 0.10 minimum.
+    rows = _make_detection_rows(
+        n_roots=config.MIN_HELDOUT_FSMS,
+        global_fn=lambda *_: 0.70,
+        event_fn=lambda *_: 0.70,
+        local_fn=lambda *_: 0.55,
+        tiers=("t3",),
+    )
+    path = tmp_path / "detection.csv"
+    _write_detection_csv(path, rows)
+    verdict = c3_verdict(load_detection(path))
+
+    assert verdict["success_conditions"]["lower_bound_meets_minimum"] is True
+    assert verdict["success"] is True
+    assert verdict["verdict_text"] == C3_SUCCESS_TEXT
+
+
+def test_c3_min_heldout_fsms_guard_fires(tmp_path):
+    rows = _make_detection_rows(
+        n_roots=config.MIN_HELDOUT_FSMS - 1,
+        global_fn=lambda *_: 0.8,
+        event_fn=lambda *_: 0.8,
+        local_fn=lambda *_: 0.6,
+        tiers=("t3",),
+    )
+    path = tmp_path / "detection.csv"
+    _write_detection_csv(path, rows)
+    with pytest.raises(ValidationError):
+        c3_verdict(load_detection(path))
+
+
+def test_c3_raises_when_no_t3_rows(tmp_path):
+    # 60 roots, but only t1/t2 cells -- C1's headline pools every tier, so
+    # this fixture would satisfy c1_verdict; C3 is T3-only by PROTOCOL.md
+    # §4.3, so it must reject this input, not silently fall back to t1/t2.
+    rows = _make_detection_rows(
+        n_roots=config.MIN_HELDOUT_FSMS,
+        global_fn=lambda *_: 0.8,
+        event_fn=lambda *_: 0.8,
+        local_fn=lambda *_: 0.6,
+        tiers=("t1", "t2"),
+    )
+    path = tmp_path / "detection.csv"
+    _write_detection_csv(path, rows)
+    with pytest.raises(ValidationError):
+        c3_verdict(load_detection(path))
+
+
+def test_c3_root_mismatch_between_arms_raises(tmp_path):
+    rows = _make_detection_rows(
+        n_roots=config.MIN_HELDOUT_FSMS,
+        global_fn=lambda *_: 0.8,
+        event_fn=lambda *_: 0.8,
+        local_fn=lambda *_: 0.6,
+        tiers=("t3",),
+    )
+    # Drop one local_window root's T3 rows entirely so the two arms'
+    # contributing fsm_hash sets no longer agree.
+    rows = [r for r in rows if not (r["arm"] == "local_window" and r["fsm_hash"] == "fsm0000")]
+    path = tmp_path / "detection.csv"
+    _write_detection_csv(path, rows)
+    with pytest.raises(ValidationError):
+        c3_verdict(load_detection(path))
+
+
+# --------------------------------------------------------------------------
 # run_claims
 # --------------------------------------------------------------------------
 
 
 def test_run_claims_writes_json_and_returns_matching_dict(tmp_path):
-    detection_rows = _constant_c1_rows(global_value=0.85, event_value=0.60)
+    # tiers=("t3",): run_claims now also computes c3_verdict, which requires
+    # at least one t3 row -- c1_verdict itself is tier-agnostic, so a single
+    # tier suffices for both.
+    detection_rows = _constant_c1_rows(global_value=0.85, event_value=0.60, tiers=("t3",))
     intervention_rows = _make_intervention_rows(n_roots=C1_INT_ROOT_COUNT, flip_fn=lambda i, s: True)
     _write_detection_csv(tmp_path / "detection.csv", detection_rows)
     _write_intervention_csv(tmp_path / "intervention.csv", intervention_rows)
@@ -493,10 +677,15 @@ def test_run_claims_writes_json_and_returns_matching_dict(tmp_path):
     assert json.loads(text) == result
     assert result["c1"]["success"] is True
     assert result["c1_int"]["success"] is True
+    # local_window defaults to event_value (0.60) here, so C3's delta is the
+    # same 0.25 as C1's gain -- run_claims wires c3_verdict in alongside c1/c1_int.
+    assert result["c3"]["claim"] == "C3"
+    assert result["c3"]["success"] is True
+    assert result["c3"]["delta_global_minus_local_window"]["point_estimate"] == pytest.approx(0.25)
 
 
 def test_run_claims_reproduction_gap_absent_when_run_config_missing(tmp_path):
-    detection_rows = _constant_c1_rows(global_value=0.8, event_value=0.8)
+    detection_rows = _constant_c1_rows(global_value=0.8, event_value=0.8, tiers=("t3",))
     intervention_rows = _make_intervention_rows(n_roots=C1_INT_ROOT_COUNT, flip_fn=lambda i, s: False)
     _write_detection_csv(tmp_path / "detection.csv", detection_rows)
     _write_intervention_csv(tmp_path / "intervention.csv", intervention_rows)
@@ -508,7 +697,7 @@ def test_run_claims_reproduction_gap_absent_when_run_config_missing(tmp_path):
 
 
 def test_run_claims_reproduction_gap_present(tmp_path):
-    detection_rows = _constant_c1_rows(global_value=0.85, event_value=0.60)
+    detection_rows = _constant_c1_rows(global_value=0.85, event_value=0.60, tiers=("t3",))
     intervention_rows = _make_intervention_rows(n_roots=C1_INT_ROOT_COUNT, flip_fn=lambda i, s: True)
     _write_detection_csv(tmp_path / "detection.csv", detection_rows)
     _write_intervention_csv(tmp_path / "intervention.csv", intervention_rows)

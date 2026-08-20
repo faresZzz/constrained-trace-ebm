@@ -66,7 +66,14 @@ def test_eval_claims_only_reads_the_csvs_and_prints_both_verdicts(tmp_path, caps
         _write_intervention_csv,
     )
 
-    _write_detection_csv(tmp_path / "detection.csv", _constant_c1_rows(global_value=0.9, event_value=0.5))
+    # All three tiers, because the registry now has to satisfy C3 as well, and
+    # C3 is a T3-only estimand: a fixture carrying t1 alone would be a registry
+    # with a declared cell missing, which §7 makes a non-zero exit rather than
+    # something to work around. `c3_verdict` refusing it is the guard working.
+    _write_detection_csv(
+        tmp_path / "detection.csv",
+        _constant_c1_rows(global_value=0.9, event_value=0.5, local_value=0.6, tiers=("t1", "t2", "t3")),
+    )
     _write_intervention_csv(
         tmp_path / "intervention.csv", _make_intervention_rows(n_roots=30, flip_fn=lambda i, s: True)
     )
@@ -76,4 +83,10 @@ def test_eval_claims_only_reads_the_csvs_and_prints_both_verdicts(tmp_path, caps
     assert "C1      success=True" in out
     assert "C1-int  success=True" in out
     assert "C1 held:" in out and "C1-int held:" in out
+    # C3 too: a command that reached only two of the three verdicts would let
+    # the proof pass while C3 went undecided -- the same failure mode this
+    # test was written for in the first place. global 0.9 - local 0.6 = 0.30,
+    # constant across roots, so the paired bootstrap has no spread and clears
+    # the 0.10 floor; the point is that a verdict is reached, not its sign.
+    assert "C3      success=True" in out
     assert (tmp_path / "claims_rock3.json").exists()

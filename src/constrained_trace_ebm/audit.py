@@ -498,3 +498,80 @@ def run_all_audits(records: list[Record], stats: DatasetStats, corpus: Corpus) -
         "hard_failures": hard_failures,
         "ok": not hard_failures,
     }
+
+
+def audit_c3_decoy_balance_frozen(corpus, *, split: str | None = None) -> dict:
+    """PROTOCOL.md §4.5's four FROZEN tolerances, run on the **frozen corpus**
+    (`data/corpus_v2/`) rather than the legacy v1 generator.
+
+    §4.5 as originally written groups "per family", naming `traces.Record.family`
+    -- the legacy generator's three archetypes. The frozen corpus has no such
+    field, so that instruction was not executable on the corpus it governs.
+    §4.5a (revised 2026-08-18, R1) replaces the grouping axis with `horizon`
+    and requires the pooled cohort beside it. **The four tolerances are the same
+    module constants the legacy audit uses** -- imported, not restated, so they
+    cannot drift apart.
+
+    Every pair in this corpus is counterfactually coupled by construction, so
+    "the matched T3 cohort" is the whole of T3: each `PairRecord` carries its
+    negative AND its twin in one row, which is a better fit for this comparison
+    than the legacy record list, where twins had to be matched up first.
+
+    Descriptive only. Nothing here raises on a tolerance breach: §4.5 already
+    reports C3 as descriptive for an independent reason, and a breach was
+    predicted in §4.5a before this ran.
+    """
+    pairs = [p for p in corpus.pairs if p.tier == "t3"]
+    if split is not None:
+        pairs = [p for p in pairs if p.split == split]
+
+    def cohort_stats(cohort: list) -> dict:
+        neg_counts, twin_counts = [], []
+        neg_pos, twin_pos, neg_grams, twin_grams, neg_tri, twin_tri = [], [], [], [], [], []
+        for p in cohort:
+            spec = corpus.specs[p.spec_id].spec
+            neg, twin = Trace(events=p.negative), Trace(events=p.positive)
+            npos, tpos = _response_positions(spec, neg), _response_positions(spec, twin)
+            neg_counts.append(len(npos)); twin_counts.append(len(tpos))
+            neg_pos += npos; twin_pos += tpos
+            neg_grams += _event_3grams(neg.events); twin_grams += _event_3grams(twin.events)
+            neg_tri += _state_event_next_triples(spec, neg)
+            twin_tri += _state_event_next_triples(spec, twin)
+
+        count_mad = abs(sum(neg_counts) / len(neg_counts) - sum(twin_counts) / len(twin_counts))
+        signed = (sum(twin_counts) - sum(neg_counts)) / len(neg_counts)
+        stats = {
+            "n_pairs": len(cohort),
+            "response_count_mad": count_mad,
+            "response_count_mean_signed_twin_minus_negative": signed,
+            "response_timing_tv": _tv_distance(neg_pos, twin_pos),
+            "event_3gram_tv": _tv_distance(neg_grams, twin_grams),
+            "state_event_next_tv": _tv_distance(neg_tri, twin_tri),
+        }
+        stats["breaches"] = [
+            name for name, value, tol in (
+                ("response_count_mad", stats["response_count_mad"], RESPONSE_COUNT_TOLERANCE),
+                ("response_timing_tv", stats["response_timing_tv"], RESPONSE_TIMING_TV_TOLERANCE),
+                ("event_3gram_tv", stats["event_3gram_tv"], EVENT_3GRAM_TV_TOLERANCE),
+                ("state_event_next_tv", stats["state_event_next_tv"], STATE_EVENT_NEXT_TV_TOLERANCE),
+            ) if value > tol
+        ]
+        return stats
+
+    by_horizon = {}
+    for p in pairs:
+        by_horizon.setdefault(p.horizon, []).append(p)
+
+    return {
+        "grouping_axis": "horizon",
+        "grouping_axis_authority": "PROTOCOL.md §4.5a (revised 2026-08-18, R1)",
+        "split_filter": split,
+        "tolerances": {
+            "response_count_mad": RESPONSE_COUNT_TOLERANCE,
+            "response_timing_tv": RESPONSE_TIMING_TV_TOLERANCE,
+            "event_3gram_tv": EVENT_3GRAM_TV_TOLERANCE,
+            "state_event_next_tv": STATE_EVENT_NEXT_TV_TOLERANCE,
+        },
+        "per_horizon": {str(h): cohort_stats(c) for h, c in sorted(by_horizon.items())},
+        "pooled": cohort_stats(pairs),
+    }

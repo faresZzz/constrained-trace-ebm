@@ -1,4 +1,4 @@
-"""Rock 3 verdicts for claims C1 and C1-int (`PROTOCOL.md` §3, §4.1, §4.2).
+"""Rock 3/4 verdicts for claims C1, C1-int and C3 (`PROTOCOL.md` §3, §4.1, §4.2, §4.3).
 
 This module turns the two frozen result registries -- `results/detection.csv`
 and `results/intervention.csv` -- into the claim verdicts. It reads **only**
@@ -8,7 +8,8 @@ the checkpoints -- the CSVs must contain enough to reproduce the headline
 numbers on their own, and `run_claims`'s `max_abs_reproduction_gap` is the
 measurement that proves it (comparing this module's from-CSV recomputation
 against `detection.run_config.json`'s `point_estimates`, when that file
-exists).
+exists). C3 (`c3_verdict`) reads `detection.csv` only -- C3 has no
+intervention-registry analogue.
 
 **The reduction is fixed by §3, not a design choice made here**: reduced pair
 -> spec -> `fsm_hash`. For one `(arm, checkpoint_seed)`: a cell is one row's
@@ -102,7 +103,14 @@ _INTERVENTION_FLOAT_COLS = ("energy_a_x", "energy_a_y", "energy_b_x", "energy_b_
 _INTERVENTION_BOOL_COLS = ("rank_a_ok", "rank_b_ok", "flip")
 
 TIERS: tuple[str, ...] = ("t1", "t2", "t3")
-_ARMS: tuple[str, ...] = ("global", "event_only")
+# The arms C1 *reduces*, which is not the same as the arms C1 *compares*: the
+# verdict below names `global` and `event_only` explicitly, and adding a third
+# arm cannot reach it. `local_window` is here so `run_claims`' cross-check stays
+# total -- it re-derives every point estimate `detection.run_config.json`
+# records, and an arm scored but never reduced would be a published number
+# nothing re-computes. It also gives C3 its FSM-macro reduction for free, from
+# the same machinery C1 already uses rather than a second implementation of it.
+_ARMS: tuple[str, ...] = ("global", "event_only", "local_window")
 
 # PROTOCOL.md §1.1's `C1_INT_CLUSTER_COUNT` and §3's "declared exception" to
 # `MIN_HELDOUT_FSMS`: C1-int bootstraps its own exact 30-root intervention
@@ -235,6 +243,21 @@ C1_INT_FAILURE_TEXT = (
     "identifies the cause."
 )
 C1_INT_SUCCESS_TEXT = "C1-int held: the one-sided lower bound on the double-flip rate exceeded 0.50."
+# Wording copied verbatim from PROTOCOL.md §3's pre-committed sentence: "C3
+# failing means *global scoring showed no advantage under this frozen
+# protocol*, not 'the families were too easy'." §4.5 additionally declares C3
+# descriptive by construction for this corpus -- that qualifier belongs beside
+# the published numbers, not inside this string, since it is true regardless
+# of which way the inequality falls.
+C3_FAILURE_TEXT = (
+    "C3 failed: global scoring showed no advantage under this frozen protocol. This is not evidence "
+    "that the families were too easy; no causal attribution is made without an ablation that "
+    "identifies the cause."
+)
+C3_SUCCESS_TEXT = (
+    "C3 held: the one-sided lower bound on ΔAUROC (global minus local-window) on T3 reached the "
+    "0.10 minimum effect."
+)
 
 
 # --------------------------------------------------------------------------
@@ -518,6 +541,133 @@ def c1_int_verdict(rows: list[dict]) -> dict:
 
 
 # --------------------------------------------------------------------------
+# C3
+# --------------------------------------------------------------------------
+
+# PROTOCOL.md §3's C3 row names exactly these two arms; `event_only` is C1's
+# control and plays no part here. Kept separate from `_ARMS` (which lists the
+# three arms C1 *reduces*, not the two C3 *compares* -- see `_ARMS`'s own
+# comment) so a reader does not have to infer C3's arm pair from C1's.
+_C3_ARMS: tuple[str, ...] = ("global", "local_window")
+
+
+def c3_verdict(rows: list[dict]) -> dict:
+    """PROTOCOL.md §3's C3 decision: paired ΔAUROC (global minus local-window)
+    on T3, structurally-unseen split, matched regime (§4.7: satisfied by
+    construction on this corpus -- every row already carries regime=='matched'
+    -- so the filter below drops nothing today but stays in place rather than
+    being assumed).
+
+    Reuses C1's reduction and bootstrap machinery wholesale
+    (`_fsm_hash_by_spec`, `_fsm_macro_by_seed`, `_common_roots`,
+    `_draw_bootstrap_indices`, `_replicate_stats`, `_arm_summary`,
+    `_tier_breakdown`) rather than a second implementation of it -- exactly
+    what `_ARMS`'s own comment promises ("gives C3 its FSM-macro reduction for
+    free"). The one genuinely new step is the *paired difference*: C1 never
+    needs it (it checks `global`'s own lower bound against a hurdle derived
+    from `event_only`'s own upper bound -- two separate intervals, never
+    subtracted), but §3 requires "the same sampled FSM indices... on both
+    sides" for a paired estimand, so the `global`/`local_window` replicate
+    arrays -- built from one shared `indices` draw over the T3-only root set
+    -- are subtracted elementwise before taking percentiles. That shared draw
+    is `_draw_bootstrap_indices` called once and handed to both arms, the same
+    pattern `c1_verdict` already uses to keep its own arms comparable.
+
+    `rows` is `load_detection`'s output (or an equivalent list of typed
+    dicts).
+    """
+    total = len(rows)
+    after_split = [row for row in rows if row["split"] == "test_structural"]
+    dropped_by_split = total - len(after_split)
+    after_regime = [row for row in after_split if row["regime"] == "matched"]
+    dropped_by_regime = len(after_split) - len(after_regime)
+    after_tier = [row for row in after_regime if row["tier"] == "t3"]
+    dropped_by_tier = len(after_regime) - len(after_tier)
+    if not after_tier:
+        raise ValidationError(
+            "c3_verdict: the split=='test_structural', regime=='matched', tier=='t3' filter "
+            f"(PROTOCOL.md §3/§4.3) left zero rows out of {total} total ({dropped_by_split} dropped "
+            f"by split, {dropped_by_regime} by regime, {dropped_by_tier} by tier)"
+        )
+
+    # `_fsm_hash_by_spec` is built from every tier (`after_regime`), not just
+    # T3, because `_tier_breakdown` below needs the full spec->root map to
+    # describe T1/T2 too; the headline reduction itself only ever looks up
+    # specs actually present in `after_tier`.
+    fsm_hash_by_spec = _fsm_hash_by_spec(after_regime)
+    macro_by_arm_seed = {arm: _fsm_macro_by_seed(after_tier, arm, fsm_hash_by_spec) for arm in _C3_ARMS}
+    roots = _common_roots(*macro_by_arm_seed.values())
+    if len(roots) < MIN_HELDOUT_FSMS:
+        raise ValidationError(
+            f"c3_verdict: only {len(roots)} contributing fsm_hash roots on T3, below "
+            f"config.MIN_HELDOUT_FSMS={MIN_HELDOUT_FSMS} (PROTOCOL.md §3)"
+        )
+
+    indices = _draw_bootstrap_indices(_stream(2), len(roots), BOOTSTRAP_REPLICATIONS)
+    arms = {arm: _arm_summary(macro_by_arm_seed[arm], roots, indices) for arm in _C3_ARMS}
+
+    # The paired difference itself: `indices` was drawn once above and fed to
+    # both arms, so replicate i on each side resampled the identical roots --
+    # subtracting elementwise is what makes this a paired bootstrap of the
+    # *difference* rather than two separately-bootstrapped intervals compared
+    # after the fact.
+    global_replicates = _replicate_stats(macro_by_arm_seed["global"], roots, indices)
+    local_replicates = _replicate_stats(macro_by_arm_seed["local_window"], roots, indices)
+    delta_replicates = global_replicates - local_replicates
+    delta_lower, delta_upper = _bounds(delta_replicates, BOOTSTRAP_ALPHA)
+
+    point_delta = arms["global"]["point_estimate"] - arms["local_window"]["point_estimate"]
+    lower_bound_meets_minimum = delta_lower >= 0.10
+    success = lower_bound_meets_minimum
+
+    # Descriptive ventilation, T1/T2/T3: the same tier x arm reduction C1
+    # already computes (`_tier_breakdown`, run once over every tier, never
+    # gated by MIN_HELDOUT_FSMS -- only the T3 headline above is), reshaped to
+    # the three quantities PROTOCOL.md's measurement rule asks every
+    # aggregate to travel with: global, local-window, and their delta.
+    tier_breakdown = _tier_breakdown(after_regime, fsm_hash_by_spec)
+    per_tier = {}
+    for tier, entry in tier_breakdown.items():
+        g = entry["global"]["point_estimate"]
+        loc = entry["local_window"]["point_estimate"]
+        per_tier[tier] = {
+            "global": g,
+            "local_window": loc,
+            "delta": (g - loc) if (g is not None and loc is not None) else None,
+            "n_contributing_fsm_hash": {
+                "global": entry["global"]["n_contributing_fsm_hash"],
+                "local_window": entry["local_window"]["n_contributing_fsm_hash"],
+            },
+        }
+
+    return {
+        "claim": "C3",
+        "success": success,
+        "verdict_text": C3_SUCCESS_TEXT if success else C3_FAILURE_TEXT,
+        "filter": {
+            "rows_total": total,
+            "dropped_by_split_filter": dropped_by_split,
+            "dropped_by_regime_filter": dropped_by_regime,
+            "dropped_by_tier_filter": dropped_by_tier,
+            "rows_used": len(after_tier),
+        },
+        "arms": arms,
+        "delta_global_minus_local_window": {
+            "point_estimate": point_delta,
+            "lower_bound": delta_lower,
+            "upper_bound": delta_upper,
+        },
+        "success_conditions": {
+            "lower_bound_meets_minimum": lower_bound_meets_minimum,
+            "minimum_lower_bound": 0.10,
+        },
+        "per_tier": per_tier,
+        "n_contributing_fsm_hash": len(roots),
+        "bootstrap": {"replications": BOOTSTRAP_REPLICATIONS, "alpha": BOOTSTRAP_ALPHA},
+    }
+
+
+# --------------------------------------------------------------------------
 # Public entry point
 # --------------------------------------------------------------------------
 
@@ -538,6 +688,7 @@ def run_claims(results_dir: Path = Path("results")) -> dict:
 
     c1 = c1_verdict(detection_rows)
     c1_int = c1_int_verdict(intervention_rows)
+    c3 = c3_verdict(detection_rows)
 
     run_config_path = results_dir / "detection.run_config.json"
     if run_config_path.exists():
@@ -565,8 +716,117 @@ def run_claims(results_dir: Path = Path("results")) -> dict:
             "note": f"{run_config_path} not found; the CSV-only reproduction gap was not computed",
         }
 
-    result = {"c1": c1, "c1_int": c1_int, "reproduction_check": reproduction_check}
+    result = {"c1": c1, "c1_int": c1_int, "c3": c3, "reproduction_check": reproduction_check}
 
     out_path = results_dir / "claims_rock3.json"
     out_path.write_text(json.dumps(result, sort_keys=True, indent=2) + "\n")
     return result
+
+
+C2_SUCCESS_TEXT = (
+    "C2 held: the localisation lower bound exceeded the position-only baseline's upper bound and the "
+    "absolute effect reached 0.15."
+)
+C2_FAILURE_TEXT = (
+    "C2 failed: witness localisation did not beat the declared tier-and-horizon positional prior by the "
+    "pre-registered margin under this frozen protocol. This is not evidence that the energy carries no "
+    "positional information; no causal attribution is made without an ablation that identifies the cause."
+)
+
+_C2_ARMS: tuple[str, ...] = ("global", "position_only")
+_C2_MIN_EFFECT = 0.15
+
+
+def _c2_macro_by_seed(rows: list[dict], arm: str, metric: str) -> dict[int, dict[str, float]]:
+    """§3's reduction applied to the localisation registry: instance -> spec ->
+    `fsm_hash`, one value per (seed, root). Identical in shape to
+    `_fsm_macro_by_seed`, but reading a per-instance boolean rather than a
+    per-cell AUROC -- localisation has no cell-level statistic to average."""
+    by_seed_spec: dict[int, dict[str, list[float]]] = {seed: {} for seed in MODEL_SEEDS}
+    fsm_of_spec: dict[str, str] = {}
+    for row in rows:
+        if row["arm"] != arm:
+            continue
+        seed = int(row["checkpoint_seed"])
+        if seed not in by_seed_spec:
+            continue
+        fsm_of_spec[row["spec_id"]] = row["fsm_hash"]
+        by_seed_spec[seed].setdefault(row["spec_id"], []).append(1.0 if row[metric] == "True" else 0.0)
+
+    out: dict[int, dict[str, float]] = {}
+    for seed, by_spec in by_seed_spec.items():
+        by_root: dict[str, list[float]] = {}
+        for spec_id, values in by_spec.items():
+            by_root.setdefault(fsm_of_spec[spec_id], []).append(sum(values) / len(values))
+        out[seed] = {root: sum(v) / len(v) for root, v in by_root.items()}
+    return out
+
+
+def c2_verdict(localisation_rows: list[dict], metric: str = "within_pm1") -> dict:
+    """PROTOCOL.md §3's C2 row: top-1 witness localisation within +/-1 step on
+    single-violation T2/T3, against the executable position-only baseline.
+
+    Success is BOTH inequalities, never one: the bootstrap lower bound of the
+    `global` arm must exceed the baseline's UPPER bound -- two separate
+    intervals, not an overlap test -- **and** the absolute effect must reach
+    0.15. A run that clears one and misses the other is a failure, reported as
+    one; §3's "thresholds are deliberately modest" is a reason not to move
+    them, not a reason to read them loosely.
+
+    The registry has already restricted the population to single-violation
+    T2/T3 with the ground truth taken from `Verdict.violation_index`
+    (PROTOCOL.md §4.4); this function re-derives nothing about eligibility and
+    would be measuring something else if it did.
+    """
+    macro_by_arm_seed = {arm: _c2_macro_by_seed(localisation_rows, arm, metric) for arm in _C2_ARMS}
+    roots = _common_roots(*macro_by_arm_seed.values())
+    if len(roots) < MIN_HELDOUT_FSMS:
+        raise ValidationError(
+            f"c2_verdict: only {len(roots)} contributing fsm_hash roots, below "
+            f"config.MIN_HELDOUT_FSMS={MIN_HELDOUT_FSMS} (PROTOCOL.md §3)"
+        )
+
+    indices = _draw_bootstrap_indices(_stream(3), len(roots), BOOTSTRAP_REPLICATIONS)
+    arms = {arm: _arm_summary(macro_by_arm_seed[arm], roots, indices) for arm in _C2_ARMS}
+
+    effect = arms["global"]["point_estimate"] - arms["position_only"]["point_estimate"]
+    beats_baseline = arms["global"]["lower_bound"] > arms["position_only"]["upper_bound"]
+    effect_meets_minimum = effect >= _C2_MIN_EFFECT
+    success = beats_baseline and effect_meets_minimum
+
+    per_tier: dict[str, dict] = {}
+    for tier in ("t2", "t3"):
+        subset = [r for r in localisation_rows if r["tier"] == tier]
+        if not subset:
+            continue
+        per_tier[tier] = {}
+        for arm in _C2_ARMS:
+            macro = _c2_macro_by_seed(subset, arm, metric)
+            common = _common_roots(macro)
+            per_tier[tier][arm] = {
+                "point_estimate": statistics.median(
+                    sum(macro[s][r] for r in common) / len(common) for s in MODEL_SEEDS
+                ),
+                "n_contributing_fsm_hash": len(common),
+            }
+        per_tier[tier]["effect"] = (
+            per_tier[tier]["global"]["point_estimate"] - per_tier[tier]["position_only"]["point_estimate"]
+        )
+
+    return {
+        "claim": "C2",
+        "metric": metric,
+        "success": success,
+        "verdict_text": C2_SUCCESS_TEXT if success else C2_FAILURE_TEXT,
+        "arms": arms,
+        "effect_global_minus_position_only": effect,
+        "success_conditions": {
+            "lower_bound_exceeds_baseline_upper_bound": beats_baseline,
+            "baseline_upper_bound": arms["position_only"]["upper_bound"],
+            "effect_meets_minimum": effect_meets_minimum,
+            "minimum_effect": _C2_MIN_EFFECT,
+        },
+        "per_tier": per_tier,
+        "n_contributing_fsm_hash": len(roots),
+        "bootstrap": {"replications": BOOTSTRAP_REPLICATIONS, "alpha": BOOTSTRAP_ALPHA},
+    }
