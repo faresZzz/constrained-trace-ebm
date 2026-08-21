@@ -20,7 +20,6 @@ import random
 import pytest
 
 from constrained_trace_ebm import audit
-from constrained_trace_ebm.canonical import safety_hash
 from constrained_trace_ebm.cli import main
 from constrained_trace_ebm.corpus import Corpus, SpecRecord, TierWitness, build_corpus
 from constrained_trace_ebm.fsm import EVENTS, FSM, Spec, Trace, handshake

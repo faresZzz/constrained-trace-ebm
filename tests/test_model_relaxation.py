@@ -27,7 +27,12 @@ import torch
 
 from constrained_trace_ebm import dataset
 from constrained_trace_ebm import relaxation as R
-from constrained_trace_ebm.features import encode_events, encode_spec, hard_state_marginal, state_marginal
+from constrained_trace_ebm.features import (
+    encode_events,
+    encode_spec,
+    hard_state_marginal,
+    state_marginal,
+)
 from constrained_trace_ebm.fsm import T_MAX
 from constrained_trace_ebm.model import EnergyModel
 

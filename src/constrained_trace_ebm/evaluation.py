@@ -48,7 +48,11 @@ import torch
 
 from constrained_trace_ebm import config, dataset, identity, oracle, train
 from constrained_trace_ebm.dataset import FrozenCorpus, PairRecord
-from constrained_trace_ebm.features import encode_events, encode_spec, hard_state_marginal
+from constrained_trace_ebm.features import (
+    encode_events,
+    encode_spec,
+    hard_state_marginal,
+)
 from constrained_trace_ebm.fsm import Spec, Trace
 from constrained_trace_ebm.intervention import InterventionQuadruple, audit_quadruple
 from constrained_trace_ebm.model import BinaryClassifier, EnergyModel, EnergyOutput

@@ -28,17 +28,12 @@ import sys
 
 import pytest
 
-from constrained_trace_ebm.fsm import FSM, Spec, Trace, handshake
-from constrained_trace_ebm.identity import planning_hash
-from constrained_trace_ebm.oracle import check
-
 from constrained_trace_ebm import census
 from constrained_trace_ebm.census import (
     HORIZON_ALLOCATION_EVAL,
     HORIZON_ALLOCATION_TRAIN,
     MAX_PAIRS_PER_SIGNATURE,
     MAX_QUARTILE_MASS,
-    MIN_DISTINCT_SIGNATURE_RATIO,
     Pair,
     SemanticSignature,
     audit_cohort,
@@ -46,6 +41,9 @@ from constrained_trace_ebm.census import (
     horizon_allocation,
     semantic_signature,
 )
+from constrained_trace_ebm.fsm import FSM, Spec, Trace, handshake
+from constrained_trace_ebm.identity import planning_hash
+from constrained_trace_ebm.oracle import check
 from constrained_trace_ebm.specs import HORIZONS
 from constrained_trace_ebm.witness import _t1_witness_and_feasible
 

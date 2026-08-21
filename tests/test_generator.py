@@ -516,6 +516,7 @@ def test_generate_roots_reproducible_across_processes() -> None:
             [sys.executable, "-c", script],
             capture_output=True,
             text=True,
+            check=False,
             env=env,
             cwd=str(Path(__file__).resolve().parent.parent),
             timeout=60,

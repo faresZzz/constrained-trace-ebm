@@ -39,7 +39,13 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from constrained_trace_ebm.fsm import EVENTS, M_MAX, Spec
-from constrained_trace_ebm.properties import Never, NextImplies, Property, Reach, RespondWithin
+from constrained_trace_ebm.properties import (
+    Never,
+    NextImplies,
+    Property,
+    Reach,
+    RespondWithin,
+)
 from constrained_trace_ebm.validate import SpecTooLargeError, validate_spec
 
 REJECT = 0

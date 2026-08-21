@@ -127,7 +127,7 @@ def test_donor_mapping_is_injective_within_each_horizon(by_hash: dict, donor_of:
     by_horizon: dict[int, list[str]] = {}
     for h, e in by_hash.items():
         by_horizon.setdefault(e.horizon, []).append(h)
-    for horizon, hashes in by_horizon.items():
+    for hashes in by_horizon.values():
         donors = {donor_of[h].parent_pair_hash for h in hashes}
         assert len(donors) == len(hashes)
 

@@ -58,7 +58,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from constrained_trace_ebm.fsm import EVENTS, Spec, T_MAX, Trace
+from constrained_trace_ebm.fsm import EVENTS, T_MAX, Spec, Trace
 from constrained_trace_ebm.identity import fsm_hash
 from constrained_trace_ebm.monitors import REJECT, compile_monitor
 from constrained_trace_ebm.oracle import all_transitions_legal, check
@@ -69,10 +69,10 @@ from constrained_trace_ebm.validate import ValidationError
 __all__ = [
     "InterventionQuadruple",
     "RegistryTooSmallError",
-    "language_difference_witness",
+    "audit_quadruple",
     "build_quadruple",
     "build_registry",
-    "audit_quadruple",
+    "language_difference_witness",
 ]
 
 

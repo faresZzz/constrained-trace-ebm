@@ -23,8 +23,8 @@ from constrained_trace_ebm.fsm import (
     P_MAX,
     P_MIN,
     SINK,
-    Spec,
     T_MAX,
+    Spec,
     Trace,
     derive_states,
 )

@@ -19,7 +19,6 @@ All seeds below are fixed literals -- no unseeded randomness anywhere in this re
 from __future__ import annotations
 
 import dataclasses
-import math
 import os
 import subprocess
 import sys
@@ -141,7 +140,7 @@ def test_descriptor_distance_triangle_inequality() -> None:
     positive equal-weight average of metrics is again a metric, so this must
     hold exactly (up to floating-point slack), not just approximately."""
     sample = _DESCRIPTORS[:12]
-    for i in range(0, len(sample) - 2):
+    for i in range(len(sample) - 2):
         a, b, c = sample[i], sample[i + 1], sample[i + 2]
         d_ac = descriptors.descriptor_distance(a, c)
         d_ab = descriptors.descriptor_distance(a, b)
@@ -382,6 +381,7 @@ def test_allocate_splits_reproducible_across_processes() -> None:
             [sys.executable, "-c", script],
             capture_output=True,
             text=True,
+            check=False,
             env=env,
             cwd=str(Path(__file__).resolve().parent.parent),
             timeout=60,

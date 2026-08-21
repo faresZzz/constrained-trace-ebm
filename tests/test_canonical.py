@@ -13,7 +13,12 @@ import itertools
 
 import pytest
 
-from constrained_trace_ebm.canonical import canonical_form, canonical_hash, planning_hash, safety_hash
+from constrained_trace_ebm.canonical import (
+    canonical_form,
+    canonical_hash,
+    planning_hash,
+    safety_hash,
+)
 from constrained_trace_ebm.fsm import FSM, Spec, arbiter, bounded_counter, handshake
 from constrained_trace_ebm.properties import Never, Reach, RespondWithin
 

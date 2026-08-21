@@ -1,5 +1,5 @@
 """Tier invariants (T1/T2/T3), positive sampling, determinism, and the
-tier-vs-family invariant (OBJECTIFS.md §6, phase 1b): every family must be
+tier-vs-family invariant (phase 1b): every family must be
 able to construct every tier, so no tier is confounded with a single family.
 
 For T2/T3 the invariant "all transitions legal" is checked directly with
@@ -11,7 +11,13 @@ from __future__ import annotations
 
 import random
 
-from constrained_trace_ebm.fsm import SINK, arbiter, bounded_counter, derive_states, handshake
+from constrained_trace_ebm.fsm import (
+    SINK,
+    arbiter,
+    bounded_counter,
+    derive_states,
+    handshake,
+)
 from constrained_trace_ebm.oracle import all_transitions_legal, check
 from constrained_trace_ebm.properties import Never, RespondWithin
 from constrained_trace_ebm.search import min_hamming_repair
@@ -98,19 +104,19 @@ def test_t3_negatives_have_all_legal_transitions_no_forbidden_state_and_a_respon
         for seed in _SEEDS:
             rng = random.Random(seed)
             base = sample_positive(spec, _LENGTH, rng)
-            trace, idx = corrupt_t3(spec, base, rng)
+            trace, _ = corrupt_t3(spec, base, rng)
             assert all_transitions_legal(spec.fsm, trace), family  # asserted directly, not via check()
             for state in derive_states(spec.fsm, trace.events):
                 label = spec.fsm.labels.get(state, frozenset())
                 assert not any(props <= label for props in forbidden_props), family
             verdict = check(spec, trace)
             assert verdict.valid is False, family
-            # T3 = RespondWithin only (OBJECTIFS.md §6) -- never a "never:" or "transition" verdict.
+            # T3 = RespondWithin only (phase-1 design) -- never a "never:" or "transition" verdict.
             assert verdict.violated.startswith("respond:"), family
 
 
 def test_t3_violation_index_can_differ_from_corrupted_index() -> None:
-    """The localization subtlety from OBJECTIFS.md §5: T3's corrupted_index is
+    """The phase-1 localization subtlety: T3's corrupted_index is
     the trigger step, but the oracle can only witness the violation at the
     deadline -- they are typically NOT the same index, in every family."""
     for spec in _FAMILY_SPECS.values():
@@ -135,7 +141,7 @@ def test_every_family_has_a_legal_trace_violating_each_of_its_own_properties() -
             elif isinstance(prop, RespondWithin):
                 corrupt_t3(spec, base, rng)
             else:  # pragma: no cover -- no family attaches NextImplies (see fsm.py)
-                raise AssertionError(f"unexpected property class on {family}: {prop}")
+                raise TypeError(f"unexpected property class on {family}: {prop}")
 
 
 # ---------------------------------------------------------------------------
@@ -217,7 +223,7 @@ def test_build_dataset_stratifies_every_tier_over_every_family() -> None:
 
 
 # ---------------------------------------------------------------------------
-# Matched (counterfactual) positive twins (OBJECTIFS.md §6, phase 1c): every
+# Matched (counterfactual) positive twins (phase 1c): every
 # T2/T3 negative gets a twin from the *same* steering procedure so a model
 # cannot separate them by a generation artifact, only by the deadline
 # arithmetic / last transition that is the actual property being measured.

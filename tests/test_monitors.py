@@ -10,8 +10,13 @@ from __future__ import annotations
 import pytest
 
 from constrained_trace_ebm import monitors
-from constrained_trace_ebm.fsm import EVENTS, M_MAX, FSM, Spec
-from constrained_trace_ebm.monitors import ProductMonitor, REJECT, assert_within_grammar, compile_monitor
+from constrained_trace_ebm.fsm import EVENTS, FSM, M_MAX, Spec
+from constrained_trace_ebm.monitors import (
+    REJECT,
+    ProductMonitor,
+    assert_within_grammar,
+    compile_monitor,
+)
 from constrained_trace_ebm.properties import Never, NextImplies, Reach, RespondWithin
 from constrained_trace_ebm.validate import SpecTooLargeError, ValidationError
 

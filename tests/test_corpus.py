@@ -17,6 +17,7 @@ import random
 
 import pytest
 
+from constrained_trace_ebm.canonical import safety_hash
 from constrained_trace_ebm.corpus import (
     GOAL_K_MAX,
     GOAL_K_MIN,
@@ -31,19 +32,18 @@ from constrained_trace_ebm.corpus import (
     _all_idle_trace_satisfies_goal,
     _goal_satisfied_within_one_event,
     _split_for_hash,
-    _t3_witness_and_feasible,
     accept_spec,
     build_corpus,
     sample_candidate_spec,
     tier_witnesses,
     write_manifest,
 )
-from constrained_trace_ebm.canonical import safety_hash
 from constrained_trace_ebm.fsm import ATOMIC_PROPS, FSM, Spec, Trace, handshake
 from constrained_trace_ebm.monitors import compile_monitor
 from constrained_trace_ebm.oracle import check, violated_property_ids
 from constrained_trace_ebm.properties import Never, Reach, RespondWithin
 from constrained_trace_ebm.validate import validate_spec
+from constrained_trace_ebm.witness import _t3_witness_and_feasible
 
 # PROTOCOL/gate note: every test in this file depends on a module-scoped fixture
 # that rebuilds a corpus, so the `slow` marker has to sit at module level -- marking
@@ -354,7 +354,7 @@ def test_splits_meet_their_size_floors(small_corpus: Corpus) -> None:
 
 
 def test_build_corpus_is_deterministic_in_its_seed() -> None:
-    kwargs = dict(seed=42, horizon=_HORIZON, min_train=_MIN_TRAIN, min_test_structural=_MIN_TEST_STRUCTURAL, max_attempts=_MAX_ATTEMPTS)
+    kwargs = {"seed": 42, "horizon": _HORIZON, "min_train": _MIN_TRAIN, "min_test_structural": _MIN_TEST_STRUCTURAL, "max_attempts": _MAX_ATTEMPTS}
     corpus_a = build_corpus(**kwargs)
     corpus_b = build_corpus(**kwargs)
     assert corpus_a.attempts == corpus_b.attempts

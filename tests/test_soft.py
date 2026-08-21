@@ -17,7 +17,16 @@ import math
 import pytest
 import torch
 
-from constrained_trace_ebm.fsm import EVENTS, FSM, T_MAX, Spec, Trace, arbiter, bounded_counter, handshake
+from constrained_trace_ebm.fsm import (
+    EVENTS,
+    FSM,
+    T_MAX,
+    Spec,
+    Trace,
+    arbiter,
+    bounded_counter,
+    handshake,
+)
 from constrained_trace_ebm.monitors import compile_monitor
 from constrained_trace_ebm.oracle import check
 from constrained_trace_ebm.properties import Never, NextImplies, Reach, RespondWithin

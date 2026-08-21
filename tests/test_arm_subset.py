@@ -38,7 +38,12 @@ import pytest
 
 from constrained_trace_ebm import config, train
 from constrained_trace_ebm.cli import main
-from constrained_trace_ebm.dataset import FrozenCorpus, PairRecord, RootRecord, SpecRecord
+from constrained_trace_ebm.dataset import (
+    FrozenCorpus,
+    PairRecord,
+    RootRecord,
+    SpecRecord,
+)
 from constrained_trace_ebm.fsm import handshake
 from constrained_trace_ebm.validate import ValidationError
 

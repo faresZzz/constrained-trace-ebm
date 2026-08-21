@@ -32,12 +32,17 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 from constrained_trace_ebm.canonical import safety_hash
-from constrained_trace_ebm.corpus import Corpus, MIN_HELDOUT_SPECS, SpecRecord
+from constrained_trace_ebm.corpus import MIN_HELDOUT_SPECS, Corpus, SpecRecord
 from constrained_trace_ebm.fsm import Spec, Trace, derive_states
 from constrained_trace_ebm.oracle import all_transitions_legal, check
 from constrained_trace_ebm.properties import Never, RespondWithin
 from constrained_trace_ebm.search import min_hamming_repair, shortest_goal_plan
-from constrained_trace_ebm.traces import DatasetStats, Record, corrupt_t2, sample_positive
+from constrained_trace_ebm.traces import (
+    DatasetStats,
+    Record,
+    corrupt_t2,
+    sample_positive,
+)
 
 # PROTOCOL.md §6.1: the shared Hamming ball radius every repair arm searches.
 B_EDIT = 3

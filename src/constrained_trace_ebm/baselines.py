@@ -103,7 +103,11 @@ import torch
 from constrained_trace_ebm import config, dataset, evaluation, localisation, train
 from constrained_trace_ebm.dataset import FrozenCorpus, PairRecord
 from constrained_trace_ebm.evaluation import _Checkpoint
-from constrained_trace_ebm.features import encode_events, encode_spec, hard_state_marginal
+from constrained_trace_ebm.features import (
+    encode_events,
+    encode_spec,
+    hard_state_marginal,
+)
 from constrained_trace_ebm.fsm import Spec, Trace, derive_states
 from constrained_trace_ebm.localisation import PositionOnlyTable, WitnessExample
 from constrained_trace_ebm.model import EnergyModel

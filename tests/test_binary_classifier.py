@@ -36,10 +36,22 @@ import torch
 
 from constrained_trace_ebm import config, train
 from constrained_trace_ebm.config import N_EVENTS, STATE_SLOTS
-from constrained_trace_ebm.dataset import FrozenCorpus, PairRecord, RootRecord, SpecRecord
-from constrained_trace_ebm.features import encode_events, encode_spec, hard_state_marginal
+from constrained_trace_ebm.dataset import (
+    FrozenCorpus,
+    PairRecord,
+    RootRecord,
+    SpecRecord,
+)
+from constrained_trace_ebm.features import (
+    encode_events,
+    encode_spec,
+    hard_state_marginal,
+)
 from constrained_trace_ebm.fsm import Spec, Trace, handshake
-from constrained_trace_ebm.losses import classifier_bce_loss, classifier_energy_equivalent
+from constrained_trace_ebm.losses import (
+    classifier_bce_loss,
+    classifier_energy_equivalent,
+)
 from constrained_trace_ebm.model import BinaryClassifier, EnergyModel
 from constrained_trace_ebm.oracle import check
 from constrained_trace_ebm.validate import ValidationError
@@ -81,15 +93,15 @@ def _batch() -> dict[str, torch.Tensor]:
         marginal[b, : t + 1] = hard_state_marginal(_SPEC.fsm, events)
         step_mask[b, :t] = 1.0
 
-    return dict(
-        event_dist=event_dist,
-        step_mask=step_mask,
-        state_marginal=marginal,
-        spec_transitions=spec_features.transitions.unsqueeze(0).expand(batch, -1, -1, -1).clone(),
-        spec_labels=spec_features.labels.unsqueeze(0).expand(batch, -1, -1).clone(),
-        spec_properties=spec_features.properties.unsqueeze(0).expand(batch, -1, -1).clone(),
-        slot_mask=spec_features.slot_mask.unsqueeze(0).expand(batch, -1).clone(),
-    )
+    return {
+        "event_dist": event_dist,
+        "step_mask": step_mask,
+        "state_marginal": marginal,
+        "spec_transitions": spec_features.transitions.unsqueeze(0).expand(batch, -1, -1, -1).clone(),
+        "spec_labels": spec_features.labels.unsqueeze(0).expand(batch, -1, -1).clone(),
+        "spec_properties": spec_features.properties.unsqueeze(0).expand(batch, -1, -1).clone(),
+        "slot_mask": spec_features.slot_mask.unsqueeze(0).expand(batch, -1).clone(),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -131,13 +143,13 @@ def test_padding_does_not_change_the_pooled_logit() -> None:
         event_dist[0, :t] = encode_events(_POSITIVE_EVENTS)
         marginal[0, : t + 1] = hard_state_marginal(_SPEC.fsm, _POSITIVE_EVENTS)
         step_mask[0, :t] = 1.0
-        return dict(
-            event_dist=event_dist,
-            step_mask=step_mask,
-            state_marginal=marginal,
-            spec_transitions=spec_features.transitions.unsqueeze(0),
-            spec_labels=spec_features.labels.unsqueeze(0),
-        )
+        return {
+            "event_dist": event_dist,
+            "step_mask": step_mask,
+            "state_marginal": marginal,
+            "spec_transitions": spec_features.transitions.unsqueeze(0),
+            "spec_labels": spec_features.labels.unsqueeze(0),
+        }
 
     torch.manual_seed(0)
     classifier = BinaryClassifier()
@@ -158,8 +170,7 @@ def test_score_valid_is_the_logit_and_energy_equivalent_is_its_negation() -> Non
     """`score_valid = logit(valid)` (an identity -- `BinaryClassifier`'s raw
     output already IS the logit, by definition, see `model.py`) and the
     energy-equivalent is `-logit(valid)` (`classifier_energy_equivalent`),
-    checked on known numeric values, plus the monotonicity
-    `_private/plans/rock4-baselines-localisation-plan.md` asks for: more
+    checked on known numeric values, plus the required monotonicity: more
     valid (higher logit) must map to a *lower* energy-equivalent, reversing
     order, not merely each value's sign independently.
     """

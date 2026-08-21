@@ -10,10 +10,25 @@ from pathlib import Path
 
 import pytest
 
-from constrained_trace_ebm.fsm import FSM, K_MAX, MAX_STATES, P_MAX, P_MIN, SINK, Spec, T_MAX, Trace, sample_spec
+from constrained_trace_ebm.fsm import (
+    FSM,
+    K_MAX,
+    MAX_STATES,
+    P_MAX,
+    P_MIN,
+    SINK,
+    T_MAX,
+    Spec,
+    Trace,
+    sample_spec,
+)
 from constrained_trace_ebm.oracle import check
 from constrained_trace_ebm.properties import Never, NextImplies, Reach, RespondWithin
-from constrained_trace_ebm.validate import ValidationError, validate_spec, validate_trace
+from constrained_trace_ebm.validate import (
+    ValidationError,
+    validate_spec,
+    validate_trace,
+)
 
 _FSM = FSM(
     n_states=2,

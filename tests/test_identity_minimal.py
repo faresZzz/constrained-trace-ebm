@@ -1,5 +1,5 @@
 """Tests for `constrained_trace_ebm.identity`'s Moore-minimisation + BLISS
-canonicalisation backend -- the M1 gate (see `CLAUDE.md`).
+canonicalisation backend -- the M1 gate.
 
 If this identity is wrong, two isomorphic FSMs receive two different
 `fsm_hash` values (or two non-isomorphic ones collide), a split puts one copy

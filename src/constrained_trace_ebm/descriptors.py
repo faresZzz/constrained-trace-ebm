@@ -423,10 +423,8 @@ def nn_percentiles(descriptors: np.ndarray) -> dict[str, float]:
     nn = np.full(n, np.inf)
     for i, j in _iter_pairs_blockwise(n, _NEAR_BLOCK_SIZE):
         d = descriptor_distance(descriptors[i], descriptors[j])
-        if d < nn[i]:
-            nn[i] = d
-        if d < nn[j]:
-            nn[j] = d
+        nn[i] = min(nn[i], d)
+        nn[j] = min(nn[j], d)
     sorted_nn = np.sort(nn)
 
     def _rank_value(q: float) -> float:
@@ -527,8 +525,7 @@ def farthest_first(descriptors: np.ndarray, k: int, fsm_hashes: list[str]) -> li
             if i in chosen_set:
                 continue
             d = descriptor_distance(descriptors[i], descriptors[best])
-            if d < min_dist[i]:
-                min_dist[i] = d
+            min_dist[i] = min(min_dist[i], d)
 
     return chosen
 

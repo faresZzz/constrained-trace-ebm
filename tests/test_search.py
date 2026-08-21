@@ -13,7 +13,16 @@ import itertools
 
 import pytest
 
-from constrained_trace_ebm.fsm import EVENTS, T_MAX, FSM, Spec, Trace, bounded_counter, derive_states, handshake
+from constrained_trace_ebm.fsm import (
+    EVENTS,
+    FSM,
+    T_MAX,
+    Spec,
+    Trace,
+    bounded_counter,
+    derive_states,
+    handshake,
+)
 from constrained_trace_ebm.monitors import compile_monitor
 from constrained_trace_ebm.oracle import check
 from constrained_trace_ebm.properties import Never, Reach, RespondWithin

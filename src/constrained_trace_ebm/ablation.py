@@ -50,7 +50,11 @@ from pathlib import Path
 import torch
 
 from constrained_trace_ebm import claims, config, dataset, evaluation, train
-from constrained_trace_ebm.features import encode_events, encode_spec, hard_state_marginal
+from constrained_trace_ebm.features import (
+    encode_events,
+    encode_spec,
+    hard_state_marginal,
+)
 from constrained_trace_ebm.fsm import Spec
 from constrained_trace_ebm.intervention import InterventionQuadruple
 from constrained_trace_ebm.model import EnergyModel

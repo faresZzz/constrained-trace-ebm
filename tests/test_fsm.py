@@ -1,7 +1,7 @@
 """Structural sanity and the permissive/restrictive invariant for the three
 FSM families: the raw FSM must legally reach a state that violates each of
 its own declared properties -- otherwise T2/T3 negatives would be
-unconstructible (OBJECTIFS.md §6). Since phase 1b, every family carries both
+unconstructible (phase-1 design). Since phase 1b, every family carries both
 a `Never` and a `RespondWithin`, so both must be independently reachable."""
 
 from __future__ import annotations

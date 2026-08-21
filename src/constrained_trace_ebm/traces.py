@@ -1,4 +1,4 @@
-"""Positive sampling and the three-tier negative generator (OBJECTIFS.md §6).
+"""Positive sampling and the three-tier negative generator (phase-1 design).
 
 Everything here takes an explicit `random.Random` (or a `seed` at the dataset
 level) -- same seed, same dataset.
@@ -27,14 +27,14 @@ from __future__ import annotations
 import itertools
 import random
 from collections import deque
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
-from typing import Callable, Iterator
 
 from constrained_trace_ebm.fsm import (
     EVENTS,
     FSM,
-    Spec,
     T_MAX,
+    Spec,
     Trace,
     Verdict,
     arbiter,
@@ -280,7 +280,7 @@ def _steer_deadline(
 ) -> tuple[list[str] | None, int | None]:
     """Walk `n_steps` steps, biased to fire `prop.trigger` early and then to
     *avoid* `prop.response`. One helper drives both the T3 negative and its
-    matched twin (OBJECTIFS.md §6) -- a twin is the same stalling walk with a
+    matched twin (phase-1 design) -- a twin is the same stalling walk with a
     different stopping condition, not a new procedure:
 
     - `resolve=False` (T3 negative): avoid the response for the whole
@@ -349,7 +349,7 @@ def _steer_deadline(
             # that may have no path back to the response -- otherwise the forced step above
             # can find itself unable to resolve at all. This also makes negatives and twins
             # follow the same stalling pattern for longer, which is itself part of closing
-            # the distributional gap OBJECTIFS.md §6 flags.
+            # the distributional gap the phase-1 design flags.
             w *= 0.05
         return w
 
@@ -375,7 +375,7 @@ def corrupt_t3(
     `Never`-forbidden state. Returns `(trace, idx)` where `idx` is the step
     that fired the trigger -- often *different* from `Verdict.violation_index`
     (the deadline step), by design: this is the localization subtlety
-    OBJECTIFS.md §5 calls out.
+    the phase-1 design calls out.
     """
     respond_props = [p for p in spec.properties if isinstance(p, RespondWithin)]
     if not respond_props:
@@ -448,7 +448,7 @@ def repair_twin(spec: Spec, trace: Trace, rng: random.Random) -> Trace | None:
 
 
 # ---------------------------------------------------------------------------
-# Leak diagnostics (OBJECTIFS.md §6): the steering procedures can leave a
+# Leak diagnostics (phase-1 design): the steering procedures can leave a
 # distributional fingerprint beyond the property violation itself. These are
 # read-only measurements used by the CLI report, not part of the oracle.
 # ---------------------------------------------------------------------------
@@ -479,7 +479,7 @@ def t3_trigger_stats(spec: Spec, trace: Trace) -> tuple[int, int]:
 
 
 # ---------------------------------------------------------------------------
-# Dataset builder. Every family must support every tier (OBJECTIFS.md §6): a
+# Dataset builder. Every family must support every tier (phase-1 design): a
 # single `_generate_tier` helper stratifies each tier's records round-robin
 # over the three families, instead of the four near-identical loops phase 1
 # had (one of which used to filter families per tier -- no longer needed,
@@ -695,7 +695,7 @@ def build_dataset(
             matched_regime,
             "repair" if matched_positives else "none",
         ),
-        # T3 = RespondWithin only (OBJECTIFS.md §6) -- a NextImplies violation would be
+        # T3 = RespondWithin only (phase-1 design) -- a NextImplies violation would be
         # visible in a 2-state window and must never count as a T3 negative.
         (
             "t3",

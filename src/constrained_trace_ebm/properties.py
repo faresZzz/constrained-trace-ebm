@@ -1,6 +1,6 @@
 """Property classes checked by the oracle (see `oracle.py`).
 
-Three classes, matching OBJECTIFS.md §5/§6. Each is a frozen dataclass with a
+Three classes, from the phase-1 design. Each is a frozen dataclass with a
 stable, human-readable `id()` (also used as `str(prop)`) so a `Verdict.violated`
 string round-trips to "which property, with which parameters" without needing
 the `Spec` around.

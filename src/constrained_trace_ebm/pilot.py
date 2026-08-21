@@ -1,5 +1,5 @@
 """R3.0b: the fixed-task L2 optimisation pilot (`PLAN.md`, "Preregistration
-order"; `MASTER-plan.md` rule R9).
+order"; `PROTOCOL.md` rule R9).
 
 **What this is, and what it can no longer be.** `PROTOCOL.md` §6.2 freezes the
 numbers that govern every search arm -- Adam at `lr = 0.1` for 100 steps, softmax

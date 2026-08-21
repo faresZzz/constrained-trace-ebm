@@ -263,7 +263,7 @@ PROTOCOL.md §1.1 still says `120 x 3 x 3 x 32` over 3 horizons for every
 tier, and reconciling that text with T3's 2-horizon reality is unfinished
 work this module surfaces rather than resolves -- due before the
 `pre-registration` tag, per this repository's own gating discipline
-(`CLAUDE.md`'s "porte gardée").
+(PLAN.md's "Preregistration order").
 
 **D6's own measured effect, and a second problem it does not fix (12 real
 roots, seed `31415`, 7/12 producing a full `RootSpecs`; train pass rates
@@ -316,7 +316,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import NamedTuple
 
-from constrained_trace_ebm.fsm import EVENTS, SINK, FSM, Spec, Trace, derive_states
+from constrained_trace_ebm.fsm import EVENTS, FSM, SINK, Spec, Trace, derive_states
 from constrained_trace_ebm.identity import planning_hash
 from constrained_trace_ebm.monitors import REJECT, ProductMonitor, compile_monitor
 from constrained_trace_ebm.oracle import check
@@ -326,7 +326,6 @@ from constrained_trace_ebm.traces import corrupt_t1
 from constrained_trace_ebm.witness import (
     _reconstruct_backward_with_monitor,
     _safe_layers_with_monitor,
-    _t1_witness_and_feasible,
     _t2_witness_and_feasible,
     _t3_witness_and_feasible,
     tier_witnesses_full,

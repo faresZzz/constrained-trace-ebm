@@ -1,4 +1,4 @@
-"""Core data model (OBJECTIFS.md §5) and the three parameterized FSM families (§6).
+"""Core data model and the three parameterized FSM families (phase-1 design).
 
 Global, fixed vocabularies (`EVENTS`, `ATOMIC_PROPS`, `MAX_STATES`) are shared by
 every family so a spec can later be encoded into a fixed-size tensor (phase 2).
@@ -9,7 +9,7 @@ are what forbid it. If no legal trace could ever violate a property, tiers T2/T3
 in `traces.py` would be unconstructible. `tests/test_fsm.py` asserts this for
 every family.
 
-**Tier-vs-family invariant (OBJECTIFS.md §6, phase 1b)**: every family carries
+**Tier-vs-family invariant (phase 1b)**: every family carries
 *both* a `Never` whose violating state is legally reachable *and* a
 `RespondWithin` that is legally violable (a legal path exists where the
 response is absent for >= k steps). Without this, a corruption tier would be
@@ -26,10 +26,15 @@ it is still exercised directly by the oracle's gold tests.
 from __future__ import annotations
 
 import random
-
 from collections.abc import Sequence
-from constrained_trace_ebm.properties import Never, Property, Reach, RespondWithin  # NextImplies intentionally unused, see module docstring
 from dataclasses import dataclass
+
+from constrained_trace_ebm.properties import (  # NextImplies intentionally unused, see module docstring
+    Never,
+    Property,
+    Reach,
+    RespondWithin,
+)
 
 # Declared numeric bounds (PROTOCOL.md §1). Single source of truth: every other
 # module imports them from here rather than restating a literal.

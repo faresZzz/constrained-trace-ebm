@@ -9,8 +9,20 @@ from __future__ import annotations
 import pytest
 
 from constrained_trace_ebm import monitors
-from constrained_trace_ebm.fsm import MAX_STATES, FSM, SINK, Spec, Trace, Verdict, derive_states
-from constrained_trace_ebm.oracle import all_transitions_legal, check, find_all_violations
+from constrained_trace_ebm.fsm import (
+    FSM,
+    MAX_STATES,
+    SINK,
+    Spec,
+    Trace,
+    Verdict,
+    derive_states,
+)
+from constrained_trace_ebm.oracle import (
+    all_transitions_legal,
+    check,
+    find_all_violations,
+)
 from constrained_trace_ebm.properties import Never, NextImplies, Reach, RespondWithin
 from constrained_trace_ebm.validate import SpecTooLargeError, ValidationError
 
@@ -91,7 +103,7 @@ def test_all_transitions_legal_rejects_an_out_of_bounds_fsm() -> None:
 
 def test_never_violation_at_the_first_forbidden_state() -> None:
     # "error" is witnessed at state index 2; imputed to step 1 (the transition that
-    # entered it) -- the single index-space invariant (OBJECTIFS.md §5, phase 1b).
+    # entered it) -- the single index-space invariant (phase 1b).
     spec = Spec(fsm=_SMALL_FSM, properties=(Never(frozenset({"error"})),))
     trace = Trace(states=(0, 0, 1), events=("tick", "req0"))
     verdict = check(spec, trace)

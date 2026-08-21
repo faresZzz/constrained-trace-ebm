@@ -106,11 +106,17 @@ from constrained_trace_ebm.fsm import (
     K_MAX,
     MAX_STATES,
     SINK,
-    Spec,
     T_MAX,
+    Spec,
     derive_states,
 )
-from constrained_trace_ebm.properties import Never, NextImplies, Property, Reach, RespondWithin
+from constrained_trace_ebm.properties import (
+    Never,
+    NextImplies,
+    Property,
+    Reach,
+    RespondWithin,
+)
 from constrained_trace_ebm.validate import ValidationError, validate_fsm, validate_spec
 
 # Row MAX_STATES (index 10) of every STATE_SLOTS-wide tensor: the dedicated,

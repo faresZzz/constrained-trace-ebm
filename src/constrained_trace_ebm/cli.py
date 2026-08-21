@@ -9,7 +9,14 @@ from pathlib import Path
 from constrained_trace_ebm import baselines, claims, config, evaluation, pilot, train
 from constrained_trace_ebm.audit import run_all_audits
 from constrained_trace_ebm.corpus import build_corpus
-from constrained_trace_ebm.traces import FAMILIES, DatasetStats, Record, build_dataset, t2_near_miss_signature, t3_trigger_stats
+from constrained_trace_ebm.traces import (
+    FAMILIES,
+    DatasetStats,
+    Record,
+    build_dataset,
+    t2_near_miss_signature,
+    t3_trigger_stats,
+)
 
 _TIERS = ("pos", "t1", "t2", "t3")
 
@@ -29,7 +36,7 @@ def _mean(xs: list[float]) -> float:
 
 
 def _print_leak_report(records: list[Record]) -> None:
-    """The matched-pair leak check OBJECTIFS.md §6 requires visible in the CLI:
+    """The matched-pair leak check the phase-1 design requires visible in the CLI:
     does the steering procedure leave a fingerprint beyond the property
     violation itself? Compares negatives against their twins, not against the
     freely-sampled ("easy") positives -- that comparison is exactly what

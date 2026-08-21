@@ -95,7 +95,12 @@ from typing import Literal
 import torch
 from torch import nn
 
-from constrained_trace_ebm.config import MODEL_DTYPE, Architecture, N_EVENTS, STATE_SLOTS
+from constrained_trace_ebm.config import (
+    MODEL_DTYPE,
+    N_EVENTS,
+    STATE_SLOTS,
+    Architecture,
+)
 from constrained_trace_ebm.features import N_ATOMIC_PROPS, PROPERTY_SLOT_DIM
 from constrained_trace_ebm.validate import ValidationError
 

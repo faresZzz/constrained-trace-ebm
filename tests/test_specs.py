@@ -30,12 +30,18 @@ import sys
 
 import pytest
 
-from constrained_trace_ebm.fsm import FSM, Spec, Trace
-from constrained_trace_ebm.fsm import arbiter, bounded_counter, handshake
+from constrained_trace_ebm.fsm import (
+    FSM,
+    Spec,
+    Trace,
+    arbiter,
+    bounded_counter,
+    handshake,
+)
 from constrained_trace_ebm.generator import Root
 from constrained_trace_ebm.identity import fsm_hash, safety_hash
 from constrained_trace_ebm.oracle import check
-from constrained_trace_ebm.properties import Reach, RespondWithin, Never
+from constrained_trace_ebm.properties import Never, Reach, RespondWithin
 from constrained_trace_ebm.search import shortest_goal_plan
 from constrained_trace_ebm.specs import (
     HORIZONS,
@@ -606,7 +612,11 @@ def test_build_specs_for_root_against_a_sampled_root() -> None:
     asserted.
     """
     try:
-        from constrained_trace_ebm.generator import GADGET_MIN_STATES, _NEUTRAL_BIN_EDGES, sample_root
+        from constrained_trace_ebm.generator import (
+            _NEUTRAL_BIN_EDGES,
+            GADGET_MIN_STATES,
+            sample_root,
+        )
     except ImportError as exc:  # pragma: no cover -- defensive, per task instructions
         pytest.skip(f"generator.py unavailable, skipping per task instructions: {exc}")
         return

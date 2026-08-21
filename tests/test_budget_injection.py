@@ -135,8 +135,13 @@ def test_run_all_preflight_reflects_nondefault_budget(
     parameter to `preflight()` -- without that pass, the preflight block would
     record the default's hash despite the run using a different budget.
     """
+    from constrained_trace_ebm.dataset import (
+        FrozenCorpus,
+        PairRecord,
+        RootRecord,
+        SpecRecord,
+    )
     from constrained_trace_ebm.fsm import handshake
-    from constrained_trace_ebm.dataset import FrozenCorpus, PairRecord, RootRecord, SpecRecord
 
     # Build a minimal corpus with one fit pair and one dev pair, enough to produce
     # one training example and one dev example, without loading the real corpus.

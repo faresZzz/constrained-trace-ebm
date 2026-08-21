@@ -18,24 +18,33 @@ import inspect
 import pytest
 import torch
 
+import constrained_trace_ebm.features as features_module
 from constrained_trace_ebm import dataset
 from constrained_trace_ebm.config import N_EVENTS, PROPERTY_SLOTS, STATE_SLOTS
 from constrained_trace_ebm.features import (
-    N_ATOMIC_PROPS,
-    PROPERTY_SLOT_DIM,
-    SINK_ROW,
-    SpecFeatures,
     _TYPE_INDEX,
     _TYPE_OFFSET,
+    N_ATOMIC_PROPS,
+    SINK_ROW,
+    SpecFeatures,
     encode_events,
     encode_spec,
     hard_state_marginal,
     relabel_states,
     state_marginal,
 )
-import constrained_trace_ebm.features as features_module
-from constrained_trace_ebm.fsm import FSM, MAX_STATES, SINK, T_MAX, K_MAX, Spec, arbiter, bounded_counter, handshake
-from constrained_trace_ebm.properties import Never, NextImplies, Reach, RespondWithin
+from constrained_trace_ebm.fsm import (
+    FSM,
+    K_MAX,
+    MAX_STATES,
+    SINK,
+    T_MAX,
+    Spec,
+    arbiter,
+    bounded_counter,
+    handshake,
+)
+from constrained_trace_ebm.properties import Never, NextImplies, RespondWithin
 from constrained_trace_ebm.validate import ValidationError
 
 # ---------------------------------------------------------------------------

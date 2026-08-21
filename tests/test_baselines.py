@@ -38,8 +38,21 @@ from pathlib import Path
 import pytest
 import torch
 
-from constrained_trace_ebm import claims, baselines, config, dataset, evaluation, localisation
-from constrained_trace_ebm.dataset import FrozenCorpus, PairRecord, RootRecord, SpecRecord
+from constrained_trace_ebm import (
+    baselines,
+    claims,
+    config,
+    dataset,
+    evaluation,
+    localisation,
+)
+from constrained_trace_ebm.dataset import (
+    FrozenCorpus,
+    PairRecord,
+    RootRecord,
+    SpecRecord,
+)
+
 
 def _stub_c2_verdict(monkeypatch, tmp_path) -> None:
     """`ctebm eval --baselines` now also emits C2 from the registry it just

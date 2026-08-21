@@ -120,7 +120,18 @@ import numpy as np
 
 from constrained_trace_ebm import census, descriptors, generator, identity, intervention
 from constrained_trace_ebm import specs as specs_module
-from constrained_trace_ebm.fsm import ATOMIC_PROPS, EVENTS, FSM, K_MAX, M_MAX, MAX_STATES, P_MAX, P_MIN, Spec, T_MAX
+from constrained_trace_ebm.fsm import (
+    ATOMIC_PROPS,
+    EVENTS,
+    FSM,
+    K_MAX,
+    M_MAX,
+    MAX_STATES,
+    P_MAX,
+    P_MIN,
+    T_MAX,
+    Spec,
+)
 from constrained_trace_ebm.properties import RespondWithin
 from constrained_trace_ebm.specs import RootSpecs
 
@@ -252,7 +263,7 @@ def _git_commit() -> str:
     """
     try:
         result = subprocess.run(
-            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=Path(__file__).resolve().parent
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=False, cwd=Path(__file__).resolve().parent
         )
         commit = result.stdout.strip()
         return commit if result.returncode == 0 and commit else "unavailable: git rev-parse failed"

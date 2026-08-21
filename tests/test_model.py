@@ -33,18 +33,22 @@ import inspect
 import pytest
 import torch
 
+import constrained_trace_ebm.model as model_module
 from constrained_trace_ebm.config import (
-    Architecture,
     N_EVENTS,
-    PROPERTY_SLOTS,
     STATE_SLOTS,
+    Architecture,
     assert_capacity_matched,
     assert_within_parameter_limit,
 )
-from constrained_trace_ebm.features import encode_events, encode_spec, hard_state_marginal, state_marginal
+from constrained_trace_ebm.features import (
+    encode_events,
+    encode_spec,
+    hard_state_marginal,
+    state_marginal,
+)
 from constrained_trace_ebm.fsm import Spec, arbiter, handshake
-import constrained_trace_ebm.model as model_module
-from constrained_trace_ebm.model import EnergyModel, EnergyOutput, EVENT_ONLY_D_FF
+from constrained_trace_ebm.model import EVENT_ONLY_D_FF, EnergyModel, EnergyOutput
 from constrained_trace_ebm.properties import Never, Reach
 from constrained_trace_ebm.validate import ValidationError
 
@@ -90,15 +94,15 @@ def _batch(spec: Spec, events_list: list[tuple[str, ...]]) -> dict[str, torch.Te
         marginal[b, : t + 1] = state_marginal(spec.fsm, dist)
         step_mask[b, :t] = 1.0
 
-    return dict(
-        event_dist=event_dist,
-        step_mask=step_mask,
-        state_marginal=marginal,
-        spec_transitions=spec_features.transitions.unsqueeze(0).expand(batch, -1, -1, -1).clone(),
-        spec_labels=spec_features.labels.unsqueeze(0).expand(batch, -1, -1).clone(),
-        spec_properties=spec_features.properties.unsqueeze(0).expand(batch, -1, -1).clone(),
-        slot_mask=spec_features.slot_mask.unsqueeze(0).expand(batch, -1).clone(),
-    )
+    return {
+        "event_dist": event_dist,
+        "step_mask": step_mask,
+        "state_marginal": marginal,
+        "spec_transitions": spec_features.transitions.unsqueeze(0).expand(batch, -1, -1, -1).clone(),
+        "spec_labels": spec_features.labels.unsqueeze(0).expand(batch, -1, -1).clone(),
+        "spec_properties": spec_features.properties.unsqueeze(0).expand(batch, -1, -1).clone(),
+        "slot_mask": spec_features.slot_mask.unsqueeze(0).expand(batch, -1).clone(),
+    }
 
 
 def _explicit_energy(out: EnergyOutput, step_mask: torch.Tensor, slot_mask: torch.Tensor | None) -> torch.Tensor:
@@ -198,7 +202,7 @@ def test_padding_invariance() -> None:
     events = ("tick",) * real_horizon
 
     unpadded = _batch(spec, [events])
-    out_unpadded = unpadded_out = model(**unpadded)
+    out_unpadded = model(**unpadded)
 
     spec_features = encode_spec(spec)
     dist = encode_events(events)
@@ -282,8 +286,6 @@ def test_gradients_finite_wrt_event_dist(arm: str) -> None:
     torch.manual_seed(0)
     model = EnergyModel(arm=arm)
     model.eval()
-    events = ("tick",) * 14
-
     z = torch.zeros(14, N_EVENTS, dtype=torch.float64, requires_grad=True)
     event_dist = torch.softmax(z, dim=-1)
     step_mask = torch.ones(1, 14, dtype=torch.float64)

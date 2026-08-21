@@ -1,7 +1,7 @@
 """Exact symbolic oracle: `check(spec, trace) -> Verdict`.
 
-Single deterministic pass, no learning, no torch. Order of checks, per
-OBJECTIFS.md §5:
+Single deterministic pass, no learning, no torch. Order of checks, fixed
+by the phase-1 design:
 
 0. Validate first (PLAN.md "Trace semantics", PROTOCOL.md §1): `validate_spec`
    then `validate_trace` run before any semantic check, on every entry point
@@ -21,7 +21,7 @@ OBJECTIFS.md §5:
    witnessed at the same index) are broken by the property's position in
    `spec.properties`, since `min()` keeps the first minimal element.
 
-**Single index space (OBJECTIFS.md §5, phase 1b hard invariant)**: every
+**Single index space (phase 1b hard invariant)**: every
 `Verdict.violation_index` lives in the *step/event* space `[0, T-1]`, never
 the state space `[0, T]` -- because phase 3 compares it against per-step
 energies `e_t`, which are step-indexed, and mixing the two spaces would bake
@@ -44,7 +44,14 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from constrained_trace_ebm.fsm import FSM, Spec, Trace, Verdict, derive_states, first_undefined_index
+from constrained_trace_ebm.fsm import (
+    FSM,
+    Spec,
+    Trace,
+    Verdict,
+    derive_states,
+    first_undefined_index,
+)
 from constrained_trace_ebm.monitors import assert_within_grammar
 from constrained_trace_ebm.properties import Never, NextImplies, Reach, RespondWithin
 from constrained_trace_ebm.validate import validate_fsm, validate_spec, validate_trace

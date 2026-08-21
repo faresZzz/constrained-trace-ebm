@@ -46,15 +46,24 @@ import subprocess
 import time
 from collections import defaultdict
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import torch
 
 from constrained_trace_ebm import config, dataset, pairs
 from constrained_trace_ebm.dataset import DEV, FIT, FrozenCorpus
-from constrained_trace_ebm.features import encode_events, encode_spec, hard_state_marginal
-from constrained_trace_ebm.losses import classifier_bce_loss, classifier_energy_equivalent, margin_loss, paired_ranking_accuracy
+from constrained_trace_ebm.features import (
+    encode_events,
+    encode_spec,
+    hard_state_marginal,
+)
+from constrained_trace_ebm.losses import (
+    classifier_bce_loss,
+    classifier_energy_equivalent,
+    margin_loss,
+    paired_ranking_accuracy,
+)
 from constrained_trace_ebm.model import BinaryClassifier, EnergyModel
 from constrained_trace_ebm.pairs import PrefixPair
 from constrained_trace_ebm.validate import ValidationError
@@ -123,7 +132,7 @@ def declare_m4(run: dict, path: Path = MOMENTS_PATH) -> dict:
 
     moments["M3"] = {"tag": PRE_REGISTRATION_TAG, "commit": commit, "timestamp": m3_timestamp()}
     moments["M4"] = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "commit": head,
         "declared_before_first_optimiser_step": True,
         **run,

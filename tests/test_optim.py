@@ -19,7 +19,6 @@ import pytest
 import torch
 
 from constrained_trace_ebm.fsm import EVENTS, FSM, Spec, Trace, handshake
-from constrained_trace_ebm.oracle import check
 from constrained_trace_ebm.optim import (
     B_EDIT,
     FEU_BUDGET,
@@ -34,6 +33,7 @@ from constrained_trace_ebm.optim import (
     gradient_repair,
     random_repair,
 )
+from constrained_trace_ebm.oracle import check
 from constrained_trace_ebm.properties import Never
 from constrained_trace_ebm.search import min_hamming_repair
 from constrained_trace_ebm.validate import ValidationError

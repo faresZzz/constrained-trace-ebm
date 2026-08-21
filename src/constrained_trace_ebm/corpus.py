@@ -58,23 +58,35 @@ exactly what `monitors.compile_monitor` already computes.
 
 from __future__ import annotations
 
+import itertools
 import json
 import random
 from dataclasses import dataclass
 from pathlib import Path
 
 from constrained_trace_ebm.canonical import planning_hash, safety_hash
-from constrained_trace_ebm.fsm import ATOMIC_PROPS, EVENTS, FSM, Spec, arbiter, bounded_counter, handshake
+from constrained_trace_ebm.fsm import (
+    ATOMIC_PROPS,
+    EVENTS,
+    FSM,
+    Spec,
+    arbiter,
+    bounded_counter,
+    handshake,
+)
 from constrained_trace_ebm.monitors import compile_monitor
 from constrained_trace_ebm.properties import Never, Reach, RespondWithin
 from constrained_trace_ebm.search import shortest_goal_plan
-from constrained_trace_ebm.validate import SpecTooLargeError, ValidationError, validate_spec
+from constrained_trace_ebm.validate import (
+    SpecTooLargeError,
+    ValidationError,
+    validate_spec,
+)
 from constrained_trace_ebm.witness import (
     TierWitness,
     _all_idle_trace_satisfies_goal,
     _goal_satisfied_within_one_event,
     _reachable_states,
-    _t3_witness_and_feasible,
     _tier_witness_records,
     tier_witnesses,
     tier_witnesses_full,
@@ -143,7 +155,7 @@ def _build_transitions(n_states: int, rng: random.Random) -> dict[tuple[int, str
 
     transitions: dict[tuple[int, str], int] = {}
     events_used: dict[int, set[str]] = {s: set() for s in range(n_states)}
-    for src, dst in zip(path, path[1:]):
+    for src, dst in itertools.pairwise(path):
         event = rng.choice(EVENTS)
         transitions[(src, event)] = dst
         events_used[src].add(event)
@@ -326,11 +338,13 @@ def _split_for_hash(hash_hex: str) -> str:
 _EXCLUDED_FAMILY_PARAMETERISATIONS: tuple[tuple[str, str], ...] = tuple(
     (
         f"arbiter(n_clients=1,k={k})",
-        "arbiter's docstring (fsm.py): with n_clients=1 the grant1 state (2), the "
-        "mutex-violation state (3) and the starvation state (4) are all permanently "
-        "unreachable (only 2 of the 5 declared states are reachable), so "
-        "T2 and T3 are structurally unconstructible at any horizon -- not a "
-        "search failure, a property of the FSM (Defect 7).",
+        (
+            "arbiter's docstring (fsm.py): with n_clients=1 the grant1 state (2), the "
+            "mutex-violation state (3) and the starvation state (4) are all permanently "
+            "unreachable (only 2 of the 5 declared states are reachable), so "
+            "T2 and T3 are structurally unconstructible at any horizon -- not a "
+            "search failure, a property of the FSM (Defect 7)."
+        ),
     )
     for k in (4, 5, 6)
 )

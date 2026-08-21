@@ -72,6 +72,7 @@ roughly that much throughput in `generate_roots`.
 from __future__ import annotations
 
 import hashlib
+import itertools
 import math
 import random
 import statistics
@@ -80,7 +81,7 @@ from dataclasses import dataclass
 
 import igraph
 
-from constrained_trace_ebm.fsm import ATOMIC_PROPS, EVENTS, MAX_STATES, FSM
+from constrained_trace_ebm.fsm import ATOMIC_PROPS, EVENTS, FSM, MAX_STATES
 from constrained_trace_ebm.identity import fsm_hash, minimal_fsm, minimal_state_count
 from constrained_trace_ebm.properties import Never
 from constrained_trace_ebm.validate import ValidationError, validate_fsm
@@ -613,7 +614,7 @@ def sample_root(
     remaining_states = [s for s in range(n) if s not in reserved_order]
     rng.shuffle(remaining_states)
     extra_path = [0] + remaining_states
-    for src, dst in zip(extra_path, extra_path[1:]):
+    for src, dst in itertools.pairwise(extra_path):
         event = rng.choice([e for e in EVENTS if e not in events_used[src]])
         transitions[(src, event)] = dst
         events_used[src].add(event)

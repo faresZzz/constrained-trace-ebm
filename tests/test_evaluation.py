@@ -33,18 +33,18 @@ def real_checkpoints() -> list[evaluation._Checkpoint]:
 
 
 def _fake_checkpoint(**overrides) -> evaluation._Checkpoint:
-    defaults = dict(
-        arm="global",
-        grid_index=7,
-        model_seed=0,
-        path=Path("fake.pt"),
-        sha256="0" * 64,
-        config_hash=config.FrozenConfig().config_hash(),
-        corpus_manifest_commit="deadbeefdeadbeef",
-        materialized_file_hashes={"roots.json": "x", "specs.json": "x", "pairs.json": "x", "registry.json": "x"},
-        train_fsm_hashes=(),
-        state_dict={},
-    )
+    defaults = {
+        "arm": "global",
+        "grid_index": 7,
+        "model_seed": 0,
+        "path": Path("fake.pt"),
+        "sha256": "0" * 64,
+        "config_hash": config.FrozenConfig().config_hash(),
+        "corpus_manifest_commit": "deadbeefdeadbeef",
+        "materialized_file_hashes": {"roots.json": "x", "specs.json": "x", "pairs.json": "x", "registry.json": "x"},
+        "train_fsm_hashes": (),
+        "state_dict": {},
+    }
     defaults.update(overrides)
     return evaluation._Checkpoint(**defaults)
 
