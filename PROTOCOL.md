@@ -383,7 +383,7 @@ Consequences, stated because they cut in opposite directions:
   so a repair failure cannot be blamed on learned dynamics.
 
 The harder alternative — L3 sees only events and the raw transition tensor, and induces propagation
-itself — is recorded in `ISSUES.md` as future work.
+itself — is recorded as deferred future work.
 
 ## 3. Decision rules
 
@@ -406,7 +406,7 @@ exception: it uses its exact 30-root intervention cohort and bootstraps those 30
 FSM-macro-average.
 
 *Reduced from five to three on 2026-07-27, before any run and before the `pre-registration` tag, as a
-declared scope decision (`OBJECTIFS.md` §7). It is affordable because the **uncertainty that carries
+declared scope decision. It is affordable because the **uncertainty that carries
 every headline claim is the FSM-level bootstrap**, not the checkpoint spread; checkpoints are
 reported as a secondary robustness number, and three still exposes a wildly unstable training run.
 Four trained arms × three seeds is twelve training runs rather than twenty.* Model-seed variance is reported separately and never substitutes for FSM
@@ -669,8 +669,8 @@ than it appears. Two consequences follow directly:
 - **No training budget changes which tier the control probes.** That is fixed by the construction,
   not by optimisation, so a longer-budget rerun could not resolve the ambiguity.
 - A T3-capable successor must vary exactly one **`RespondWithin`** instead of one `Never`; the
-  symmetric argument shows such a registry would be 100 % T3. It is specified and deferred in
-  `ISSUES.md`, on measured grounds.
+  symmetric argument shows such a registry would be 100 % T3. It is specified and deferred,
+  on measured grounds.
 
 *A control confined by construction is information about the control.*
 

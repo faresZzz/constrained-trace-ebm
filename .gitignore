@@ -66,6 +66,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .ipynb_checkpoints/
+uv.lock
 
 # --- JS / build ---
 node_modules/
@@ -90,14 +91,17 @@ AGENT.md
 CLAUDE.md
 GEMINI.md
 
-# Local-only project docs (objective, handoff, research context)
+# Local-only project docs (objective, research context)
 _private/
+
+# --- Internal working documents (planning, review logs, governance) ---
+SAME-PAGE-LOG.md
+ISSUES.md
+OBJECTIFS.md
 
 # Editable-install build metadata
 *.egg-info/
 
-# --- Session handoff (internal, not published) ---
-RESUME_SESSION.md
 
 # Rock 3: learned checkpoints. Same rule as data/corpus_v2 -- the payload is
 # reproducible from the frozen config, the corpus manifest and the recorded

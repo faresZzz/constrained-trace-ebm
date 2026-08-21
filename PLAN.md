@@ -1,10 +1,8 @@
 # PLAN — constrained-trace-ebm
 
 **The binding plan.** What gets built, what gets claimed, and how each claim is proved.
-Companions: [PROTOCOL.md](PROTOCOL.md) (the frozen measurement contract — every number lives there),
-[OBJECTIFS.md](OBJECTIFS.md) (the French charter: why, and who decided what),
-[docs/positioning.md](docs/positioning.md) (the literature defence),
-[ISSUES.md](ISSUES.md) (what is deliberately out of scope).
+Companions: [PROTOCOL.md](PROTOCOL.md) (the frozen measurement contract — every number lives there)
+and [docs/positioning.md](docs/positioning.md) (the literature defence).
 
 *Revision 8. Seven rounds of adversarial review with Codex — **150 findings, none rejected**, verdict
 `SAME PAGE` — then two scope decisions taken with the user afterwards. Round 1 corrected three
@@ -16,8 +14,8 @@ was scoped to the margin-trained arm, and goal-conditioned planning was **reinst
 missing piece — how a goal enters the model — was actually specified. Revision 8 replaces the small
 rejection-sampled Rock-2 corpus with an offline, constructive, canonicalised and diversity-audited
 corpus, and makes the C1-int intervention a guaranteed held-out cohort rather than an accidental
-post-hoc find. Full trail:
-[SAME-PAGE-LOG.md](SAME-PAGE-LOG.md).*
+post-hoc find. Full trail in the
+internal review log.*
 
 ---
 
@@ -84,7 +82,7 @@ marginal. Handing L3 any of those would hand it the computation it is claimed to
 Both consequences are stated because they cut in opposite directions: the induction claim **narrows**
 to inducing the property-monitoring and satisfaction computation given exact dynamics, and the
 **exact-world-model exemption stays valid** because dynamics are identical and exact across L2 and
-L3. The harder alternative — L3 induces propagation itself — is in `ISSUES.md` as future work.
+L3. The harder alternative — L3 induces propagation itself — is deferred as future work.
 
 ### Goals: planning, not only verification
 
@@ -316,7 +314,7 @@ a slot. The kill was right; the answer supplied it.
 
 **Deferred this cycle.** **Property-axis localisation** and the transition slot: they reintroduce
 multi-property generation, target-slot labels and simultaneous-violation machinery for a claim that is
-near-trivial when the tier already reveals the property class. In `ISSUES.md`.
+near-trivial when the tier already reveals the property class. Deferred.
 
 **C2's readout is pre-declared**: how `e_{t,p}` is aggregated over property slots, the energy sign,
 the masks, the ranking rule, and whether the metric is exact-step, ±1, or top-k. Localisation remains
@@ -658,7 +656,7 @@ deterministic outcome-blind rule — the figure spec prescribes no spike, and a 
 cycle is plotted as it is. README rewritten from this plan, measured numbers only.
 **Proof**: `make results && make figs` regenerating everything from `results/` without retraining.
 
-*The pedagogical notebook is deferred to `ISSUES.md` until the results exist.*
+*The pedagogical notebook is deferred until the results exist.*
 
 ## Rules
 
@@ -707,5 +705,5 @@ cycle is plotted as it is. README rewritten from this plan, measured numbers onl
     is that a *learned, spec-conditioned cost* supports gradient planning at all, and by how much it
     falls short of optimal, measured where the optimum is known.
 11. No property-axis localisation this cycle.
-12. C5 is scoped to the margin-trained landscape; rescue architectures are pre-declared in `ISSUES.md`.
+12. C5 is scoped to the margin-trained landscape; rescue architectures are pre-declared in `docs/positioning.md` §4.
 13. C5 may simply fail, and would be published as such.
