@@ -5,6 +5,19 @@
 set, the run list, the reproduction control, and the number behind the word "markedly" — and it changes
 no frozen threshold.*
 
+> **Provenance note, 2026-08-20.** The header's claim — "written and committed before any
+> 15,000-step run exists" — is not established by this repository's history, and the commit that
+> landed this file (`c01d822`) said so plainly: its commit is late relative to the numbers it
+> governs. What the history shows: this file was committed on 2026-08-20, 72 seconds before the
+> results commit (`44095e0`), and every R-d provenance file (`results/rd15k/*.run_config.json`,
+> `rung1500_identity_proof.json`, `training_runs.json`) records `git_commit 1a86add`, dated
+> 2026-08-14 — the runs predate this document's commit by six days. On this repository a
+> declaration's commit *is* its timestamp, so the anteriority claimed above is a recorded debt,
+> not a guarantee — unlike cycle 2's R-c, whose pre-registration (`aeb7fce`) does precede its
+> results in git. Line references are exact at commit `c01d822`: `PROTOCOL.md` references were
+> already shifted +39 lines at birth (§4.5a landed 16 seconds earlier, in `40bf096`), and `src/`
+> references were shifted by the implementation commit that followed.
+
 ---
 
 ## 0. Why this document exists at all

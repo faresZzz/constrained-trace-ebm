@@ -4,6 +4,16 @@
 a frozen schema. Companion to [`rock4-registry-decision.md`](rock4-registry-decision.md), which fixes
 where the `local_window` arm's **detection** rows go and explicitly defers these two schemas to here.*
 
+> **Provenance note, 2026-08-20.** "Written and committed before either file exists" is not
+> established by this repository's history: this file was committed on 2026-08-20 (`c01d822`),
+> and the two registries' provenance (`baselines.run_config.json`, `localisation.run_config.json`)
+> records `git_commit 1a86add`, dated 2026-08-14. §3b's "Recorded 2026-08-18" likewise predates
+> the commit that actually landed the registries (`44095e0`, 2026-08-20). Two figures below
+> describe the pre-regeneration state: in "4,095 rows / 830 KB" the row count is exact, but
+> 830 KB is the old two-arm file's size (848,255 bytes) — the regenerated three-arm
+> `detection.csv` is 1,276,256 bytes. The commit message of `c01d822` records the timestamp debt
+> in plain terms.
+
 ---
 
 ## 0. Arm names — one artefact, one name, everywhere

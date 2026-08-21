@@ -3,6 +3,16 @@
 *Written before any Rock 4 code is changed. It lives in a committed path on purpose: its commit is its
 timestamp. A declaration git never sees is worth nothing.*
 
+> **Provenance note, 2026-08-20.** "Written before any Rock 4 code is changed" is not established
+> by this repository's history: this file was committed on 2026-08-20 (`c01d822`), 18 seconds
+> before the Rock 4 implementation commit (`6703dc8`) and 72 seconds before the results
+> (`44095e0`) — and the Rock 4 regeneration's own provenance (`results/detection.run_config.json`,
+> `baselines.run_config.json`, `localisation.run_config.json`) records `git_commit 1a86add`,
+> dated 2026-08-14. The commit message of `c01d822` records this debt in plain terms: the commit
+> is late relative to the numbers it governs, and on this repository a declaration's commit *is*
+> its timestamp. Line references (`PROTOCOL.md:784`, `:1224`, and the `src/` line numbers) are
+> exact at `c01d822`; the `PROTOCOL.md` ones were already shifted +39 lines at birth by `40bf096`.
+
 ---
 
 ## 0. The question

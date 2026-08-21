@@ -141,6 +141,10 @@ supervision of the summed energy, the allocation across steps and property slots
 interpretable. Localisation is an **unsupervised diagnostic that must be measured**, against
 a position-only baseline.
 
+*Note, 2026-08-20: the "earlier revision" predates this file's first and only git commit
+(`c7a53b0`, 2026-08-09), so these retractions are attested by this text alone — no earlier
+version is recoverable from the repository's history.*
+
 What survives: an unnormalised energy imposes no partition function and therefore no tractable
 factorisation, so the score may depend on the whole trace at once; the move set at inference is
 defined by the gradient rather than by hand-designed discrete edits; and the same object serves as
@@ -217,8 +221,8 @@ what makes a negative result interpretable rather than vague. What ships is marg
 with {gradient, random, CEM}, against the L2 exact-objective control and a classifier-logit control,
 at equal forward-equivalent budget. End-to-end training through the unrolled optimiser
 ([Belanger et al. 2017](https://arxiv.org/abs/1703.05667)) and input-convex energies
-([Amos et al. 2017](https://proceedings.mlr.press/v70/amos17b.html)) are **pre-declared rescue arms**
-in `ISSUES.md`: named in advance so that trying them later is not post-hoc fishing, and excluded from
+([Amos et al. 2017](https://proceedings.mlr.press/v70/amos17b.html)) are **pre-declared rescue arms**:
+named in advance so that trying them later is not post-hoc fishing, and excluded from
 this cycle so that scope does not inflate past what one person can ship.
 
 ## 5. The world-model bridge
