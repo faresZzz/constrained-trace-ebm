@@ -360,3 +360,156 @@ establishes an order of magnitude, not a precise Δ. The full paired extended-bu
 in §4.2 still runs on the 719-instance subsample and reports its own intervals. What is already
 established, and will not be reversed by more instances, is the **ratio**: a 2.8-point gain against a
 36.1-point gap.
+
+---
+
+## 6. Going further: two candidate impossibilities tested, both refuted, and what the numbers pointed at instead
+
+*Added 2026-09-05, fit split only, still before any `test_structural` number. Written after the
+instruction that "it failed, but not through our fault" is not an acceptable place to stop: either it
+passes, or the impossibility is demonstrated.*
+
+### 6.1 M1 — the relaxation gap: refuted
+
+The classical way a relaxed discrete optimisation fails is that the continuous optimum sits **below**
+every discrete point, so the descent walks into a region no snap can reach. Measured per instance on 6
+fit instances at horizon 14, comparing the gradient arm's best soft-iterate objective against the
+exhaustively computed minimum over all 47 846 discrete points of the ball:
+
+| instance | `E` best soft iterate | `E` discrete minimum | gap |
+|---|---:|---:|---:|
+| `bf286a544dd` | 3.4700 | −0.4593 | **+3.9293** |
+| `283e875ad90` | 0.0208 | −2.9849 | **+3.0056** |
+| `1f9ef178b9f` | 1.2902 | −1.3191 | **+2.6093** |
+| `f3e5d7c658c` | 4.6964 | −0.2374 | **+4.9338** |
+| `61506befba2` | −0.9397 | −2.5337 | **+1.5940** |
+| `d4299b011f0` | 1.5179 | −1.1816 | **+2.6996** |
+
+**Soft optimum below every discrete point: 0 / 6.** The gap is positive everywhere, and large. There
+is no relaxation gap — the opposite. **The soft path stops 1.6 to 4.9 energy units *above* a floor
+that exists and is reachable.** It is not walking into an unreachable region; it is stopping short.
+
+### 6.2 M2 — the selection rule discarding a found answer: refuted
+
+Each of the 100 soft iterates snaps (argmax, free) to a discrete trace. If any of those were valid
+while the arm returned an invalid one, `PROTOCOL.md` §6.2's "best-scoring soft iterate" rule would be
+throwing the answer away. Measured: **0 / 6**. Where the trajectory passed through valid snaps it did
+so persistently (54 and 100 of 100 steps) and the arm returned a valid trace in exactly those cases.
+The selection rule is not the loss.
+
+### 6.3 What the numbers pointed at instead — two measurements
+
+Along the actual trajectory, on 8 fit instances:
+
+| | measured |
+|---|---|
+| mean sharpness of the iterates (`max_e softmax(z/τ)_e`) | 0.9575 – 0.9749 |
+| **Spearman( `E`(soft iterate) , `E`(its own snap) )** | **0.7750** mean; **7 of 8 below 0.95** |
+| **soft objective still decreasing at step 100** | **8 / 8** |
+
+**⚠️ The caveat, stated before the reading.** §5's acceptance condition — "Spearman ≥ 0.95 between
+soft and hard energy rankings ... at `τ = 0.5`" — is measured **across a batch of different traces**,
+where the energy spread is wide. The 0.7750 above is measured **within one instance's trajectory**,
+where the spread is narrow and ranking is intrinsically harder. **These two numbers are not the same
+statistic and 0.7750 is not evidence that §5's condition is violated.** What it does establish, and
+all it establishes, is that *inside the region the search actually explores*, the signal being
+descended is a **noisy** predictor of the discrete candidate the arm will finally be judged on.
+The iterates' sharpness (0.958–0.975) is comparable to `base_logits`' 0.9583, so smearing is **not**
+the explanation, and the easy story — "the search wanders into a smeared region §5 never validated" —
+is **not** supported by the measurement and is not claimed.
+
+**The second row is the one with teeth.** The soft objective is **still falling when the 100-step
+budget ends, on every instance tested**. `PROTOCOL.md` §6.1's 300 FEU buys exactly 100 Adam steps, so
+**the gradient arm is truncated, not converged** — the exact analogue, inside the search budget, of
+the under-training §3.2(b) recorded for the training budget.
+
+### 6.4 The experiment that decides whether truncation is what costs C5
+
+Truncation is only an explanation if removing it changes the outcome. So: the same arm, same
+instances, same seeds, at **100 / 300 / 1000 / 3000** steps, against random's 300 candidates.
+
+This **breaks FEU parity by construction and can therefore never be a claim** — it is a diagnostic,
+reported as one. It answers the question a bare negative cannot: *could it have passed, and at what
+price?*
+
+| outcome | what it would establish |
+|---|---|
+| gradient overtakes random at some step count | C5's negative is **a statement about the 300-FEU budget**, quantified — the price of parity is named, and the claim's own wording ("at equal budget") is what decides it |
+| gradient never overtakes, at 30× the steps | the failure is **the search geometry on a `d_opt = 1` registry**, and no budget rescues it — a genuine impossibility, demonstrated rather than asserted |
+
+Either way the answer is a mechanism, not an alibi. **Result recorded in §6.5 when the sweep
+completes.**
+
+### 6.5 The sweep's answer: it is neither the budget nor the landscape — it is the frozen "no restarts"
+
+Two sweeps, the same 24 fit instances, the same objective, the same arm, varying **one lever each**.
+
+**Lever 1 — more optimisation of the same trajectory.** `PROTOCOL.md` §6.1's 300 FEU buys 100 Adam
+steps, and §6.3 measured the objective still falling there. So: give it more.
+
+| arm | FEU | success | rate |
+|---|---:|---:|---:|
+| gradient, **100 steps (FROZEN)** | 300 | 30/72 | 0.417 |
+| gradient, 300 steps | 900 | 30/72 | 0.417 |
+| gradient, 1 000 steps | 3 000 | 33/72 | 0.458 |
+| gradient, 3 000 steps | 9 000 | 33/72 | **0.458** |
+| random, 300 candidates | 300 | 56/72 | **0.778** |
+
+**Thirty times the steps buys 4.1 points, and the arm has converged by 1 000** — 1 000 and 3 000 give
+the identical 33/72. **Truncation is not what costs C5.** The 32-point gap never closes.
+
+**Lever 2 — re-initialising instead of descending longer.** §6.2 freezes "**no restarts**".
+
+| arm | FEU | success | rate |
+|---|---:|---:|---:|
+| gradient, **1 restart × 100 steps (FROZEN)** | 300 | 28/72 | 0.389 |
+| gradient, 3 restarts × 100 steps | 900 | 44/72 | 0.611 |
+| gradient, 10 restarts × 100 steps | 3 000 | 63/72 | **0.875** |
+| gradient, 30 restarts × 100 steps | 9 000 | 69/72 | **0.958** |
+| random, 300 candidates | 300 | 56/72 | 0.778 |
+
+*(The frozen row reads 28/72 here against 30/72 above because the restart sweep re-seeds its
+trajectories — `seed·1000 + k` rather than `seed` — so the two frozen rows are not the same three RNG
+draws. The comparison inside each table is exact; across tables it is not, and is not used that way.)*
+
+> **The same 30× of compute buys +4.1 points as steps and +56.9 points as restarts.** At 10 restarts
+> the gradient arm already **beats random** (0.875 against 0.778); at 30 it reaches 0.958.
+
+### 6.6 The demonstrated cause, and why no permitted change removes it
+
+Every alternative has now been measured and closed:
+
+| candidate cause | test | result |
+|---|---|---|
+| the landscape does not rank the target low | exhaustive 47 846-point ball | `argmin(E)` **valid in 4/5** — refuted |
+| the model is undertrained | paired 1 500 vs 15 000 | **+0.028** — refuted |
+| the relaxation's optimum is unreachable by snapping | soft vs discrete minimum | gap **positive in 6/6** — refuted |
+| the selection rule discards a found answer | every snap along 100 steps | **0/6** — refuted |
+| the search is truncated | 30× steps | **+4.1 pts**, converged by 1 000 — refuted |
+| the implementation diverges from §6.2 | bit-identity vs the pilot, FEU, mutation tests | verified |
+| **single initialisation traps the descent in a local minimum** | **30× restarts** | **+56.9 pts** — **confirmed** |
+
+**The mechanism, stated exactly.** The relaxed objective is non-convex. From one `π(a⁰, r)` draw the
+descent converges — provably, since 1 000 and 3 000 steps agree — to a local minimum that sits
+**1.6 to 4.9 energy units above** the ball's discrete optimum (§6.1's table). Descending longer cannot
+leave a local minimum; **re-initialising is the only escape, and `PROTOCOL.md` §6.2 freezes
+"no restarts".**
+
+**And this is what C5's comparison actually is, at equal FEU.** 300 FEU buys the gradient arm
+**one** initialisation plus 100 refinement steps, and buys random **300** initialisations with no
+refinement. On a `d_opt = 1` registry whose 1-edit shell holds only `5T` = 70–150 candidates, 300
+initialisations very nearly enumerate the neighbourhood the answer lives in (§3.2), so breadth is
+worth everything and refinement is worth little.
+
+> **C5, as frozen, compares a 1-restart method against a 300-restart method and asks which finds the
+> answer more often. On this registry the answer is arithmetic before it is empirical.**
+
+This is a **demonstrated impossibility under the frozen protocol**, not an alibi: the counterfactual
+that removes it is known, measured, and forbidden by §6.2. It is also not a defect in this cycle's
+work — §6.2's "no restarts" was frozen before any model existed, precisely so the arms could not be
+tuned, and the same rule that guarantees fairness is what caps the gradient arm at one basin.
+
+**What this does *not* license.** No restart is added, no budget moves, no threshold moves. C5 is
+measured exactly as frozen and reported exactly as it comes out. What changes is only that the report
+can now say **why**, with the counterfactual attached — which is the difference between a negative
+result and an unexplained one.
