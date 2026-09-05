@@ -220,3 +220,83 @@ H2 — the undertrained `global` arm, all three checkpoints peaking at the last 
 steps for the *optimum* to be valid, but not whether more training would make the gradient path easier
 to follow. The rung sweep remains a declared secondary analysis, to be run after the headline, at the
 frozen budget for the claim itself.
+
+---
+
+## 4. H2 resolved as a governance question, and the secondary analysis it licenses
+
+*Added 2026-09-05, still before any `test_structural` number has been read. Written because the
+question "you trained to 15 000 steps, so why is the headline using a 1 500-step model?" is the right
+question, and the answer is not a matter of preference.*
+
+### 4.1 The frozen budget is 1 500 steps, and the machinery enforces it
+
+`PROTOCOL.md` §4.8 sets it, before any training run existed:
+
+> **"Set 2026-08-13, before any training run: `1500` steps."**
+
+and states the consequence in the same paragraph, in advance of any outcome:
+
+> *"if the arms undertrain they undertrain equally, and C1 failing under a declared budget is a claim
+> outcome, not a protocol violation."*
+
+This is not merely written down — it is **load-bearing in the code**. `training_budget_steps` is a
+field of `FrozenConfig`, so it is inside `config_hash`. Measured:
+
+| checkpoint | `config_hash` | `training_budget_steps` | passes `_guard_stale_checkpoints` |
+|---|---|---:|---|
+| `results/checkpoints/global_g7_s0.pt` | `641495f4…` | 1 500 | ✅ |
+| `results/rd15k/checkpoints/global_g7_s0_rung1500.pt` | `641495f4…` | 1 500 | ✅ identical to the frozen one |
+| `results/rd15k/checkpoints/global_g7_s0_rung15000.pt` | **`32f7e9bb…`** | 15 000 | ❌ **rejected** |
+
+`evaluation._guard_stale_checkpoints` compares every checkpoint's `config_hash` against
+`FrozenConfig().config_hash()`. **A 15 000-step checkpoint cannot enter a run governed by the frozen
+config — the attempt raises.** Swapping it in for the headline would not be a judgement call; it would
+mean defeating the provenance guard that makes the whole result auditable.
+
+### 4.2 So it is measured beside, not in place of — R-d's own rule, reused
+
+R-d already faced this for C1 and C3 and wrote the rule
+(`docs/rd-learning-curve-prereg.md` §5.3): extended-budget numbers are published **"beside, never in
+place of"**, and the frozen threshold **is not transplanted** to them. `results/rd15k/score_rungs.py`
+shows the mechanism — hand each rung **its own** matching `FrozenConfig(training_budget_steps=rung)`,
+so the guard is *satisfied* rather than disabled. `synthesis.run_synthesis` already accepts the same
+`frozen=` parameter, so no code changes to run this.
+
+All twelve rung-15 000 checkpoints exist, including the two arms Rock 5 needs —
+`global_g7_s{0,1,2}` and `binary_classifier_g6_s{0,1,2}`.
+
+> **Declared before it is run: `results/synthesis_rung15000.csv` and
+> `results/claims_rock5_rung15000.json`, produced by exactly the frozen Rock 5 pipeline with only the
+> checkpoints changed — same registry, same three searches, same 300 FEU, same search seeds, same
+> reduction, same bootstrap stream.**
+
+**Scope, fixed here.** The extended-budget run uses the **pre-registered per-root-per-stratum
+subsample** of §8 of `rock5-instance-registry-prereg.md` — 719 instances, 60 roots in every stratum —
+and the 1 500-step headline is **re-reduced to those same 719 instances** so the comparison is
+**paired on identical instances**. Cost ~7 h instead of ~17 h, at no loss of root coverage.
+
+**Reading rule, fixed before the numbers, following R-d §5.3.**
+
+- The frozen thresholds — C4's `LB ≥ 0.50` and `median ≤ 2.0`, C5's `LB > 0`, C6's `LB ≥ 0.50` and
+  `median ≤ 1.5` — are **not applied** to the extended-budget numbers. They belong to the frozen
+  budget and are not transplanted.
+- What is reported is the **paired Δ (15 000 − 1 500) per `d_opt` stratum and per tier**, with its own
+  interval.
+- **No verdict on C4, C5 or C6 comes from this run.** The verdicts come from the frozen-budget
+  registry, whatever they say.
+
+**What it can establish, and it is the thing that matters most if the claims fail.** If repair or
+planning success rises materially with training budget, then a failure at 1 500 steps is *a statement
+about the declared compute envelope*, not about whether a learned energy landscape supports gradient
+search — and the report must say so in those words. If it does not rise, that reading is closed off,
+and §4.8's "they undertrain equally" stands as the complete account.
+
+**Prediction, recorded before the run.** The ceiling test (§3.1) already shows the *optimum* of the
+ball is valid at 1 500 steps in 4/5 instances, so extra training cannot improve the target's rank much
+— it is already at rank 0. What extra training could plausibly improve is the **path**: a smoother,
+better-separated landscape the relaxed descent can follow without its snap landing three edits away.
+So the prediction is **a modest positive Δ concentrated in the gradient arm, and little or none in
+random** — random does not follow a path, it samples shells, and §3.2 showed its success is set by
+combinatorics rather than by landscape quality. A large Δ in *random* would contradict this account
+and would reopen the diagnosis.
