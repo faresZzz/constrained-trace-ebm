@@ -210,3 +210,56 @@ fail with two where it cannot, and would read as a two-sided test that is one-si
 `PLAN.md` §Rules records three occasions on which a macro-average was wrong about the mechanism, and
 this cycle has now added two more before measuring anything: the `d_opt = 1` degeneracy of §1, and
 this one. Ventilation is not a precaution here either — it is the measurement.
+
+---
+
+## 8. Amendment to §5.2's subsample rule — the rule as written breaks its own constraint
+
+*Recorded 2026-09-05, before any search. This corrects a rule declared in §5.2 of this file. It is
+written as an amendment rather than an edit so the original rule and the reason it failed both stay
+visible, which is what `PLAN.md` §Rules requires of any revision.*
+
+§5.2 declared: "keep the instances whose `sha256(instance_id)` is smallest, down to a uniform
+per-stratum cap", and in the same breath declared the constraint that governs it — "`PROTOCOL.md`
+§3's floor of **60 held-out FSM roots per headline stratum** is a hard constraint on any such cap".
+
+**Tested against the built registry, the rule violates its own constraint.** A stratum holds 99-176
+instances drawn from 60 roots, so a root contributes 1, 2 or 3 of them; ranking by a hash that knows
+nothing about roots draws several instances from some roots and none from others. Measured, at a cap
+of 60:
+
+| stratum | instances | roots surviving a cap of 60 |
+|---|---:|---:|
+| `(t1, d=1)` | 176 | **42** |
+| `(t1, d=2)` | 174 | **43** |
+| `(t1, d=3)` | 166 | **41** |
+| `(t2, d=1)` | 176 | **43** |
+| `(t2, d=2)` | 169 | **42** |
+| `(t2, d=3)` | 160 | **40** |
+| `(t3, d=1)` | 103 | **46** |
+| `(t3, d=2)` | 103 | **46** |
+| `(t3, d=3)` | 99 | **43** |
+
+Every stratum lands **40-46 roots against a floor of 60**. The rule was unusable as written, and the
+constraint written beside it is what caught it.
+
+> **Amended rule, binding.** If a subsample is taken, it keeps **exactly one instance per FSM root
+> per stratum**: within each `(task, tier, d_opt)` stratum — and each `(task, horizon)` stratum for
+> planning — group that stratum's instances by `fsm_hash` and keep, from each group, the instance
+> whose `sha256(instance_id)` is smallest. Deterministic, seedless, outcome-blind, and it satisfies
+> the root floor by construction rather than by luck.
+
+Measured on the built registry: **60 roots in every stratum**, except the already-disclosed
+`(t3, d=3)` cell at **59** (§7.1). Sizes: **539 repair + 180 planning = 719 instances**, i.e.
+**45 297 rows** at 63 rows per instance — still an order of magnitude past the 5 MiB publication
+ceiling, so §2 of [`rock5-registry-sizing.md`](rock5-registry-sizing.md) is unaffected.
+
+**This is a better design, not only a cheaper one.** One instance per root per stratum makes the
+root-level mean unweighted by how many specs a root happens to contribute to a tier — under the
+original registry a root with three `t1` specs would have counted three times inside its own average.
+The reduction `instance → spec → fsm_hash` of `PROTOCOL.md` §3 already handles that, so the change is
+not a correctness fix for the estimand; it is a variance-reduction and a cost saving that happens to
+also repair the broken cap rule.
+
+**Whether the subsample is taken at all** is decided by measured wall-clock time only, recorded in
+`synthesis.run_config.json`, and never by any result.
