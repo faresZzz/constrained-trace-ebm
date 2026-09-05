@@ -300,3 +300,63 @@ So the prediction is **a modest positive Δ concentrated in the gradient arm, an
 random** — random does not follow a path, it samples shells, and §3.2 showed its success is set by
 combinatorics rather than by landscape quality. A large Δ in *random* would contradict this account
 and would reopen the diagnosis.
+
+---
+
+## 5. The extended budget was measured, and it does not fix it
+
+*Added 2026-09-05, still on the **fit** split, still before any `test_structural` number has been
+read. Run because the objection "you trained to 15 000 steps, so use that model" is correct in spirit
+and had to be answered with a measurement rather than a governance argument.*
+
+Paired design: **the same 24 fit instances and the same three search seeds** at both rungs, 72 repair
+runs per arm; 12 fit specs × 3 seeds = 36 planning runs per arm at horizon 22. Staging follows
+`results/rd15k/score_rungs.py` — each rung is handed **its own**
+`FrozenConfig(training_budget_steps=rung)`, so `_guard_stale_checkpoints` is **satisfied, not
+disabled** (`641495f4…` at 1 500, `32f7e9bb…` at 15 000, both verified at run time).
+
+`objective = l3_margin`, the headline cell's objective:
+
+| arm | repair @1 500 | repair @15 000 | Δ | mean edits @1 500 | @15 000 | Δ | planning @1 500 | @15 000 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| gradient | 0.417 | 0.444 | **+0.028** | 2.514 | 2.250 | −0.264 | 0.083 | 0.000 |
+| random | 0.778 | 0.792 | **+0.014** | 2.042 | 1.875 | −0.167 | 0.028 | 0.000 |
+| CEM | 0.250 | 0.319 | **+0.069** | 2.750 | 2.500 | −0.250 | 0.000 | 0.000 |
+
+### What this settles
+
+**Ten times the training budget moves the gradient arm by 2.8 points — two runs out of 72. The gap it
+would have to close is 36.1 points.** The random-minus-gradient gap is essentially unchanged:
+**0.361 → 0.347**, a shift of `−0.014`.
+
+> **H2 is retired by measurement.** A C5 negative is **not** an artefact of an undertrained model. The
+> combinatorial account of §3.2 — that the arms differ by *which shell of the Hamming ball they
+> search*, not by how well the landscape is shaped — survives a 10× change in training and is now the
+> standing explanation.
+
+This also removes the most tempting bad move available to this rock: swapping the headline to the
+15 000-step checkpoints in the hope of a better verdict. **It would not produce one.** The verdicts
+would be the same, and the frozen provenance chain would have been broken for nothing.
+
+### One part of §4.2's prediction was wrong, and it is recorded as wrong
+
+§4.2 predicted "a modest positive Δ **concentrated in the gradient arm**, and little or none in
+random". Measured, the largest Δ is **CEM's `+0.069`**, then gradient's `+0.028`, then random's
+`+0.014`. So:
+
+- ✅ the part that could have **falsified** the combinatorial account held: random's Δ is the smallest
+  of the three (`+0.014`), as it must be if random's success is set by shell coverage rather than by
+  landscape quality;
+- ✅ the "path, not rank" reasoning held in the place it is directly visible: **mean edits fell for
+  every arm** (−0.167 to −0.264), which is the better-trained landscape pulling candidates toward
+  fewer edits, exactly the mechanism §4.2 named;
+- ❌ **naming gradient as the arm where the gain would concentrate was wrong.** CEM gained most. The
+  prediction is left standing as written, with this correction beneath it, rather than edited.
+
+### Scope of this measurement, stated plainly
+
+72 runs per arm on one fit cohort. A `+0.028` difference is **two runs** and carries no interval; this
+establishes an order of magnitude, not a precise Δ. The full paired extended-budget analysis declared
+in §4.2 still runs on the 719-instance subsample and reports its own intervals. What is already
+established, and will not be reversed by more instances, is the **ratio**: a 2.8-point gain against a
+36.1-point gap.
