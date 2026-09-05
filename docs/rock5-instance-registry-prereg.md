@@ -138,3 +138,75 @@ Numbers, not adjectives — `PLAN.md` §Rules R7.
 - Goal-feasible vs infeasible counts, and the infeasible table itself.
 - Roots contributing per headline stratum, each `≥ 60`.
 - Duplicate keys `= 0`, missing keys `= 0`.
+
+---
+
+## 7. What the built registry measured — and two bounds it puts on the claims
+
+*Appended 2026-09-05, after the registry was built and before any search ran. No learned model has
+been loaded at this point; every number below comes from the frozen corpus and the two exact searches.
+The construction rule in §2–§3 above is unchanged — this section reports what applying it produced.*
+
+### 7.1 The registry
+
+| | repair | planning |
+|---|---:|---:|
+| instances | **1 326** | **540** |
+| build time | 45.0 s | 2.8 s |
+| duplicate ids | 0 | 0 |
+| infeasible (excluded from headline) | **0** | **0** |
+| held-out FSM roots | 60 | 60 |
+
+`d_opt` histogram: **`d=1: 455 · d=2: 446 · d=3: 425`**. The `455 × 3` triples lose **39** to empty
+strata (9 at `d=2`, 30 at `d=3`, where no Hamming-1 neighbour attains the target); `455 × 3 − 39 =
+1 326`. Nothing was back-filled.
+
+`len_opt` histogram: **`{4: 531, 5: 9}`** — min 4, median 4, max 5. Goal-feasibility is **540/540**, so
+§6.3's separate infeasible table is **empty**, and that is reported rather than omitted.
+
+**Admissibility, measured over the registry rather than on one hand-built instance**: plans shorter
+than 2 steps **0/540**; goal satisfied at the initial state **0/540**; and §6's binding inequality
+`cost(goal alone) < cost(goal + constraints)` holds **540/540**, with `len_opt − cost(goal alone)`
+equal to 1 on 531 instances and 2 on 9 — **never 0**.
+
+**Root floors.** `PROTOCOL.md` §3 requires ≥ 60 held-out roots per headline stratum. By tier:
+**60 / 60 / 60**. By `d_opt`: **60 / 60 / 60**. On the `tier × d_opt` cross one cell falls to **59** —
+`(t3, d=3)`, because root `74496989ad8cff7b` has a single `t3` spec whose Hamming-1 neighbourhood
+never attains `d_opt = 3`. The frozen floor is **not** breached: §3 places it on headline strata, and
+§3's C4 estimand is the budget-feasible registry as a whole, which carries 60 roots. `d_opt` is a
+ventilation axis this cycle added. **The 59 is published beside the number it qualifies**, not hidden.
+
+### 7.2 C6's ratio criterion cannot fail on this corpus
+
+`Reach(props, k)` is satisfied only at a state index `≤ min(k, T)` (`oracle.py:102-109`), so every
+successful plan has `len_found ≤ k`. **All 180 held-out specs carry `goal.k = 6`** — measured, not
+assumed — and `len_opt ∈ {4, 5}`. The maximum attainable `len_found / len_opt` over the entire
+registry is therefore **exactly `1.500000`**, against C6's threshold of `median ≤ 1.5`.
+
+> **C6 reduces to its success-rate half (`LB ≥ 0.50`). Its plan-length half is vacuous here, and the
+> report must say so.** Presenting C6 as having cleared two criteria would credit it with passing a
+> test that could not have failed.
+
+This is a property of the frozen corpus, not of any method, and it is recorded before any method has
+been run against it. It does not weaken the success criterion, which is untouched.
+
+### 7.3 C4's ratio criterion bites only on the `d_opt = 1` stratum
+
+A repair success requires `Hamming(found, start) ≤ B_edit = 3`, so `d_found ≤ 3` always:
+
+| stratum | instances | max attainable `d_found / d_opt` | can exceed C4's `2.0`? |
+|---|---:|---:|---|
+| `d_opt = 1` | 455 | `3 / 1 = 3.000` | **yes** |
+| `d_opt = 2` | 446 | `3 / 2 = 1.500` | no |
+| `d_opt = 3` | 425 | `3 / 3 = 1.000` | no |
+
+So the edit-quality criterion is informative on **one third** of the registry and arithmetically
+satisfied on the other two. A C4 headline pooled across strata would mix a stratum where quality can
+fail with two where it cannot, and would read as a two-sided test that is one-sided in fact.
+
+> **Every C4 number is reported per `d_opt` stratum. The pooled figure, if quoted at all, travels with
+> this table.**
+
+`PLAN.md` §Rules records three occasions on which a macro-average was wrong about the mechanism, and
+this cycle has now added two more before measuring anything: the `d_opt = 1` degeneracy of §1, and
+this one. Ventilation is not a precaution here either — it is the measurement.
