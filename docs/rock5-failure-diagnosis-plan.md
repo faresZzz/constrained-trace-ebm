@@ -46,7 +46,9 @@ If `E(optimal repair) ≥ E(invalid start)`, no method that *minimises* `E` can 
 a property of the landscape, and it is measurable **with no search at all**.
 
 **Decisive test — the ceiling test.** At horizon 14 the Hamming-3 ball is exactly
-`C(14,1)·5 + C(14,2)·25 + C(14,3)·125 = 47 845` candidates, so it is enumerable. Score every one,
+`C(14,1)·5 + C(14,2)·25 + C(14,3)·125 = 47 845` candidates, so it is enumerable. The measured runs
+below report **47 846**: the same ball with the start `a⁰` itself included, which the enumerator
+scores first so that `E(a⁰)` sits in the same ordering as everything else. Score every one,
 sort by energy, and ask:
 
 - is `argmin_E` over the ball a **valid** trace?
@@ -132,3 +134,89 @@ output rather than hidden in an aggregate.
 
 **No verdict is written as a bare "C_n failed."** Every one carries its distance to the threshold, its
 ventilation, its null where one exists, and which of H1-H6 the evidence supports.
+
+---
+
+## 3. The diagnosis, run before the headline numbers — and the prediction it forces
+
+*Added 2026-09-05 while the production run was still executing. Every number here is from the **fit**
+split; no `results/synthesis.csv` row has been read. Recorded now precisely so that what follows is a
+**prediction**, not an explanation assembled after seeing which way the result went.*
+
+### 3.1 H1 is refuted: the landscape is not the problem
+
+The ceiling test, at the frozen 1500-step budget, on 5 fit instances at horizon 14, enumerating the
+**entire 47 846-candidate Hamming-3 ball**:
+
+| | measured |
+|---|---|
+| `argmin(E)` over the whole ball is an oracle-**valid** trace | **4 / 5** (the fifth: first valid at **rank 1**) |
+| `E(optimal repair) < E(invalid start)` | **5 / 5** |
+
+The learned margin energy puts valid traces at or immediately beside the bottom of its own search
+space. **No C4/C5 failure can be attributed to the landscape failing to rank the target.** H1 is
+retired, and with it the most damaging possible reading of a negative result.
+
+### 3.2 The gradient arm descends — it is simply out-competed, and the reason is combinatorial
+
+Where each arm's returned candidate sits in the ball's own energy ordering (same 5 instances):
+
+| arm | returned rank, of 47 846 | percentile |
+|---|---|---|
+| random | 18 – 207 | 0.04 – 0.43 % |
+| gradient | 252 – 6 540 | 0.53 – 13.7 % |
+| CEM | 193 – 607 | 0.40 – 1.27 % |
+
+Gradient lands in the top few percent of a 47 846-point space — it is **descending**, not stalling.
+It is beaten. And the reason is not landscape quality but **which shell of the ball each arm searches**:
+
+| arm | d=0 | d=1 | d=2 | d=3 | mean edits | success |
+|---|---:|---:|---:|---:|---:|---:|
+| random | 0 | **18** | 33 | 21 | **2.042** | **56 / 72** |
+| gradient | 1 | 8 | 16 | **47** | 2.514 | 30 / 72 |
+| CEM | 1 | 3 | 9 | **59** | 2.750 | 18 / 72 |
+
+*(24 fit instances × 3 search seeds, `l3_margin`.)* Success tracks the edit count exactly, and every
+instance in this cohort has `d_opt = 1`.
+
+**The mechanism, stated exactly.** §6.2's gradient projection keeps the top-`r = 3` positions **free**
+at every step and resets the rest; nothing pushes the arm to spend fewer than `r` edits, so it snaps
+at `d = 3` in 47 of 72 runs. CEM's projection keeps exactly `r` deviations once over budget, so it is
+worse still, at 59 of 72. Random's prior draws `d ~ Uniform{1,2,3}`, spending ~100 of its 300 draws
+inside the **1-edit shell — which has only `5T` members**, 70 at `T=14`:
+
+| horizon | 1-edit shell | covered by ~100 draws | 2-edit shell | covered | 3-edit shell | covered |
+|---:|---:|---:|---:|---:|---:|---:|
+| 14 | 70 | **100.0 %** | 2 275 | 4.40 % | 45 500 | 0.220 % |
+| 22 | 110 | **90.9 %** | 5 775 | 1.73 % | 192 500 | 0.052 % |
+| 30 | 150 | **66.7 %** | 10 875 | 0.92 % | 507 500 | 0.020 % |
+
+On a `d_opt = 1` registry, random performs an almost exhaustive sweep of the exact shell the answer
+lives in. **That is arithmetic, not landscape quality** — and it is a property of the frozen protocol,
+not a defect: §6.2's own pilot already measured random 85/96 against gradient 84/96 and scoped C5's
+comparison accordingly.
+
+### 3.3 The prediction this forces, recorded before the numbers
+
+Random's coverage of the shell containing the optimum **collapses as `d_opt` rises** — 100 % → 4.40 % → 0.220 % at `T=14` — while the gradient arm's structural preference for spending all three edits stops
+being a handicap and starts being aligned with the target.
+
+> **Predicted, before seeing any `test_structural` result: C5's `Δ = gradient − best-of{random, CEM}`
+> is most negative on the `d_opt = 1` stratum, closer to zero on `d_opt = 2`, and least negative —
+> possibly positive — on `d_opt = 3`. A monotone ordering `Δ(d=1) < Δ(d=2) < Δ(d=3)`.**
+
+This is falsifiable and it predicts a **sign pattern**, not a possibility — `PLAN.md`'s own lesson from
+§5.6, where a rule permitting either sign reported nothing. If the ordering does not appear, the
+combinatorial explanation above is wrong and the diagnosis must be reopened.
+
+**And it is why the pooled C5 figure must never be quoted alone.** A single Δ over all three strata
+would average a stratum where the comparator is near-exhaustive with one where it covers 0.2 % of the
+relevant shell, and would report the mixture as a property of gradient search.
+
+### 3.4 What is still open
+
+H2 — the undertrained `global` arm, all three checkpoints peaking at the last evaluated step — is
+**not** resolved by the above: the ceiling test says the landscape is already good enough at 1500
+steps for the *optimum* to be valid, but not whether more training would make the gradient path easier
+to follow. The rung sweep remains a declared secondary analysis, to be run after the headline, at the
+frozen budget for the claim itself.
