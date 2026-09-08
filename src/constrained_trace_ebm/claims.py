@@ -36,6 +36,7 @@ import csv
 import json
 import math
 import statistics
+from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
@@ -830,3 +831,704 @@ def c2_verdict(localisation_rows: list[dict], metric: str = "within_pm1") -> dic
         "n_contributing_fsm_hash": len(roots),
         "bootstrap": {"replications": BOOTSTRAP_REPLICATIONS, "alpha": BOOTSTRAP_ALPHA},
     }
+
+
+# --------------------------------------------------------------------------
+# C4/C5/C6 (Rock 5) -- PROTOCOL.md §3's decision table rows and §6's repair/
+# planning procedures, computed from `results/synthesis.csv` alone.
+#
+# Rock 5's registry has one more reduction layer than detection/localisation:
+# a row is one `search_seed` replicate of one instance, so the §3 reduction
+# here is instance -> spec -> fsm_hash, where instance = mean over
+# `search_seed` (§6.2 "Seed aggregation"). Everything below the instance
+# layer -- `_common_roots`, `_draw_bootstrap_indices`, `_replicate_stats`,
+# `_arm_summary`, `_bounds`, `_stream` -- is the exact C1/C2/C3 machinery,
+# reused unchanged; only the extra instance-level reduction and the
+# edit/length-ratio quality criteria are new.
+#
+# `ROCK5_BOOTSTRAP_STREAM = 4`: labels 0-3 are C1/C1-int/C3/C2
+# (docs/rock5-instance-registry-prereg.md §5.1); every bootstrap draw in this
+# section uses this one label, called fresh at each site that needs it --
+# `_stream` builds an independent generator from `(EVAL_SEED, label)` on
+# every call, so this is deterministic and reproducible without the sites
+# stepping on each other's draws.
+# --------------------------------------------------------------------------
+
+ROCK5_BOOTSTRAP_STREAM = 4
+DEFAULT_RESULTS_DIR = Path("results")
+
+_ROCK5_SYNTHESIS_KEY: tuple[str, ...] = (
+    "task", "instance_id", "objective", "search", "checkpoint_seed", "search_seed",
+)
+
+TASKS: tuple[str, ...] = ("repair", "planning")
+
+
+def load_synthesis(path: Path) -> list[dict]:
+    """`results/synthesis.csv`, schema- and key-validated against
+    `synthesis.SYNTHESIS_COLUMNS` (imported lazily so importing `claims`
+    itself stays torch-free for callers that only need C1/C2/C3 -- this
+    module's own docstring's "never a checkpoint" promise extends to import
+    cost, not just to what gets read).
+
+    Key: `task x instance_id x objective x search x checkpoint_seed x
+    search_seed`. Only `search_seed` (always numeric) and `success` (always
+    "True"/"False") are typed by `_load_rows` here: every other numeric
+    column is task-conditionally empty (docs/rock5-registry-sizing.md §3 --
+    `d_opt`/`edit_ratio` on planning rows, `len_opt`/`plan_length_ratio` on
+    repair rows, `d_opt_stratum` on planning rows), so `_load_rows`'s
+    blanket int/float parsing -- which raises on `""` -- cannot be pointed at
+    them. The Rock 5 reduction helpers below coerce those columns themselves,
+    once they know which task's rows they are looking at.
+    """
+    from constrained_trace_ebm.synthesis import SYNTHESIS_COLUMNS
+
+    return _load_rows(
+        path,
+        columns=SYNTHESIS_COLUMNS,
+        key_columns=_ROCK5_SYNTHESIS_KEY,
+        int_columns=("search_seed",),
+        float_columns=(),
+        bool_columns=("success",),
+    )
+
+
+def _spec_by_instance(rows: list[dict]) -> dict[str, str]:
+    """Rock 5's registry adds an `instance_id -> spec_id` layer beneath
+    `_fsm_hash_by_spec`'s `spec_id -> fsm_hash` -- checked the same way and
+    for the same reason: the reduction below silently assumes this map is a
+    function."""
+    mapping: dict[str, str] = {}
+    for row in rows:
+        instance_id, spec_id = row["instance_id"], row["spec_id"]
+        if instance_id in mapping and mapping[instance_id] != spec_id:
+            raise ValidationError(
+                f"instance_id {instance_id!r} maps to two spec_id values: "
+                f"{mapping[instance_id]!r} and {spec_id!r}"
+            )
+        mapping[instance_id] = spec_id
+    return mapping
+
+
+def _rows_by_d_opt_stratum(rows: list[dict]) -> dict[int, list[dict]]:
+    """PROTOCOL.md §6.3 / docs/rock5-instance-registry-prereg.md §2's three
+    repair strata: buckets rows by the registry's own `d_opt_stratum` column
+    (equal to `d_opt` for every repair row -- `synthesis._repair_row` sets
+    both from the same `instance.d_opt`), so the split matches the frozen
+    registry rather than recomputing it. Rows with `d_opt_stratum == ""`
+    (every planning row) are simply not repair rows and are dropped here."""
+    buckets: dict[int, list[dict]] = {1: [], 2: [], 3: []}
+    for row in rows:
+        stratum = row["d_opt_stratum"]
+        if stratum != "":
+            buckets[int(stratum)].append(row)
+    return buckets
+
+
+def _rock5_instance_values(rows: list[dict]) -> dict[int, dict[str, float]]:
+    """§6.2's "Seed aggregation": the instance-level outcome is the mean
+    `success` over a cell's `search_seed` replicates. `rows` is assumed
+    already filtered to one `(task, objective, search)` cell (and optionally
+    one tier/`d_opt`/horizon stratum of it). Keyed by int `checkpoint_seed`
+    (0/1/2, `"none"` rows dropped) so the result feeds `_common_roots` /
+    `_replicate_stats` / `_arm_summary` unchanged -- those iterate
+    `config.MODEL_SEEDS`, which are ints, exactly as `_fsm_macro_by_seed`
+    pre-populates every seed key so a seed absent from `rows` comes back as
+    an empty dict rather than a `KeyError` later.
+    """
+    grouped: dict[int, dict[str, list[float]]] = {seed: {} for seed in MODEL_SEEDS}
+    for row in rows:
+        if row["checkpoint_seed"] == "none":
+            continue
+        seed = int(row["checkpoint_seed"])
+        if seed not in grouped:
+            continue  # a seed outside config.MODEL_SEEDS is not a headline seed
+        grouped[seed].setdefault(row["instance_id"], []).append(1.0 if row["success"] else 0.0)
+    return {
+        seed: {instance: sum(values) / len(values) for instance, values in sorted(by_instance.items())}
+        for seed, by_instance in grouped.items()
+    }
+
+
+def _rock5_macro_by_seed(
+    instance_values_by_seed: dict[int, dict[str, float]],
+    spec_by_instance: dict[str, str],
+    fsm_hash_by_spec: dict[str, str],
+) -> dict[int, dict[str, float]]:
+    """§3's reduction, one level deeper than `_fsm_macro_by_seed`: instance ->
+    spec -> `fsm_hash`, given per-instance values already reduced over
+    `search_seed` (`_rock5_instance_values`, or `_best_of_instance_values`
+    for C5's comparator). Reused for every Rock 5 estimand -- gradient's,
+    random's and CEM's own success rates, and the best-of-{random, CEM}
+    values -- so the hierarchy is identical for all of them; only the
+    per-instance input differs.
+    """
+    result: dict[int, dict[str, float]] = {}
+    for seed in MODEL_SEEDS:
+        by_spec: dict[str, list[float]] = {}
+        for instance_id, value in instance_values_by_seed[seed].items():
+            by_spec.setdefault(spec_by_instance[instance_id], []).append(value)
+        spec_mean = {spec: sum(v) / len(v) for spec, v in sorted(by_spec.items())}
+        by_root: dict[str, list[float]] = {}
+        for spec, value in spec_mean.items():
+            by_root.setdefault(fsm_hash_by_spec[spec], []).append(value)
+        result[seed] = {root: sum(v) / len(v) for root, v in sorted(by_root.items())}
+    return result
+
+
+def _best_of_instance_values(
+    random_values: dict[int, dict[str, float]], cem_values: dict[int, dict[str, float]]
+) -> dict[int, dict[str, float]]:
+    """C5's comparator (PROTOCOL.md §6.2's "Best of {random, CEM}" bullet):
+    `max(mean_success_random, mean_success_cem)` taken PER INSTANCE, before
+    any instance -> spec -> root averaging runs. Taking the max here rather
+    than after each arm is already reduced to its own root/spec scalar is
+    the entire point -- for any instance, `max(a, b) >= a` and `>= b`, so
+    averaging the per-instance max is never smaller than the max of two
+    already-averaged arms (Jensen); reducing first and maxing two scalars
+    would understate the comparator's true best-of strength and inflate C5's
+    delta. This is exactly the "before the bootstrap inflates confidence"
+    failure the spec warns about, generalised: the same inequality holds
+    whether the premature reduction is over roots or over instances.
+
+    Because this per-instance value depends only on the full, non-resampled
+    row set, it is numerically identical whether it is computed once (here)
+    or freshly inside every one of the 10 000 bootstrap replicates --
+    `_rock5_macro_by_seed` and `_replicate_stats` apply the ordinary
+    root-resampling on top of it exactly as they do for gradient's own
+    values, so the max genuinely is evaluated "inside" every resample, just
+    without redundantly recomputing an invariant number 10 000 times.
+
+    Raises rather than silently unioning if random and CEM ever cover
+    different instance sets at some seed -- `_common_roots`'s own "a mismatch
+    is reported, not silently intersected away" convention.
+    """
+    result: dict[int, dict[str, float]] = {}
+    for seed in MODEL_SEEDS:
+        random_instances = set(random_values[seed])
+        cem_instances = set(cem_values[seed])
+        if random_instances != cem_instances:
+            raise ValidationError(
+                f"c5_verdict: random and CEM instance sets disagree at checkpoint_seed={seed}: "
+                f"symmetric difference {random_instances ^ cem_instances}"
+            )
+        result[seed] = {
+            instance: max(random_values[seed][instance], cem_values[seed][instance])
+            for instance in random_instances
+        }
+    return result
+
+
+def _point_estimate_from_macro(macro_by_seed: dict[int, dict[str, float]]) -> dict | None:
+    """Descriptive-only summary from an already root-reduced macro dict:
+    point estimate (median over whichever checkpoints have data), per-
+    checkpoint values, dispersion, and root count -- no bootstrap. Mirrors
+    `_tier_breakdown`'s lenient convention (union of contributing roots
+    across seeds, median over whichever seeds are non-empty) rather than
+    `_common_roots`'s strict equality check: a descriptive stratum need not
+    have every checkpoint represented, unlike a headline estimand. `None` if
+    every seed is empty.
+    """
+    per_seed_mean = {
+        seed: sum(values.values()) / len(values) for seed, values in macro_by_seed.items() if values
+    }
+    if not per_seed_mean:
+        return None
+    contributing_roots = {root for values in macro_by_seed.values() for root in values}
+    return {
+        "point_estimate": statistics.median(per_seed_mean.values()),
+        "per_checkpoint_success_rate": {str(seed): value for seed, value in per_seed_mean.items()},
+        "checkpoint_dispersion_max_minus_min": max(per_seed_mean.values()) - min(per_seed_mean.values()),
+        "n_contributing_fsm_hash": len(contributing_roots),
+        "below_root_floor": len(contributing_roots) < MIN_HELDOUT_FSMS,
+    }
+
+
+def _rock5_point_estimate(
+    rows: list[dict], spec_by_instance: dict[str, str], fsm_hash_by_spec: dict[str, str]
+) -> dict | None:
+    """`_point_estimate_from_macro` starting from raw rows of one cell/
+    stratum. `None` if `rows` is empty or produces zero contributing roots --
+    callers decide whether that is a hard failure (a stratum the frozen
+    registry promises is non-empty) or a reportable gap."""
+    if not rows:
+        return None
+    macro_by_seed = _rock5_macro_by_seed(_rock5_instance_values(rows), spec_by_instance, fsm_hash_by_spec)
+    return _point_estimate_from_macro(macro_by_seed)
+
+
+def _bootstrap_estimate_from_macro(macro_by_seed: dict[int, dict[str, float]], *, stream_label: int) -> dict | None:
+    """The headline (gating) counterpart of `_point_estimate_from_macro`:
+    same reduction, plus the percentile bootstrap over FSM roots (§3),
+    reusing `_common_roots` (strict -- a headline estimand needs every
+    checkpoint to have seen the same roots), `_draw_bootstrap_indices`,
+    `_arm_summary` and `_stream` wholesale. `None` if there are zero
+    contributing roots."""
+    roots = _common_roots(macro_by_seed)
+    if not roots:
+        return None
+    indices = _draw_bootstrap_indices(_stream(stream_label), len(roots), BOOTSTRAP_REPLICATIONS)
+    summary = _arm_summary(macro_by_seed, roots, indices)
+    return {
+        "point_estimate": summary["point_estimate"],
+        "per_checkpoint_success_rate": summary["per_seed_macro_auroc"],
+        "checkpoint_dispersion_max_minus_min": summary["dispersion_max_minus_min"],
+        "lower_bound": summary["lower_bound"],
+        "upper_bound": summary["upper_bound"],
+        "n_contributing_fsm_hash": summary["n_contributing_fsm_hash"],
+        "below_root_floor": summary["n_contributing_fsm_hash"] < MIN_HELDOUT_FSMS,
+    }
+
+
+def _rock5_bootstrap_estimate(
+    rows: list[dict], spec_by_instance: dict[str, str], fsm_hash_by_spec: dict[str, str], *, stream_label: int
+) -> dict | None:
+    """`_bootstrap_estimate_from_macro` starting from raw rows of one cell."""
+    if not rows:
+        return None
+    macro_by_seed = _rock5_macro_by_seed(_rock5_instance_values(rows), spec_by_instance, fsm_hash_by_spec)
+    return _bootstrap_estimate_from_macro(macro_by_seed, stream_label=stream_label)
+
+
+def _median_ratio(rows: list[dict], ratio_column: str) -> float | None:
+    """PROTOCOL.md §3: "the paired **per-instance** edit ratio `d_found /
+    d_opt` has median <= 2.0" (and §6.3 the same for `len_found / len_opt`).
+
+    **Per-instance is load-bearing, and this is the reduction it names.** Each
+    instance contributes exactly ONE value -- the mean of its own successful
+    runs' ratios, matching §6.2's "the instance-level outcome is the mean over
+    search seeds" -- and the median is taken over instances. Pooling the raw
+    (checkpoint, search_seed, instance) rows instead would weight an instance
+    by *how many* of its nine runs happened to succeed, so an instance
+    succeeding 9/9 would count nine times against one succeeding 1/9, pulling
+    the median toward the easy instances. That is a different statistic from
+    the one §3 names.
+
+    `success == False` rows never contribute (§6.3: "failures ... never enter
+    the ratio"); they are already counted in the success rate. `None` when no
+    instance has a successful run.
+
+    §3 attaches no bootstrap to this statistic -- unlike the success-rate
+    estimand it is a bare "median <= threshold" -- so none is invented here.
+    `_pooled_median_ratio` reports the row-pooled figure beside it so a reader
+    can see whether the reduction moved the number.
+    """
+    per_instance: dict[str, list[float]] = defaultdict(list)
+    for row in rows:
+        if row["success"]:
+            per_instance[row["instance_id"]].append(float(row[ratio_column]))
+    values = [statistics.fmean(v) for v in per_instance.values()]
+    return statistics.median(values) if values else None
+
+
+def _pooled_median_ratio(rows: list[dict], ratio_column: str) -> float | None:
+    """The row-pooled median `_median_ratio` deliberately does not use, kept
+    and reported so the interpretive call above is visible rather than buried:
+    if the two agree, the choice did not matter; if they differ, the reader
+    sees by how much."""
+    values = [float(row[ratio_column]) for row in rows if row["success"]]
+    return statistics.median(values) if values else None
+
+
+def _n_ratio_instances(rows: list[dict]) -> int:
+    """How many distinct instances contribute to `_median_ratio` -- the n a
+    median over instances is actually taken over."""
+    return len({row["instance_id"] for row in rows if row["success"]})
+
+
+def _c5_paired_point_estimate(
+    gradient_rows: list[dict],
+    random_rows: list[dict],
+    cem_rows: list[dict],
+    spec_by_instance: dict[str, str],
+    fsm_hash_by_spec: dict[str, str],
+) -> dict | None:
+    """Descriptive (non-bootstrapped) per-stratum ventilation for C5: both
+    sides of the paired comparison, reduced identically to the headline --
+    the best-of value is still taken per instance before any averaging (see
+    `_best_of_instance_values`) -- but with point estimates only, mirroring
+    `_rock5_point_estimate`'s convention that a stratum's own uncertainty is
+    not part of the decision rule. `None` if any of the three searches has
+    no rows, or the reduction leaves either side with zero roots.
+    """
+    if not gradient_rows or not random_rows or not cem_rows:
+        return None
+    gradient_macro = _rock5_macro_by_seed(
+        _rock5_instance_values(gradient_rows), spec_by_instance, fsm_hash_by_spec
+    )
+    best_of_values = _best_of_instance_values(
+        _rock5_instance_values(random_rows), _rock5_instance_values(cem_rows)
+    )
+    best_of_macro = _rock5_macro_by_seed(best_of_values, spec_by_instance, fsm_hash_by_spec)
+    gradient_est = _point_estimate_from_macro(gradient_macro)
+    best_of_est = _point_estimate_from_macro(best_of_macro)
+    if gradient_est is None or best_of_est is None:
+        return None
+    return {
+        "gradient": gradient_est,
+        "best_of_random_cem": best_of_est,
+        "delta_point_estimate": gradient_est["point_estimate"] - best_of_est["point_estimate"],
+        "below_root_floor": gradient_est["below_root_floor"] or best_of_est["below_root_floor"],
+    }
+
+
+_C4_SUCCESS_THRESHOLD = 0.50
+_C4_RATIO_THRESHOLD = 2.0
+# PROTOCOL.md §6.3's B_edit = 3 divided by the stratum's d_opt: a success
+# forces d_found <= 3, so this is the largest edit ratio any successful
+# repair in that stratum could possibly report
+# (docs/rock5-instance-registry-prereg.md §7.3).
+_C4_MAX_ATTAINABLE_EDIT_RATIO: dict[int, float] = {1: 3.0, 2: 1.5, 3: 1.0}
+
+
+def c4_verdict(rows: list[dict]) -> dict:
+    """PROTOCOL.md §3/§6.3's C4 decision: margin-trained L3 x gradient repair
+    success on the budget-feasible registry, and its paired edit-ratio
+    quality criterion (median `d_found / d_opt` on successful repairs).
+
+    `success` requires BOTH the bootstrap lower bound to reach 0.50 AND the
+    pooled median ratio to reach 2.0 -- neither alone is C4. The per-tier and
+    per-`d_opt_stratum` breakdowns below are descriptive ventilation
+    (`PLAN.md` §Rules) and never gate `success`, matching `_tier_breakdown`'s
+    own convention for C1/C3. `rows` is `load_synthesis`'s output.
+    """
+    cell_rows = [
+        row
+        for row in rows
+        if row["task"] == "repair" and row["objective"] == "l3_margin" and row["search"] == "gradient"
+    ]
+    if not cell_rows:
+        raise ValidationError(
+            "c4_verdict: headline cell task=repair, objective=l3_margin, search=gradient is empty"
+        )
+
+    spec_by_instance = _spec_by_instance(cell_rows)
+    fsm_hash_by_spec = _fsm_hash_by_spec(cell_rows)
+
+    headline = _rock5_bootstrap_estimate(
+        cell_rows, spec_by_instance, fsm_hash_by_spec, stream_label=ROCK5_BOOTSTRAP_STREAM
+    )
+    if headline is None:
+        raise ValidationError("c4_verdict: headline cell produced zero contributing fsm_hash roots")
+
+    median_ratio = _median_ratio(cell_rows, "edit_ratio")
+    pooled_median_ratio = _pooled_median_ratio(cell_rows, "edit_ratio")
+    n_ratio_instances = _n_ratio_instances(cell_rows)
+    # No successful repairs at all is a legitimate -- indeed the most negative --
+    # outcome, and the module must be able to REPORT it. Raising here would make
+    # the claims code unable to express the very result it exists to measure.
+    # PROTOCOL.md §6.3: "failures are counted in the success rate, never folded
+    # into the ratio", so an empty ratio set is `None`, and a criterion stated
+    # over an empty set is not met.
+    ratio_undefined = median_ratio is None
+
+    success_meets_threshold = headline["lower_bound"] >= _C4_SUCCESS_THRESHOLD
+    ratio_meets_threshold = (not ratio_undefined) and median_ratio <= _C4_RATIO_THRESHOLD
+    success = success_meets_threshold and ratio_meets_threshold
+
+    per_tier: dict[str, dict] = {}
+    for tier in TIERS:
+        tier_rows = [row for row in cell_rows if row["tier"] == tier]
+        if not tier_rows:
+            raise ValidationError(f"c4_verdict: tier {tier!r} has zero rows in the headline cell")
+        est = _rock5_point_estimate(tier_rows, spec_by_instance, fsm_hash_by_spec)
+        if est is None:
+            raise ValidationError(f"c4_verdict: tier {tier!r} produced zero contributing fsm_hash roots")
+        est["median_edit_ratio"] = _median_ratio(tier_rows, "edit_ratio")
+        per_tier[tier] = est
+
+    per_d_opt: dict[str, dict] = {}
+    for d, stratum_rows in _rows_by_d_opt_stratum(cell_rows).items():
+        if not stratum_rows:
+            raise ValidationError(f"c4_verdict: d_opt stratum {d} has zero rows in the headline cell")
+        est = _rock5_point_estimate(stratum_rows, spec_by_instance, fsm_hash_by_spec)
+        if est is None:
+            raise ValidationError(f"c4_verdict: d_opt stratum {d} produced zero contributing fsm_hash roots")
+        max_attainable = _C4_MAX_ATTAINABLE_EDIT_RATIO[d]
+        est["median_edit_ratio"] = _median_ratio(stratum_rows, "edit_ratio")
+        est["max_attainable_edit_ratio"] = max_attainable
+        # PROTOCOL.md §6.3 / prereg §7.3: the ratio criterion "bites" (can
+        # actually fail) only where the stratum's own arithmetic ceiling
+        # exceeds the 2.0 threshold -- true only at d_opt == 1 (ceiling 3.0).
+        # At d_opt in {2, 3} the ceiling (1.5, 1.0) already sits at or under
+        # 2.0, so no measurement there could ever fail the criterion.
+        est["ratio_criterion_vacuous"] = max_attainable <= _C4_RATIO_THRESHOLD
+        per_d_opt[str(d)] = est
+
+    return {
+        "claim": "C4",
+        "success": success,
+        "headline": headline,
+        "success_conditions": {
+            "success_rate_lower_bound_meets_threshold": success_meets_threshold,
+            "success_rate_threshold": _C4_SUCCESS_THRESHOLD,
+            "lower_bound_minus_threshold": headline["lower_bound"] - _C4_SUCCESS_THRESHOLD,
+            "lower_bound_as_fraction_of_threshold": headline["lower_bound"] / _C4_SUCCESS_THRESHOLD,
+            "median_edit_ratio": median_ratio,
+            "median_edit_ratio_row_pooled": pooled_median_ratio,
+            "n_instances_in_ratio": n_ratio_instances,
+            "ratio_meets_threshold": ratio_meets_threshold,
+            "ratio_threshold": _C4_RATIO_THRESHOLD,
+            "ratio_undefined_no_successes": ratio_undefined,
+            "median_ratio_as_fraction_of_threshold": (
+                None if ratio_undefined else median_ratio / _C4_RATIO_THRESHOLD
+            ),
+        },
+        "per_tier": per_tier,
+        "per_d_opt_stratum": per_d_opt,
+        "n_contributing_fsm_hash": headline["n_contributing_fsm_hash"],
+        "bootstrap": {
+            "replications": BOOTSTRAP_REPLICATIONS,
+            "alpha": BOOTSTRAP_ALPHA,
+            "stream_label": ROCK5_BOOTSTRAP_STREAM,
+        },
+    }
+
+
+def c5_verdict(rows: list[dict]) -> dict:
+    """PROTOCOL.md §3/§6.2's C5 decision: margin-trained L3 x gradient minus
+    margin-trained L3 x best-of-{random, CEM}, at equal FEU, on the
+    budget-feasible repair registry.
+
+    The "best of" is selected PER INSTANCE via `_best_of_instance_values`,
+    before the instance -> spec -> root reduction runs -- see that
+    function's docstring for why this, and not reducing each arm first and
+    maxing two scalars, is required. `gradient_replicates` and
+    `best_of_replicates` are drawn from the SAME `indices` (§3's pairing
+    rule), exactly the pattern `c3_verdict` already uses for its paired
+    delta. `rows` is `load_synthesis`'s output.
+    """
+    l3_repair_rows = [row for row in rows if row["task"] == "repair" and row["objective"] == "l3_margin"]
+    gradient_rows = [row for row in l3_repair_rows if row["search"] == "gradient"]
+    random_rows = [row for row in l3_repair_rows if row["search"] == "random"]
+    cem_rows = [row for row in l3_repair_rows if row["search"] == "cem"]
+    if not gradient_rows or not random_rows or not cem_rows:
+        raise ValidationError(
+            "c5_verdict: headline cells task=repair, objective=l3_margin need all three searches present "
+            f"(gradient={len(gradient_rows)}, random={len(random_rows)}, cem={len(cem_rows)})"
+        )
+
+    spec_by_instance = _spec_by_instance(l3_repair_rows)
+    fsm_hash_by_spec = _fsm_hash_by_spec(l3_repair_rows)
+
+    gradient_macro = _rock5_macro_by_seed(
+        _rock5_instance_values(gradient_rows), spec_by_instance, fsm_hash_by_spec
+    )
+    best_of_values = _best_of_instance_values(
+        _rock5_instance_values(random_rows), _rock5_instance_values(cem_rows)
+    )
+    best_of_macro = _rock5_macro_by_seed(best_of_values, spec_by_instance, fsm_hash_by_spec)
+    roots = _common_roots(gradient_macro, best_of_macro)
+    if not roots:
+        raise ValidationError("c5_verdict: zero contributing fsm_hash roots shared by gradient and best-of")
+
+    indices = _draw_bootstrap_indices(_stream(ROCK5_BOOTSTRAP_STREAM), len(roots), BOOTSTRAP_REPLICATIONS)
+    gradient_summary = _arm_summary(gradient_macro, roots, indices)
+    best_of_summary = _arm_summary(best_of_macro, roots, indices)
+
+    # The paired difference: `indices` was drawn once above and fed to both
+    # arms, so replicate i on each side resampled the identical roots.
+    gradient_replicates = _replicate_stats(gradient_macro, roots, indices)
+    best_of_replicates = _replicate_stats(best_of_macro, roots, indices)
+    delta_replicates = gradient_replicates - best_of_replicates
+    delta_lower, delta_upper = _bounds(delta_replicates, BOOTSTRAP_ALPHA)
+    point_delta = gradient_summary["point_estimate"] - best_of_summary["point_estimate"]
+    success = delta_lower > 0
+
+    def _wrap(summary: dict) -> dict:
+        return {
+            "point_estimate": summary["point_estimate"],
+            "per_checkpoint_success_rate": summary["per_seed_macro_auroc"],
+            "checkpoint_dispersion_max_minus_min": summary["dispersion_max_minus_min"],
+            "lower_bound": summary["lower_bound"],
+            "upper_bound": summary["upper_bound"],
+            "n_contributing_fsm_hash": summary["n_contributing_fsm_hash"],
+            "below_root_floor": summary["n_contributing_fsm_hash"] < MIN_HELDOUT_FSMS,
+        }
+
+    per_tier: dict[str, dict] = {}
+    for tier in TIERS:
+        entry = _c5_paired_point_estimate(
+            [row for row in gradient_rows if row["tier"] == tier],
+            [row for row in random_rows if row["tier"] == tier],
+            [row for row in cem_rows if row["tier"] == tier],
+            spec_by_instance,
+            fsm_hash_by_spec,
+        )
+        if entry is None:
+            raise ValidationError(f"c5_verdict: tier {tier!r} has zero rows for gradient, random or cem")
+        per_tier[tier] = entry
+
+    per_d_opt: dict[str, dict] = {}
+    gradient_by_d = _rows_by_d_opt_stratum(gradient_rows)
+    random_by_d = _rows_by_d_opt_stratum(random_rows)
+    cem_by_d = _rows_by_d_opt_stratum(cem_rows)
+    for d in (1, 2, 3):
+        entry = _c5_paired_point_estimate(
+            gradient_by_d[d], random_by_d[d], cem_by_d[d], spec_by_instance, fsm_hash_by_spec
+        )
+        if entry is None:
+            raise ValidationError(f"c5_verdict: d_opt stratum {d} has zero rows for gradient, random or cem")
+        per_d_opt[str(d)] = entry
+
+    return {
+        "claim": "C5",
+        "success": success,
+        "headline": {
+            "gradient": _wrap(gradient_summary),
+            "best_of_random_cem": _wrap(best_of_summary),
+        },
+        "delta_gradient_minus_best_of": {
+            "point_estimate": point_delta,
+            "lower_bound": delta_lower,
+            "upper_bound": delta_upper,
+        },
+        "success_conditions": {
+            "lower_bound_exceeds_zero": success,
+            "threshold": 0.0,
+            "lower_bound_minus_threshold": delta_lower,
+        },
+        "per_tier": per_tier,
+        "per_d_opt_stratum": per_d_opt,
+        "n_contributing_fsm_hash": len(roots),
+        "bootstrap": {
+            "replications": BOOTSTRAP_REPLICATIONS,
+            "alpha": BOOTSTRAP_ALPHA,
+            "stream_label": ROCK5_BOOTSTRAP_STREAM,
+        },
+    }
+
+
+_C6_SUCCESS_THRESHOLD = 0.50
+_C6_RATIO_THRESHOLD = 1.5
+# docs/rock5-engine-readings.md §3.2: 24 hits / 24 000 draws on the fit-split
+# pilot (8 specs x 3 000 draws at horizon 22) -- printed beside the verdict
+# the same way §3 prints C1-int's random null of 0.25.
+_C6_RANDOM_NULL = 0.001000
+_ROCK5_PLANNING_HORIZONS: tuple[int, ...] = (14, 22, 30)
+
+
+def c6_verdict(rows: list[dict]) -> dict:
+    """PROTOCOL.md §3/§6.3's C6 decision: margin-trained L3 x gradient
+    planning success on the goal-feasible registry, and the plan-length
+    ratio criterion that docs/rock5-instance-registry-prereg.md §7.2 proves
+    is vacuous on this corpus (never gates `success`, unlike C4's ratio).
+
+    Ventilated by horizon rather than by tier: `synthesis._planning_row`
+    always emits `tier=""` for `task="planning"` rows, so a per-tier
+    breakdown would be one meaningless "" bucket -- horizon is the axis this
+    registry actually varies over (docs/rock5-instance-registry-prereg.md
+    §3). `rows` is `load_synthesis`'s output.
+    """
+    cell_rows = [
+        row
+        for row in rows
+        if row["task"] == "planning" and row["objective"] == "l3_margin" and row["search"] == "gradient"
+    ]
+    if not cell_rows:
+        raise ValidationError(
+            "c6_verdict: headline cell task=planning, objective=l3_margin, search=gradient is empty"
+        )
+
+    spec_by_instance = _spec_by_instance(cell_rows)
+    fsm_hash_by_spec = _fsm_hash_by_spec(cell_rows)
+
+    headline = _rock5_bootstrap_estimate(
+        cell_rows, spec_by_instance, fsm_hash_by_spec, stream_label=ROCK5_BOOTSTRAP_STREAM
+    )
+    if headline is None:
+        raise ValidationError("c6_verdict: headline cell produced zero contributing fsm_hash roots")
+
+    median_ratio = _median_ratio(cell_rows, "plan_length_ratio")
+    pooled_median_ratio = _pooled_median_ratio(cell_rows, "plan_length_ratio")
+    n_ratio_instances = _n_ratio_instances(cell_rows)
+    # No successful plans at all is a legitimate -- indeed the most negative --
+    # outcome, and the module must be able to REPORT it. Raising here would make
+    # the claims code unable to express the very result it exists to measure.
+    # PROTOCOL.md §6.3: "failures are counted in the success rate, never folded
+    # into the ratio", so an empty ratio set is `None`, and a criterion stated
+    # over an empty set is not met.
+    ratio_undefined = median_ratio is None
+
+    success_meets_threshold = headline["lower_bound"] >= _C6_SUCCESS_THRESHOLD
+    ratio_meets_threshold = (not ratio_undefined) and median_ratio <= _C6_RATIO_THRESHOLD
+    # docs/rock5-instance-registry-prereg.md §7.2: every held-out spec carries
+    # goal.k == 6 and len_opt in {4, 5} (measured), so the maximum attainable
+    # len_found / len_opt over the ENTIRE registry is exactly 1.500000 --
+    # equal to the threshold, never above it. The ratio half of C6 cannot
+    # fail on this corpus. It is still APPLIED, because PROTOCOL.md §3 states
+    # C6's rule as a conjunction and R1 forbids dropping half of a frozen
+    # decision rule -- even a half that cannot bite. Applying an unfailable
+    # criterion is free; removing it would turn a free safety check into a
+    # blind spot the day the ratio computation misbehaves. What the vacuity
+    # changes is the REPORTING, not the rule: `ratio_criterion_vacuous` below
+    # says so, so C6 is never credited with clearing two criteria.
+    success = success_meets_threshold and ratio_meets_threshold
+
+    per_horizon: dict[str, dict] = {}
+    for horizon in _ROCK5_PLANNING_HORIZONS:
+        horizon_rows = [row for row in cell_rows if row["horizon"] == str(horizon)]
+        if not horizon_rows:
+            raise ValidationError(f"c6_verdict: horizon {horizon} has zero rows in the headline cell")
+        est = _rock5_point_estimate(horizon_rows, spec_by_instance, fsm_hash_by_spec)
+        if est is None:
+            raise ValidationError(f"c6_verdict: horizon {horizon} produced zero contributing fsm_hash roots")
+        per_horizon[str(horizon)] = est
+
+    return {
+        "claim": "C6",
+        "success": success,
+        "headline": headline,
+        "success_conditions": {
+            "success_rate_lower_bound_meets_threshold": success_meets_threshold,
+            "success_rate_threshold": _C6_SUCCESS_THRESHOLD,
+            "lower_bound_minus_threshold": headline["lower_bound"] - _C6_SUCCESS_THRESHOLD,
+            "lower_bound_as_fraction_of_threshold": headline["lower_bound"] / _C6_SUCCESS_THRESHOLD,
+            "median_plan_length_ratio": median_ratio,
+            "median_plan_length_ratio_row_pooled": pooled_median_ratio,
+            "n_instances_in_ratio": n_ratio_instances,
+            "ratio_threshold": _C6_RATIO_THRESHOLD,
+            "ratio_meets_threshold": ratio_meets_threshold,
+            "ratio_undefined_no_successes": ratio_undefined,
+            "median_ratio_as_fraction_of_threshold": (
+                None if ratio_undefined else median_ratio / _C6_RATIO_THRESHOLD
+            ),
+        },
+        "ratio_criterion_vacuous": True,
+        "ratio_criterion_vacuous_reason": (
+            "every held-out spec carries goal.k == 6 and len_opt in {4, 5} (measured); the maximum "
+            "attainable len_found / len_opt over the entire goal-feasible registry is exactly "
+            "1.500000, equal to the 1.5 threshold, so this criterion cannot fail on this corpus "
+            "(docs/rock5-instance-registry-prereg.md §7.2). C6 is never reported as having cleared "
+            "two criteria."
+        ),
+        "random_null": _C6_RANDOM_NULL,
+        "tier_ventilation": (
+            "not applicable: synthesis.py's _planning_row always emits tier='' for task=planning rows "
+            "(PROTOCOL.md's tier axis is a repair/detection concept); ventilated by horizon instead, "
+            "the axis the planning registry actually varies over"
+        ),
+        "per_horizon": per_horizon,
+        "n_contributing_fsm_hash": headline["n_contributing_fsm_hash"],
+        "bootstrap": {
+            "replications": BOOTSTRAP_REPLICATIONS,
+            "alpha": BOOTSTRAP_ALPHA,
+            "stream_label": ROCK5_BOOTSTRAP_STREAM,
+        },
+    }
+
+
+def run_rock5_claims(results_dir: Path = DEFAULT_RESULTS_DIR) -> dict:
+    """Load `results/synthesis.csv`, compute C4/C5/C6, write and return
+    `results/claims_rock5.json` (sorted keys, indent 2, trailing newline) --
+    the same convention `run_claims` uses for `results/claims_rock3.json`.
+    """
+    rows = load_synthesis(results_dir / "synthesis.csv")
+    result = {
+        "c4": c4_verdict(rows),
+        "c5": c5_verdict(rows),
+        "c6": c6_verdict(rows),
+    }
+    out_path = results_dir / "claims_rock5.json"
+    out_path.write_text(json.dumps(result, sort_keys=True, indent=2) + "\n")
+    return result

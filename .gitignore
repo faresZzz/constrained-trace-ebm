@@ -149,3 +149,16 @@ results/baselines.csv
 results/localisation.csv
 results/rd15k/baselines_rung15000.csv
 results/rd15k/localisation_rung15000.csv
+
+# Rock 5: docs/rock5-registry-sizing.md §2 -- the smallest possible design
+# (22 680 rows) is already 1.8x past the publication validator's 5 MiB
+# ceiling, so `results/synthesis.csv` is gitignored like the Rock 4
+# per-instance registries above; `results/synthesis.run_config.json` (commit,
+# config, manifest and checkpoint hashes) stays committed as the provenance.
+results/synthesis.csv
+
+# `results/synthesis_shards/`: the synth driver's per-instance resume shards
+# (one JSON file per instance under <task>/<instance_id>.json). Scratch, not
+# a registry -- `results/synthesis.csv` is assembled from them after the
+# completeness audit, and they carry no provenance of their own.
+results/synthesis_shards/

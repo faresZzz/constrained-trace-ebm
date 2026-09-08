@@ -1,0 +1,403 @@
+{
+  "c4": {
+    "bootstrap": {
+      "alpha": 0.05,
+      "replications": 10000,
+      "stream_label": 4
+    },
+    "claim": "C4",
+    "headline": {
+      "below_root_floor": false,
+      "checkpoint_dispersion_max_minus_min": 0.031541005291005286,
+      "lower_bound": 0.1357148736037625,
+      "n_contributing_fsm_hash": 60,
+      "per_checkpoint_success_rate": {
+        "0": 0.15727954144620812,
+        "1": 0.16565402704291593,
+        "2": 0.13411302175191064
+      },
+      "point_estimate": 0.15727954144620812,
+      "upper_bound": 0.17672049529688416
+    },
+    "n_contributing_fsm_hash": 60,
+    "per_d_opt_stratum": {
+      "1": {
+        "below_root_floor": false,
+        "checkpoint_dispersion_max_minus_min": 0.06666666666666665,
+        "max_attainable_edit_ratio": 3.0,
+        "median_edit_ratio": 2.6904761904761907,
+        "n_contributing_fsm_hash": 60,
+        "per_checkpoint_success_rate": {
+          "0": 0.32901234567901233,
+          "1": 0.3228395061728395,
+          "2": 0.2623456790123457
+        },
+        "point_estimate": 0.3228395061728395,
+        "ratio_criterion_vacuous": false
+      },
+      "2": {
+        "below_root_floor": false,
+        "checkpoint_dispersion_max_minus_min": 0.024845679012345676,
+        "max_attainable_edit_ratio": 1.5,
+        "median_edit_ratio": 1.5,
+        "n_contributing_fsm_hash": 60,
+        "per_checkpoint_success_rate": {
+          "0": 0.09537037037037037,
+          "1": 0.11728395061728394,
+          "2": 0.09243827160493827
+        },
+        "point_estimate": 0.09537037037037037,
+        "ratio_criterion_vacuous": true
+      },
+      "3": {
+        "below_root_floor": false,
+        "checkpoint_dispersion_max_minus_min": 0.01666666666666667,
+        "max_attainable_edit_ratio": 1.0,
+        "median_edit_ratio": 1.0,
+        "n_contributing_fsm_hash": 60,
+        "per_checkpoint_success_rate": {
+          "0": 0.013271604938271604,
+          "1": 0.029938271604938272,
+          "2": 0.020679012345679013
+        },
+        "point_estimate": 0.020679012345679013,
+        "ratio_criterion_vacuous": true
+      }
+    },
+    "per_tier": {
+      "t1": {
+        "below_root_floor": false,
+        "checkpoint_dispersion_max_minus_min": 0.02561728395061727,
+        "median_edit_ratio": 1.8,
+        "n_contributing_fsm_hash": 60,
+        "per_checkpoint_success_rate": {
+          "0": 0.16574074074074074,
+          "1": 0.18703703703703703,
+          "2": 0.16141975308641976
+        },
+        "point_estimate": 0.16574074074074074
+      },
+      "t2": {
+        "below_root_floor": false,
+        "checkpoint_dispersion_max_minus_min": 0.0660493827160494,
+        "median_edit_ratio": 2.0,
+        "n_contributing_fsm_hash": 60,
+        "per_checkpoint_success_rate": {
+          "0": 0.21419753086419752,
+          "1": 0.19228395061728393,
+          "2": 0.1481481481481481
+        },
+        "point_estimate": 0.19228395061728393
+      },
+      "t3": {
+        "below_root_floor": false,
+        "checkpoint_dispersion_max_minus_min": 0.017129629629629634,
+        "median_edit_ratio": 2.0,
+        "n_contributing_fsm_hash": 60,
+        "per_checkpoint_success_rate": {
+          "0": 0.0816358024691358,
+          "1": 0.09459876543209876,
+          "2": 0.07746913580246913
+        },
+        "point_estimate": 0.0816358024691358
+      }
+    },
+    "success": false,
+    "success_conditions": {
+      "lower_bound_as_fraction_of_threshold": 0.271429747207525,
+      "lower_bound_minus_threshold": -0.3642851263962375,
+      "median_edit_ratio": 2.0,
+      "median_edit_ratio_row_pooled": 2.0,
+      "median_ratio_as_fraction_of_threshold": 1.0,
+      "n_instances_in_ratio": 606,
+      "ratio_meets_threshold": true,
+      "ratio_threshold": 2.0,
+      "ratio_undefined_no_successes": false,
+      "success_rate_lower_bound_meets_threshold": false,
+      "success_rate_threshold": 0.5
+    }
+  },
+  "c5": {
+    "bootstrap": {
+      "alpha": 0.05,
+      "replications": 10000,
+      "stream_label": 4
+    },
+    "claim": "C5",
+    "delta_gradient_minus_best_of": {
+      "lower_bound": -0.19227553644914752,
+      "point_estimate": -0.17134773662551436,
+      "upper_bound": -0.15535607730746614
+    },
+    "headline": {
+      "best_of_random_cem": {
+        "below_root_floor": false,
+        "checkpoint_dispersion_max_minus_min": 0.011333039388594979,
+        "lower_bound": 0.30207804232804236,
+        "n_contributing_fsm_hash": 60,
+        "per_checkpoint_success_rate": {
+          "0": 0.3286272780717225,
+          "1": 0.33535420340975897,
+          "2": 0.324021164021164
+        },
+        "point_estimate": 0.3286272780717225,
+        "upper_bound": 0.3585328850676073
+      },
+      "gradient": {
+        "below_root_floor": false,
+        "checkpoint_dispersion_max_minus_min": 0.031541005291005286,
+        "lower_bound": 0.1357148736037625,
+        "n_contributing_fsm_hash": 60,
+        "per_checkpoint_success_rate": {
+          "0": 0.15727954144620812,
+          "1": 0.16565402704291593,
+          "2": 0.13411302175191064
+        },
+        "point_estimate": 0.15727954144620812,
+        "upper_bound": 0.17672049529688416
+      }
+    },
+    "n_contributing_fsm_hash": 60,
+    "per_d_opt_stratum": {
+      "1": {
+        "below_root_floor": false,
+        "best_of_random_cem": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.0185185185185186,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.6160493827160494,
+            "1": 0.634567901234568,
+            "2": 0.619753086419753
+          },
+          "point_estimate": 0.619753086419753
+        },
+        "delta_point_estimate": -0.2969135802469135,
+        "gradient": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.06666666666666665,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.32901234567901233,
+            "1": 0.3228395061728395,
+            "2": 0.2623456790123457
+          },
+          "point_estimate": 0.3228395061728395
+        }
+      },
+      "2": {
+        "below_root_floor": false,
+        "best_of_random_cem": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.007407407407407363,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.26697530864197533,
+            "1": 0.2679012345679012,
+            "2": 0.26049382716049385
+          },
+          "point_estimate": 0.26697530864197533
+        },
+        "delta_point_estimate": -0.17160493827160495,
+        "gradient": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.024845679012345676,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.09537037037037037,
+            "1": 0.11728395061728394,
+            "2": 0.09243827160493827
+          },
+          "point_estimate": 0.09537037037037037
+        }
+      },
+      "3": {
+        "below_root_floor": false,
+        "best_of_random_cem": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.01512345679012346,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.06558641975308642,
+            "1": 0.06388888888888888,
+            "2": 0.05046296296296296
+          },
+          "point_estimate": 0.06388888888888888
+        },
+        "delta_point_estimate": -0.043209876543209874,
+        "gradient": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.01666666666666667,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.013271604938271604,
+            "1": 0.029938271604938272,
+            "2": 0.020679012345679013
+          },
+          "point_estimate": 0.020679012345679013
+        }
+      }
+    },
+    "per_tier": {
+      "t1": {
+        "below_root_floor": false,
+        "best_of_random_cem": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.020987654320987648,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.4,
+            "1": 0.4074074074074074,
+            "2": 0.38641975308641974
+          },
+          "point_estimate": 0.4
+        },
+        "delta_point_estimate": -0.23425925925925928,
+        "gradient": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.02561728395061727,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.16574074074074074,
+            "1": 0.18703703703703703,
+            "2": 0.16141975308641976
+          },
+          "point_estimate": 0.16574074074074074
+        }
+      },
+      "t2": {
+        "below_root_floor": false,
+        "best_of_random_cem": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.01990740740740743,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.3625,
+            "1": 0.34259259259259256,
+            "2": 0.3507716049382716
+          },
+          "point_estimate": 0.3507716049382716
+        },
+        "delta_point_estimate": -0.15848765432098766,
+        "gradient": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.0660493827160494,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.21419753086419752,
+            "1": 0.19228395061728393,
+            "2": 0.1481481481481481
+          },
+          "point_estimate": 0.19228395061728393
+        }
+      },
+      "t3": {
+        "below_root_floor": false,
+        "best_of_random_cem": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.019290123456790098,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.17083333333333334,
+            "1": 0.19012345679012344,
+            "2": 0.17592592592592593
+          },
+          "point_estimate": 0.17592592592592593
+        },
+        "delta_point_estimate": -0.09429012345679014,
+        "gradient": {
+          "below_root_floor": false,
+          "checkpoint_dispersion_max_minus_min": 0.017129629629629634,
+          "n_contributing_fsm_hash": 60,
+          "per_checkpoint_success_rate": {
+            "0": 0.0816358024691358,
+            "1": 0.09459876543209876,
+            "2": 0.07746913580246913
+          },
+          "point_estimate": 0.0816358024691358
+        }
+      }
+    },
+    "success": false,
+    "success_conditions": {
+      "lower_bound_exceeds_zero": false,
+      "lower_bound_minus_threshold": -0.19227553644914752,
+      "threshold": 0.0
+    }
+  },
+  "c6": {
+    "bootstrap": {
+      "alpha": 0.05,
+      "replications": 10000,
+      "stream_label": 4
+    },
+    "claim": "C6",
+    "headline": {
+      "below_root_floor": false,
+      "checkpoint_dispersion_max_minus_min": 0.03518518518518518,
+      "lower_bound": 0.00925925925925926,
+      "n_contributing_fsm_hash": 60,
+      "per_checkpoint_success_rate": {
+        "0": 0.00925925925925926,
+        "1": 0.04444444444444444,
+        "2": 0.02592592592592592
+      },
+      "point_estimate": 0.02592592592592592,
+      "upper_bound": 0.04444444444444443
+    },
+    "n_contributing_fsm_hash": 60,
+    "per_horizon": {
+      "14": {
+        "below_root_floor": false,
+        "checkpoint_dispersion_max_minus_min": 0.033333333333333326,
+        "n_contributing_fsm_hash": 60,
+        "per_checkpoint_success_rate": {
+          "0": 0.005555555555555555,
+          "1": 0.03888888888888888,
+          "2": 0.02222222222222222
+        },
+        "point_estimate": 0.02222222222222222
+      },
+      "22": {
+        "below_root_floor": false,
+        "checkpoint_dispersion_max_minus_min": 0.044444444444444446,
+        "n_contributing_fsm_hash": 60,
+        "per_checkpoint_success_rate": {
+          "0": 0.005555555555555555,
+          "1": 0.05,
+          "2": 0.027777777777777776
+        },
+        "point_estimate": 0.027777777777777776
+      },
+      "30": {
+        "below_root_floor": false,
+        "checkpoint_dispersion_max_minus_min": 0.027777777777777773,
+        "n_contributing_fsm_hash": 60,
+        "per_checkpoint_success_rate": {
+          "0": 0.016666666666666666,
+          "1": 0.04444444444444444,
+          "2": 0.027777777777777776
+        },
+        "point_estimate": 0.027777777777777776
+      }
+    },
+    "random_null": 0.001,
+    "ratio_criterion_vacuous": true,
+    "ratio_criterion_vacuous_reason": "every held-out spec carries goal.k == 6 and len_opt in {4, 5} (measured); the maximum attainable len_found / len_opt over the entire goal-feasible registry is exactly 1.500000, equal to the 1.5 threshold, so this criterion cannot fail on this corpus (docs/rock5-instance-registry-prereg.md \u00a77.2). C6 is never reported as having cleared two criteria.",
+    "success": false,
+    "success_conditions": {
+      "lower_bound_as_fraction_of_threshold": 0.01851851851851852,
+      "lower_bound_minus_threshold": -0.49074074074074076,
+      "median_plan_length_ratio": 1.25,
+      "median_plan_length_ratio_row_pooled": 1.25,
+      "median_ratio_as_fraction_of_threshold": 0.8333333333333334,
+      "n_instances_in_ratio": 42,
+      "ratio_meets_threshold": true,
+      "ratio_threshold": 1.5,
+      "ratio_undefined_no_successes": false,
+      "success_rate_lower_bound_meets_threshold": false,
+      "success_rate_threshold": 0.5
+    },
+    "tier_ventilation": "not applicable: synthesis.py's _planning_row always emits tier='' for task=planning rows (PROTOCOL.md's tier axis is a repair/detection concept); ventilated by horizon instead, the axis the planning registry actually varies over"
+  }
+}

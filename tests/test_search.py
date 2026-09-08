@@ -10,6 +10,8 @@ both are pinned here against enumeration on instances small enough to enumerate.
 from __future__ import annotations
 
 import itertools
+import json
+from pathlib import Path
 
 import pytest
 
@@ -76,6 +78,42 @@ GOAL_SPEC = _spec(
 
 ALL = {"never": NEVER_SPEC, "respond": RESPOND_SPEC}
 
+# Extra goal-bearing specs, used only by the counted brute-force sweep below and
+# by the already-satisfied-at-start case: `ALL` deliberately excludes goals
+# because it also drives `min_hamming_repair`'s per-start sweep, which has no
+# use for one.
+
+ALREADY_THERE_GOAL_SPEC = _spec(
+    2,
+    {(0, "tick"): 0, (0, "req0"): 1, (1, "tick"): 1},
+    {0: frozenset({"idle"}), 1: frozenset({"busy"})},
+    (Never(frozenset({"error"})),),
+    goal=Reach(frozenset({"idle"}), 3),  # "idle" already holds at the initial state
+)
+
+UNREACHABLE_GOAL_SPEC = _spec(
+    3,
+    {(0, "tick"): 1, (1, "tick"): 2, (2, "tick"): 2},
+    {0: frozenset({"idle"}), 1: frozenset({"busy"}), 2: frozenset({"full"})},
+    (Never(frozenset({"error"})),),
+    goal=Reach(frozenset({"full"}), 1),  # "full" is two real steps away, deadline is one
+)
+
+LATE_GOAL_SPEC = _spec(
+    4,
+    {(0, "tick"): 1, (1, "tick"): 2, (2, "tick"): 3, (3, "tick"): 3},
+    {0: frozenset({"idle"}), 1: frozenset({"busy"}), 2: frozenset({"busy"}), 3: frozenset({"full"})},
+    (Never(frozenset({"error"})),),
+    goal=Reach(frozenset({"full"}), 5),  # three real steps away, deadline caps at the horizon
+)
+
+GOAL_BEARING_SPECS = {
+    "goal": GOAL_SPEC,
+    "already_there": ALREADY_THERE_GOAL_SPEC,
+    "unreachable": UNREACHABLE_GOAL_SPEC,
+    "late": LATE_GOAL_SPEC,
+}
+
 
 def _valid_sequences(spec: Spec, horizon: int) -> list[tuple[str, ...]]:
     return [
@@ -129,6 +167,37 @@ def _brute_min_goal_plan(spec: Spec, horizon: int) -> int | None:
     return min(lengths) if lengths else None
 
 
+_COUNTS_PATH = Path(
+    "/private/tmp/claude-501/-Users-captain-Documents-Projects-constrained-trace-ebm/"
+    "66920d43-b954-4610-a573-137b21a97573/scratchpad/r51_bruteforce_counts.json"
+)
+
+
+def _record_counts(key: str, payload: dict) -> None:
+    """Gate R5.1 wants the per-class counts as a measured, printable fact. `-q`
+    (the loop's default) swallows stdout on a pass, so this also merges the
+    counts into a scratch JSON file outside the repo -- never into it, which
+    would trip the publication validator. Best-effort: a missing scratch
+    directory must not fail the test, since the counts are informational, not
+    part of what the test verifies."""
+    print(f"{key}: {payload}")
+    try:
+        existing = json.loads(_COUNTS_PATH.read_text()) if _COUNTS_PATH.exists() else {}
+        existing[key] = payload
+        _COUNTS_PATH.write_text(json.dumps(existing, indent=2, sort_keys=True))
+    except OSError:
+        pass
+
+
+def _edit_class(distance: int | None) -> str:
+    """Bucket a brute-force `d_opt` into the three finite classes gate R5.1
+    reports plus `"infeasible"`, so the per-class agreement counts mean
+    something: a class with zero members would make "100% agreement" vacuous."""
+    if distance is None:
+        return "infeasible"
+    return "0" if distance == 0 else "1" if distance == 1 else ">=2"
+
+
 # ---------------------------------------------------------------------------
 # min_hamming_repair (C4's d_opt).
 # ---------------------------------------------------------------------------
@@ -144,6 +213,40 @@ def test_min_hamming_repair_matches_brute_force_on_every_start(name: str, horizo
         found = min_hamming_repair(spec, start)
         expected = _brute_min_hamming(spec, start)
         assert (found[1] if found else None) == expected, start
+
+
+def test_min_hamming_repair_brute_force_agreement_counted_per_edit_class() -> None:
+    """Gate R5.1 (PLAN.md Rock 5) asks for the brute-force agreement broken out
+    **per edit-distance class**, not one pooled pass/fail: a single count could
+    hide a class where the two searches happen to agree for the wrong reason (an
+    all-zero-edit sweep would "agree" trivially, proving nothing about repair).
+    This sweeps the identical exhaustive space as
+    `test_min_hamming_repair_matches_brute_force_on_every_start` -- every spec in
+    `ALL`, horizons 2 and 3, every start -- classifies each start by its
+    brute-force `d_opt`, and requires the three finite classes to each be
+    non-empty before trusting their agreement counts."""
+    counts = {label: [0, 0] for label in ("0", "1", ">=2", "infeasible")}
+    for name in sorted(ALL):
+        spec = ALL[name]
+        for horizon in (2, 3):
+            for start in itertools.product(EVENTS, repeat=horizon):
+                found = min_hamming_repair(spec, start)
+                found_distance = found[1] if found else None
+                expected = _brute_min_hamming(spec, start)
+                label = _edit_class(expected)
+                counts[label][1] += 1
+                if found_distance == expected:
+                    counts[label][0] += 1
+
+    for label in ("0", "1", ">=2"):
+        agree, total = counts[label]
+        assert total > 0, f"edit class {label!r} has no members -- the sweep proves nothing about it"
+        assert agree == total, f"{label} edits: {agree}/{total} agreements"
+
+    _record_counts(
+        "min_hamming_repair_per_edit_class",
+        {label: {"agreements": v[0], "total": v[1]} for label, v in counts.items()},
+    )
 
 
 def test_min_hamming_repair_returns_zero_on_an_already_valid_trace() -> None:
@@ -198,6 +301,50 @@ def test_shortest_goal_plan_matches_brute_force(horizon: int) -> None:
     found = shortest_goal_plan(GOAL_SPEC, horizon)
     expected = _brute_min_goal_plan(GOAL_SPEC, horizon)
     assert (found[1] if found else None) == expected
+
+
+def test_shortest_goal_plan_brute_force_agreement_counted() -> None:
+    """The `len_opt` half of gate R5.1, counted the same way as `d_opt`'s: this
+    sweeps every goal-bearing spec in `GOAL_BEARING_SPECS` (a reachable goal, one
+    already true at the start, one unreachable inside its own deadline, and one
+    due late enough that feasibility depends on the horizon) across horizons 1-5,
+    asserts exact agreement with `_brute_min_goal_plan` throughout, and requires
+    that both the feasible and the infeasible outcomes actually occur -- otherwise
+    "agreement" would not distinguish `len_opt` from a function that just
+    returns `None`."""
+    agree = total = 0
+    feasible_seen = infeasible_seen = False
+    for spec in GOAL_BEARING_SPECS.values():
+        for horizon in (1, 2, 3, 4, 5):
+            found = shortest_goal_plan(spec, horizon)
+            expected = _brute_min_goal_plan(spec, horizon)
+            total += 1
+            if (found[1] if found else None) == expected:
+                agree += 1
+            if expected is None:
+                infeasible_seen = True
+            else:
+                feasible_seen = True
+
+    assert feasible_seen, "no feasible instance in the sweep -- agreement would prove nothing"
+    assert infeasible_seen, "no infeasible instance in the sweep -- agreement would prove nothing"
+    assert agree == total, f"len_opt: {agree}/{total} agreements"
+    _record_counts("shortest_goal_plan", {"agreements": agree, "total": total})
+
+
+def test_shortest_goal_plan_returns_zero_when_the_goal_already_holds_at_the_start() -> None:
+    """PROTOCOL.md §6's admissibility rule discards such goals at corpus-generation
+    time as trivial (that filter lives in the generator, not here), but
+    `shortest_goal_plan` itself must still answer this case correctly: the
+    early-return branch in `search.py` reports `steps_to_goal = 0` on any
+    constraint-respecting plan, rather than raising or searching past it. Because
+    `is_idle` requires the FSM state to be unchanged, an all-idle trace can only
+    ever reach labels already true at the start -- so this one case also stands in
+    for PROTOCOL.md's "all-idle trace" rejection condition, not just the
+    "satisfied at the initial state" one."""
+    plan, length = shortest_goal_plan(ALREADY_THERE_GOAL_SPEC, 3)
+    assert length == 0
+    assert check(ALREADY_THERE_GOAL_SPEC.planning_spec(), Trace(events=plan)).valid
 
 
 def test_shortest_goal_plan_returns_a_plan_that_reaches_the_goal_without_violating() -> None:

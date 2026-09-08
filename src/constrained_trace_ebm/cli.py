@@ -6,7 +6,15 @@ import argparse
 import sys
 from pathlib import Path
 
-from constrained_trace_ebm import baselines, claims, config, evaluation, pilot, train
+from constrained_trace_ebm import (
+    baselines,
+    claims,
+    config,
+    evaluation,
+    pilot,
+    synthesis,
+    train,
+)
 from constrained_trace_ebm.audit import run_all_audits
 from constrained_trace_ebm.corpus import build_corpus
 from constrained_trace_ebm.traces import (
@@ -33,6 +41,16 @@ def _print_regime_breakdown(records: list[Record]) -> None:
 
 def _mean(xs: list[float]) -> float:
     return sum(xs) / len(xs) if xs else 0.0
+
+
+def _parse_seed_range(spec: str) -> tuple[int, ...]:
+    """`--seeds 0-2` -> `(0, 1, 2)`. Rock 5's driver has no per-seed knob (all
+    three model seeds are always loaded), so this only exists to let the
+    command line say what it runs and refuse to run anything else."""
+    if "-" not in spec:
+        raise argparse.ArgumentTypeError(f"--seeds must be of the form 'A-B', got {spec!r}")
+    lo, hi = spec.split("-", 1)
+    return tuple(range(int(lo), int(hi) + 1))
 
 
 def _print_leak_report(records: list[Record]) -> None:
@@ -257,6 +275,36 @@ def main(argv: list[str] | None = None) -> None:
         "(default: unchanged, 1500) -- must match or the stale-checkpoint guard refuses to score them",
     )
 
+    synth_parser = subparsers.add_parser(
+        "synth",
+        help=(
+            "Rock 5: run every (task, objective, search, checkpoint_seed, search_seed) cell over the "
+            "frozen repair and planning instance registries (PROTOCOL.md §6, §7) through arms.run_arm, "
+            "re-certify every found trace with fsm.derive_states + oracle.check -- the verdict never "
+            "comes from the search -- and write results/synthesis.csv + "
+            "results/synthesis.run_config.json. Resumable via one JSON shard per instance under "
+            "--shard-dir (default on, --no-resume to disable); --limit N runs a partial smoke test on "
+            "the first N instances of each task and skips the completeness audit with a loud warning."
+        ),
+    )
+    synth_parser.add_argument(
+        "--seeds", type=str, default="0-2", help="model-seed range; must equal config.MODEL_SEEDS (default: 0-2)"
+    )
+    synth_parser.add_argument("--checkpoint-dir", type=Path, default=synthesis.DEFAULT_CHECKPOINT_DIR)
+    synth_parser.add_argument("--results-dir", type=Path, default=synthesis.DEFAULT_RESULTS_DIR)
+    synth_parser.add_argument(
+        "--shard-dir", type=Path, default=None, help="default: <results-dir>/synthesis_shards"
+    )
+    synth_parser.add_argument("--resume", action=argparse.BooleanOptionalAction, default=True)
+    synth_parser.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="smoke-test only: cap each task's registry to its first N instances; marks the run "
+        "partial and skips the completeness audit",
+    )
+    synth_parser.add_argument("--task", choices=("repair", "planning", "both"), default="both")
+
     args = parser.parse_args(argv)
 
     if args.command == "train":
@@ -353,6 +401,34 @@ def main(argv: list[str] | None = None) -> None:
         gap = verdicts["reproduction_check"]["max_abs_reproduction_gap"]
         print(f"\n  max |scored - recomputed-from-CSV| = {gap}")
         print(f"  written: {args.results_dir / 'claims_rock3.json'}")
+        return
+
+    if args.command == "synth":
+        seeds = _parse_seed_range(args.seeds)
+        if seeds != tuple(config.MODEL_SEEDS):
+            print(
+                f"ctebm synth: --seeds {args.seeds} parses to {seeds}, which must equal "
+                f"config.MODEL_SEEDS {tuple(config.MODEL_SEEDS)}",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        summary = synthesis.run_synthesis(
+            checkpoint_dir=args.checkpoint_dir,
+            results_dir=args.results_dir,
+            shard_dir=args.shard_dir,
+            resume=args.resume,
+            limit=args.limit,
+            task=args.task,
+        )
+        status = "PARTIAL (--limit set)" if summary["partial"] else "complete"
+        print(f"ctebm synth -- {summary['rows']}/{summary['expected_rows']} rows written ({status})")
+        print(f"  repair instances: {summary['repair_instances']}   planning instances: {summary['planning_instances']}")
+        print(
+            f"  resumed from shard: {summary['instances_skipped_resume']}   "
+            f"recomputed: {summary['instances_recomputed']}   "
+            f"planning infeasible (skipped): {summary['planning_infeasible_skipped']}"
+        )
+        print(f"\nwritten: {args.results_dir / 'synthesis.csv'}, {args.results_dir / 'synthesis.run_config.json'}")
         return
 
     if args.command == "pilot":
