@@ -9,9 +9,9 @@ The learned energy `E_θ(spec, trace)` reads the machine's transition table and 
 properties as inputs and scores traces: low energy for valid ones, high for violations. Because the
 energy is a sum of per-step terms, it can also point at *where* a trace went wrong; because it is
 differentiable in a relaxed event space, a faulty trace can in principle be repaired by gradient
-descent, with the exact checker verifying every candidate. The testbed is the control logic of
-small hardware blocks — a bus arbiter, a valid/ready handshake, a bounded FIFO — all synthetic and
-written from scratch.
+descent, with the exact checker verifying every candidate. The testbed is synthetic finite-state
+machines produced by the repository's own constructive generator: 180 canonical roots, 7 to 10
+minimal states each.
 
 This is a research project in progress, not a finished artifact.
 
@@ -91,13 +91,19 @@ training, the energy separates valid from invalid traces with a bootstrap lower 
 macro-AUROC against a pre-registered floor of 0.75 — and an event-only control stays at 0.54, so
 the model uses more than event statistics. At the frozen training budget the model was still
 under-trained; an exploratory tenfold-budget run raises detection to 0.92 without moving the
-control at all.
+control at all. That control is the weak one, though: a classifier that never sees the properties at
+all scores macro 0.9046, above the energy on every tier, so most of this number is carried by tiers
+that can be decided without reading the specification — see
+[`docs/cycle3-reframing.md`](docs/cycle3-reframing.md).
 
-**The model reads its specification.** On the deadline tier — the one tier that cannot be decided
-without reading the specification — scrambling the specification channel destroys detection
-(0.597 → 0.544, the control's level), while scrambling the dynamics channel instead *raises* it.
-That ablation is the clearest positive so far: the specification input is used, and used where the
-task design says it must be.
+**A specification-channel ablation.** On the deadline tier — the one tier that cannot be decided
+without reading the specification — scrambling the specification channel drops detection from
+0.597 to 0.544 (the control's level), while scrambling the dynamics channel instead *raises* it.
+What this result does and does not support is reframed in
+[`docs/cycle3-reframing.md`](docs/cycle3-reframing.md) (see F1 there): the temporal properties never
+reach the encoder — they reweight a trace summary computed without them — so the ablation shows that
+the property channel changes the score, not that the trace representation is conditioned on the
+specification.
 
 **The finer-grained claims do not pass yet.** A within-specification ranking control (swap one
 property, expect the ranking to flip) sits near zero against a 0.50 hurdle — a declared ablation
@@ -156,6 +162,12 @@ learned energy with its detection results, and the baseline/localisation cycle. 
 gradient-based repair against random and CEM search at equal budget, goal-conditioned planning
 against the exact optimum, and the final figures. Two follow-up experiments on the specification
 channel are specified and waiting.
+
+An audit of the model architecture and of the cycle-2 repair experiments changed how several of the
+claims above should be read — the specification-channel ablation above, and the global-versus-local
+comparison in "What is measured so far". See
+[`docs/cycle3-reframing.md`](docs/cycle3-reframing.md) for the diagnosis and the reworded claims;
+the cycle 1-2 verdicts above still stand under their own protocol.
 
 ## Limitations
 

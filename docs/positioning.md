@@ -309,6 +309,8 @@ Not "nobody has done this". Absence of evidence from a search is not proof of ab
 
 ## 8. Verification status of citations
 
+*Cycle 1-2 claims C1, C1-int, C3, and C6 are reworded after a structural audit — see [`docs/cycle3-reframing.md`](cycle3-reframing.md).*
+
 **Fetched and verified.** Lafferty et al. 2001 (ACM record) · Hopfield & Tank 1985 (Springer) ·
 Ackley/Hinton/Sejnowski 1985 (Wiley) · Ramsauer et al. 2020 · Belanger & McCallum 2016 ·
 Belanger et al. 2017 · Gygli et al. 2017 · Amos et al. 2017 (PMLR) · Bengio et al. 2021 ·
