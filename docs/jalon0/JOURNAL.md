@@ -104,3 +104,24 @@ the fact.
   checks); with dp, 22 real checks green, references pass, mutants rejected.
   No arm was run on corpus instances: the R1/R2/G0 numbers belong to the
   pilot (task 7).
+
+## 2026-11-16 -- task 6: simultaneous update, samplers, Rock 5 variants
+
+- `exact/simultaneous.py` (U0-U2, T9), `exact/samplers.py` (S1, S2, T10),
+  `exact/rock5_variants.py` (G0-G6, T11): 9 real checks green, including the
+  slow T11 check (G0 equals `optim.gradient_repair` on 10 exploration traces,
+  same seed); references pass, mutants rejected.
+- `optim.py` and `arms.py` untouched. S2 imports arms.py's private helpers
+  (repair policy, population draw, refit) and copies only the loop, with the
+  iteration count as a parameter.
+- Three points the protocol leaves open, settled by the most common reading
+  and reversible (each is one line); to confirm with the author before the
+  confirmation run:
+  1. G3 anneal: geometric schedule tau_k = 1 * 0.1^(k / (steps - 1)) (the
+     usual annealing schedule); the protocol says only "from 1 to 0.1".
+  2. G2 check: the iterate checked at step k is the one scored at step k
+     (z_0 .. z_{steps-1}, the iterates G0 already scores), snapped with
+     G0's own `_snap`, judged by `oracle.check`, +1 FEU each.
+  3. S2 seeding: the passed `random.Random` draws the start (as arms.py's
+     `random.Random(seed)`) after one 63-bit draw that seeds the torch
+     generator of the population, so one rng replays the whole run.
