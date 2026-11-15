@@ -16,17 +16,8 @@ import pytest
 
 from constrained_trace_ebm.optim import gradient_repair
 from tests.exact import bruteforce as BF
-
-try:
-    from constrained_trace_ebm.exact import rock5_variants
-except ImportError:
-    rock5_variants = None
-
-
-@pytest.fixture(autouse=True)
-def _module_written():
-    if rock5_variants is None:
-        pytest.fail("exact/rock5_variants.py is not written yet (task 6)")
+from tests.exact import reference
+from tests.exact.harness import three_way
 
 
 def _e0_cases():
@@ -38,43 +29,56 @@ def _e0_cases():
             yield spec, a0
 
 
-def test_t11_arm_table():
-    arms = rock5_variants.ARMS
+def t11_arm_table(impl):
+    """G0 has no switch, G1 to G5 one each, G6 all five together."""
+    arms = impl.rock5_variants.ARMS
     assert set(arms) == {f"G{k}" for k in range(7)}
     assert arms["G0"] == {}
     merged = {}
     for k in range(1, 6):
         assert len(arms[f"G{k}"]) == 1
         merged.update(arms[f"G{k}"])
-    assert arms["G6"] == merged
+    assert arms["G6"] == merged and len(merged) == 5
 
 
-def test_t11_g0_equals_frozen_rock5_on_e0():
+def t11_g0_equals_rock5_e0(impl):
+    """Non-regression: G0 returns exactly optim.gradient_repair's outcome, same seed."""
+    rv = impl.rock5_variants
     for k, (spec, a0) in enumerate(_e0_cases()):
-        want = gradient_repair(spec, a0, random.Random(k))
-        got = rock5_variants.repair(spec, a0, random.Random(k), **rock5_variants.ARMS["G0"])
-        assert got == want
+        assert rv.repair(spec, a0, random.Random(k), **rv.ARMS["G0"]) == gradient_repair(spec, a0, random.Random(k))
 
 
-@pytest.mark.parametrize("arm", ["G1", "G6"])
-def test_t11_start_at_a0_arms_ignore_the_seed(arm):
-    for spec, a0 in _e0_cases():
-        a = rock5_variants.repair(spec, a0, random.Random(0), **rock5_variants.ARMS[arm])
-        b = rock5_variants.repair(spec, a0, random.Random(1), **rock5_variants.ARMS[arm])
-        assert a.events == b.events
+def t11_start_at_a0_ignores_seed(impl):
+    """G1 and G6 start at a0: two different seeds give the same trace."""
+    rv = impl.rock5_variants
+    for arm in ("G1", "G6"):
+        for spec, a0 in _e0_cases():
+            a = rv.repair(spec, a0, random.Random(0), **rv.ARMS[arm])
+            b = rv.repair(spec, a0, random.Random(1), **rv.ARMS[arm])
+            assert a.events == b.events, arm
 
 
-@pytest.mark.slow
-def test_t11_g0_equals_frozen_rock5_on_exploration():
-    """The protocol's check: 10 exploration traces, same seed passed to both."""
-    from constrained_trace_ebm.dataset import load_corpus
-    from constrained_trace_ebm.exact import registry
-
-    corpus = load_corpus()
-    instances = registry.dev_registry(corpus)
-    exploration, _ = registry.split(instances, registry.exploration_ids())
-    for k, inst in enumerate(sorted(exploration, key=lambda i: i.instance_id)[:10]):
+def t11_g0_equals_rock5_exploration(impl):
+    """The protocol's check: 10 exploration traces of dev, same seed passed to both."""
+    corpus = reference.corpus()
+    instances = reference.registry.dev_registry(corpus)
+    exploration, _ = reference.registry.split(instances, reference.registry.exploration_ids())
+    rv = impl.rock5_variants
+    for k, inst in enumerate(exploration[:10]):
         spec = corpus.specs[inst.spec_id].spec
         want = gradient_repair(spec, inst.start_events, random.Random(k))
-        got = rock5_variants.repair(spec, inst.start_events, random.Random(k), **rock5_variants.ARMS["G0"])
-        assert got == want, inst.instance_id
+        assert rv.repair(spec, inst.start_events, random.Random(k), **rv.ARMS["G0"]) == want, inst.instance_id
+
+
+
+
+FAST = {
+    "T11_arm_table": (t11_arm_table, ["g6_incomplete"]),
+    "T11_g0_equals_rock5_e0": (t11_g0_equals_rock5_e0, ["g0_other_renorm"]),
+    "T11_start_at_a0_ignores_seed": (t11_start_at_a0_ignores_seed, ["start_uses_rng"]),
+}
+SLOW = {"T11_g0_equals_rock5_exploration": (t11_g0_equals_rock5_exploration, ["g0_other_renorm"])}
+
+test_real, test_reference_passes, test_mutant_fails = three_way(FAST, needs=("rock5_variants",))
+test_real_slow, test_reference_passes_slow, test_mutant_fails_slow = three_way(
+    SLOW, needs=("rock5_variants",), marks=(pytest.mark.slow,))

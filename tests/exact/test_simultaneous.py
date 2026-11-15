@@ -18,61 +18,58 @@ import numpy as np
 import pytest
 
 from tests.exact import bruteforce as BF
+from tests.exact.harness import three_way
 
-try:
-    from constrained_trace_ebm.exact import dp, simultaneous
-except ImportError:
-    dp = simultaneous = None
-
-RNG = np.random.default_rng(20261115)
 TOY_CASES = BF.random_sat_cases(12)
-
-
-@pytest.fixture(autouse=True)
-def _module_written():
-    if simultaneous is None:
-        pytest.fail("exact/simultaneous.py is not written yet (task 6)")
 
 
 def _kl(p, q):
     return sum(a * np.log(a / b) for a, b in zip(p, q) if a > 0)
 
 
-@pytest.mark.parametrize("case", range(len(TOY_CASES)))
-def test_t9_ascent_at_least_sum_kl(case):
+def t9_ascent_sum_kl(impl):
     """Theorem 8.2: log P(U(q)) - log P(q) >= sum_t KL(mu_t || q_t)."""
-    alphabet, T, sat = TOY_CASES[case]
-    A = dp.from_traces(sat, alphabet)
-    for _ in range(5):
-        z = RNG.normal(size=(T, len(alphabet))) * 1.5
-        q = BF.softmax_rows(z.tolist())
-        mu = BF.posterior(q, sat, alphabet)
-        gain = np.log(BF.prob_sat(BF.softmax_rows(np.asarray(simultaneous.step(A, z)).tolist()), sat, alphabet))
-        gain -= np.log(BF.prob_sat(q, sat, alphabet))
-        assert gain >= sum(_kl(m, qt) for m, qt in zip(mu, q)) - 1e-10
+    for i, (al, T, sat) in enumerate(TOY_CASES):
+        A = impl.dp.from_traces(sat, al)
+        for k in range(5):
+            z = np.random.default_rng(100 * i + k).normal(size=(T, len(al))) * 1.5
+            q = BF.softmax_rows(z.tolist())
+            mu = BF.posterior(q, sat, al)
+            q2 = BF.softmax_rows(np.asarray(impl.simultaneous.step(A, z)).tolist())
+            gain = np.log(BF.prob_sat(q2, sat, al)) - np.log(BF.prob_sat(q, sat, al))
+            assert gain >= sum(_kl(m, qt) for m, qt in zip(mu, q)) - 1e-10
 
 
-def test_t9_two_doors_saddle_in_one_step():
+def t9_two_doors(impl):
     """Proposition 8.4 b: Sat = {00, 11}, start centred on 01: one step lands on
-    q_1 = q_2 = (1/2, 1/2), P = 1/2, and the descent stays there."""
+    q_1 = q_2 = (1/2, 1/2), P = 1/2, and the descent stays there; 3 FEU per iteration."""
     al = ("0", "1")
-    A = dp.from_traces([("0", "0"), ("1", "1")], al)
-    z0 = simultaneous.start(("0", "1"), al, beta=6.0)
-    q1 = BF.softmax_rows(np.asarray(simultaneous.step(A, z0)).tolist())
+    A = impl.dp.from_traces([("0", "0"), ("1", "1")], al)
+    z0 = impl.simultaneous.start(("0", "1"), al, beta=6.0)
+    q1 = BF.softmax_rows(np.asarray(impl.simultaneous.step(A, z0)).tolist())
     np.testing.assert_allclose(q1, [[0.5, 0.5], [0.5, 0.5]], atol=1e-12)
-    res = simultaneous.descend(A, z0)
+    res = impl.simultaneous.descend(A, z0)
     assert res.outcome == "saddle"
     assert res.p_final == pytest.approx(0.5, abs=1e-9)
     assert res.feu == 3 * res.iterations
 
 
-def test_t9_start_noise():
-    al = ("0", "1", "2")
-    a0 = ("0", "2", "1")
-    z = np.asarray(simultaneous.start(a0, al, beta=6.0))
+def t9_start_noise(impl):
+    """U0 is the centred fuzzy trace; U1/U2 add seeded noise: same rng seed, same start."""
+    sim = impl.simultaneous
+    al, a0 = ("0", "1", "2"), ("0", "2", "1")
+    z = np.asarray(sim.start(a0, al, beta=6.0))
     np.testing.assert_array_equal(z, BF.centred_logits(a0, al, 6.0))
-    rng1, rng2 = np.random.default_rng(3), np.random.default_rng(3)
-    za = simultaneous.start(a0, al, beta=6.0, noise=1.0, rng=rng1)
-    zb = simultaneous.start(a0, al, beta=6.0, noise=1.0, rng=rng2)
+    za = sim.start(a0, al, beta=6.0, noise=1.0, rng=np.random.default_rng(3))
+    zb = sim.start(a0, al, beta=6.0, noise=1.0, rng=np.random.default_rng(3))
     np.testing.assert_array_equal(za, zb)
     assert not np.array_equal(za, z)
+
+
+CHECKS = {
+    "T9_ascent_sum_kl": (t9_ascent_sum_kl, ["step_cond_not_posterior"]),
+    "T9_two_doors": (t9_two_doors, ["step_cond_not_posterior", "descend_feu_two"]),
+    "T9_start_noise": (t9_start_noise, ["noise_ignored", "noise_unseeded"]),
+}
+
+test_real, test_reference_passes, test_mutant_fails = three_way(CHECKS, needs=("dp", "simultaneous"))

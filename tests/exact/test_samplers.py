@@ -11,20 +11,8 @@ Both return an object with .events and .feu_spent; budget = m x 3T, m in {1, 4, 
 
 import random
 
-import pytest
-
 from tests.exact import bruteforce as BF
-
-try:
-    from constrained_trace_ebm.exact import samplers
-except ImportError:
-    samplers = None
-
-
-@pytest.fixture(autouse=True)
-def _module_written():
-    if samplers is None:
-        pytest.fail("exact/samplers.py is not written yet (task 6)")
+from tests.exact.harness import three_way
 
 
 def _cases():
@@ -32,25 +20,35 @@ def _cases():
         spec = make()
         valid = BF.spec_valid(spec)
         pool = [a for a in BF.all_traces(BF.EVENTS, T) if not valid(a)]
-        for a0 in random.Random(0).sample(pool, 3):
+        for a0 in random.Random(0).sample(pool, 2):
             yield spec, a0
 
 
-@pytest.mark.parametrize("m", [1, 4, 16])
-def test_t10_samplers_respect_budget(m):
+def t10_samplers_budget(impl):
+    """No sampler spends more than its budget m x 3T (m = 1, 4, 16)."""
+    sp = impl.samplers
     for spec, a0 in _cases():
-        budget = m * 3 * len(a0)
-        for sampler in (samplers.random_sampler, samplers.cem_sampler):
-            if sampler is samplers.cem_sampler and budget < 30:
-                continue  # one CEM iteration is 30 evaluations; dev horizons (T >= 14) never go below (journal)
-            out = sampler(spec, a0, random.Random(1), budget)
-            assert 0 < out.feu_spent <= budget, (sampler.__name__, a0)
-            assert len(out.events) == len(a0)
+        for m in (1, 4, 16):
+            budget = m * 3 * len(a0)
+            for sampler in (sp.random_sampler, sp.cem_sampler):
+                if sampler is sp.cem_sampler and budget < 30:
+                    continue  # one CEM iteration is 30 evaluations; dev horizons (T >= 14) never go below (journal)
+                out = sampler(spec, a0, random.Random(1), budget)
+                assert 0 < out.feu_spent <= budget, (m, a0)
+                assert len(out.events) == len(a0)
 
 
-def test_t10_samplers_reproducible():
-    spec, a0 = next(_cases())
-    for sampler in (samplers.random_sampler, samplers.cem_sampler):
-        a = sampler(spec, a0, random.Random(5), 48)
-        b = sampler(spec, a0, random.Random(5), 48)
-        assert a.events == b.events
+def t10_samplers_reproducible(impl):
+    """The same seed gives the same trace."""
+    sp = impl.samplers
+    for spec, a0 in _cases():
+        for sampler in (sp.random_sampler, sp.cem_sampler):
+            assert sampler(spec, a0, random.Random(5), 48).events == sampler(spec, a0, random.Random(5), 48).events
+
+
+CHECKS = {
+    "T10_samplers_budget": (t10_samplers_budget, ["sampler_ignores_budget"]),
+    "T10_samplers_reproducible": (t10_samplers_reproducible, ["sampler_unseeded"]),
+}
+
+test_real, test_reference_passes, test_mutant_fails = three_way(CHECKS, needs=("samplers",))

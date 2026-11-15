@@ -17,59 +17,47 @@ from collections import Counter
 
 import pytest
 
-from constrained_trace_ebm.dataset import DEV, FIT, TEST_STRUCTURAL, load_corpus
-
-try:
-    from constrained_trace_ebm.exact import registry
-except ImportError:  # tests are written first: fail, never skip, until task 3 lands
-    registry = None
-
-# Building the dev repair registry takes about 30 s on the Mac.
-pytestmark = pytest.mark.slow
+from constrained_trace_ebm.dataset import FIT, TEST_STRUCTURAL
+from tests.exact import reference
+from tests.exact.harness import three_way
 
 
-@pytest.fixture(scope="module")
-def corpus():
-    if registry is None:
-        pytest.fail("exact/registry.py is not written yet (task 3)")
-    return load_corpus()
+
+def t12_guard(impl):
+    """test_structural (and fit) are refused by the guarded view, both accessors."""
+    view = impl.registry.guarded(reference.corpus())
+    for split in (TEST_STRUCTURAL, FIT):
+        for accessor in (view.pairs_for_split, view.pairs_for_tuning_split):
+            try:
+                accessor(split)
+            except Exception:
+                continue
+            raise AssertionError(f"{accessor.__name__}({split!r}) was not refused")
 
 
-@pytest.fixture(scope="module")
-def instances(corpus):
-    return registry.dev_registry(corpus)
-
-
-@pytest.fixture(scope="module")
-def sets(instances):
-    return registry.split(instances, registry.exploration_ids())
-
-
-@pytest.mark.parametrize("split", [TEST_STRUCTURAL, FIT])
-def test_guard_refuses_other_splits(corpus, split):
-    view = registry.guarded(corpus)
-    with pytest.raises(Exception):
-        view.pairs_for_split(split)
-    with pytest.raises(Exception):
-        view.pairs_for_tuning_split(split)
-
-
-def test_dev_registry_counts(instances):
+def t12_counts(impl):
+    """Dev registry 242/239/231 over 32 machines; 90 exploration ids (30 per d_opt);
+    confirmation 158/156/149 with no cell shared with the exploration."""
+    reg = impl.registry
+    instances = reg.dev_registry(reference.corpus())
     assert dict(Counter(i.d_opt for i in instances)) == {1: 242, 2: 239, 3: 231}
     assert len({i.fsm_hash for i in instances}) == 32
-
-
-def test_exploration_ids(instances):
-    ids = registry.exploration_ids()
+    ids = reg.exploration_ids()
     by_id = {i.instance_id: i for i in instances}
     assert len(ids) == 90 and set(ids) <= set(by_id)
     assert Counter(by_id[x].d_opt for x in ids) == {1: 30, 2: 30, 3: 30}
-
-
-def test_confirmation_counts_and_disjoint_cells(sets):
-    exploration, confirmation = sets
-    assert len(exploration) == 90
-    assert dict(Counter(i.d_opt for i in confirmation)) == {1: 158, 2: 156, 3: 149}
+    exploration, confirmation = reg.split(instances, ids)
     cells = lambda xs: {(i.spec_id, i.tier) for i in xs}
-    assert len(cells(exploration)) == 84
+    assert len(exploration) == 90 and len(cells(exploration)) == 84
+    assert dict(Counter(i.d_opt for i in confirmation)) == {1: 158, 2: 156, 3: 149}
     assert not cells(exploration) & cells(confirmation)
+
+
+CHECKS = {
+    "T12_guard": (t12_guard, ["guard_open"]),
+    "T12_counts": (t12_counts, ["split_drops_ids_only", "registry_drops_a_cell", "exploration_ids_truncated"]),
+}
+
+# Building the dev repair registry takes about 30 s on the Mac (cached once per run).
+test_real, test_reference_passes, test_mutant_fails = three_way(
+    CHECKS, needs=("registry",), marks=(pytest.mark.slow,))

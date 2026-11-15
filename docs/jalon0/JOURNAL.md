@@ -45,3 +45,19 @@ the fact.
   only when 3T >= 30, i.e. T >= 10. Dev horizons are 14, 22 and 30 (exploration
   set), so the case never occurs in the measurement; the tests use budgets of
   at least 30 for S2 and a T = 10 hand-built instance for `run.py`.
+
+## 2026-11-15 -- every test proved both ways (author's rule, project rule 31)
+
+- The author asked that every test show its normal case (it passes) and its
+  abnormal case (it fails), so that no test can silently let everything
+  through. `tests/exact/harness.py` runs each check three ways: on the real
+  module (red until written), on `reference.py` (correct brute-force
+  stand-ins: must pass) and on each mutant of `mutants.py` listed for that
+  check (one realistic defect each: must raise AssertionError, any other
+  exception does not count). A check with no mutant is refused at collection.
+- Count: 37 checks, 46 (check, mutant) pairs, 36 mutants; the 10 yardstick
+  tests of `test_bruteforce.py` have the same two-way form. All 37 reference
+  runs pass and all 46 mutants are rejected; the 37 real runs are red.
+- `reference.py` stand-ins for samplers, rock5_variants and run satisfy the
+  contract only (budget, seeds, judging); they do not implement the CEM or the
+  five switches, which is the modules' job.

@@ -16,18 +16,11 @@ Expected API:
 
 import random
 
-import pytest
-
 from constrained_trace_ebm import fsm as FS
 from constrained_trace_ebm import oracle
 from constrained_trace_ebm.search import min_hamming_repair
 from constrained_trace_ebm.synthesis import RepairInstance
-from tests.exact import bruteforce as BF
-
-try:
-    from constrained_trace_ebm.exact import run
-except ImportError:
-    run = None
+from tests.exact.harness import three_way
 
 PROTOCOL_ARMS = (
     ["R1", "R1*", "R2", "R3", "R4"]
@@ -35,56 +28,52 @@ PROTOCOL_ARMS = (
     + ["U0", "U1", "U2"]
     + [f"S{s}_m{m}" for s in (1, 2) for m in (1, 4, 16)]
 )
+_INSTANCE = {}
 
 
-@pytest.fixture(autouse=True)
-def _module_written():
-    if run is None:
-        pytest.fail("exact/run.py is not written yet (task 7)")
-
-
-@pytest.fixture(scope="module")
-def toy_instance():
+def _toy_instance():
     """A hand-built repair instance on handshake k=2 with d_opt = 2, at T = 10 so
     that every budget m x 3T is at least one CEM iteration (30 evaluations)."""
-    spec, T = FS.handshake(k=2), 10
-    rng = random.Random(0)
-    while True:
-        a0 = tuple(rng.choice(BF.EVENTS) for _ in range(T))
-        found = min_hamming_repair(spec, a0)
-        if found is not None and found[1] == 2:
-            break
-    inst = RepairInstance(
-        instance_id="toy:r2", spec_id="handshake_k2", fsm_hash="toy", near_cluster_id=0,
-        tier="toy", horizon=T, base_pair_hash="toy", start_events=a0, d_opt=2, optimal_repair=found[0],
-    )
-    return spec, inst
+    if not _INSTANCE:
+        spec, T = FS.handshake(k=2), 10
+        rng = random.Random(0)
+        while True:
+            a0 = tuple(rng.choice(FS.EVENTS) for _ in range(T))
+            found = min_hamming_repair(spec, a0)
+            if found is not None and found[1] == 2:
+                break
+        _INSTANCE["i"] = spec, RepairInstance(
+            instance_id="toy:r2", spec_id="handshake_k2", fsm_hash="toy", near_cluster_id=0,
+            tier="toy", horizon=T, base_pair_hash="toy", start_events=a0, d_opt=2, optimal_repair=found[0],
+        )
+    return _INSTANCE["i"]
 
 
-# ------------------------------------------------------------------ T13
-def test_t13_arm_lists():
-    assert list(run.ARMS) == PROTOCOL_ARMS
-    assert set(run.DETERMINISTIC_ARMS) == {"R1", "R1*", "R2", "R3", "R4", "G1", "G6", "U0"}
+def t13_arm_lists(impl):
+    """The 21 arms of the protocol, in order; the 8 deterministic ones."""
+    assert list(impl.run.ARMS) == PROTOCOL_ARMS
+    assert set(impl.run.DETERMINISTIC_ARMS) == {"R1", "R1*", "R2", "R3", "R4", "G1", "G6", "U0"}
 
 
-def test_t13_derived_seeds():
-    s = run.derive_seed("G0", "abc:r1", 0)
-    assert isinstance(s, int) and s == run.derive_seed("G0", "abc:r1", 0)
-    others = {run.derive_seed("G2", "abc:r1", 0), run.derive_seed("G0", "abd:r1", 0), run.derive_seed("G0", "abc:r1", 1)}
+def t13_derived_seeds(impl):
+    """A seed depends on (arm, instance, repetition), each of them, and on nothing else."""
+    ds = impl.run.derive_seed
+    s = ds("G0", "abc:r1", 0)
+    assert isinstance(s, int) and s == ds("G0", "abc:r1", 0)
+    others = {ds("G2", "abc:r1", 0), ds("G0", "abd:r1", 0), ds("G0", "abc:r1", 1)}
     assert s not in others and len(others) == 3
 
 
-def test_t13_deterministic_arms_repeat(toy_instance):
-    spec, inst = toy_instance
-    for arm in sorted(run.DETERMINISTIC_ARMS):
-        a = run.run_arm(arm, spec, inst, rep=0)
-        b = run.run_arm(arm, spec, inst, rep=1)
-        assert a["events"] == b["events"], arm
+def t13_deterministic_arms_repeat(impl):
+    """A deterministic arm returns the same trace at repetitions 0 and 1."""
+    spec, inst = _toy_instance()
+    for arm in sorted(impl.run.DETERMINISTIC_ARMS):
+        assert impl.run.run_arm(arm, spec, inst, rep=0)["events"] == impl.run.run_arm(arm, spec, inst, rep=1)["events"], arm
 
 
-# ------------------------------------------------------------------ T14
-def test_t14_every_output_goes_through_the_oracle(toy_instance, monkeypatch):
-    spec, inst = toy_instance
+def t14_every_output_judged(impl):
+    """P5: every arm's output goes through oracle.check, and 'valid' is the oracle's verdict."""
+    spec, inst = _toy_instance()
     real = oracle.check
     calls = []
 
@@ -92,10 +81,23 @@ def test_t14_every_output_goes_through_the_oracle(toy_instance, monkeypatch):
         calls.append(trace)
         return real(s, trace)
 
-    monkeypatch.setattr(oracle, "check", counting)
-    for arm in run.ARMS:
-        before = len(calls)
-        row = run.run_arm(arm, spec, inst, rep=0)
-        assert len(calls) > before, arm
-        assert row["valid"] == real(spec, calls[-1]).valid
-        assert tuple(calls[-1].events) == tuple(row["events"]), arm
+    oracle.check = counting
+    try:
+        for arm in impl.run.ARMS:
+            before = len(calls)
+            row = impl.run.run_arm(arm, spec, inst, rep=0)
+            assert len(calls) > before, arm
+            assert tuple(calls[-1].events) == tuple(row["events"]), arm
+            assert row["valid"] == real(spec, calls[-1]).valid, arm
+    finally:
+        oracle.check = real
+
+
+CHECKS = {
+    "T13_arm_lists": (t13_arm_lists, ["arm_list_missing_r1_star"]),
+    "T13_derived_seeds": (t13_derived_seeds, ["seed_ignores_rep"]),
+    "T13_deterministic_arms_repeat": (t13_deterministic_arms_repeat, ["deterministic_arm_uses_seed"]),
+    "T14_every_output_judged": (t14_every_output_judged, ["skips_oracle"]),
+}
+
+test_real, test_reference_passes, test_mutant_fails = three_way(CHECKS, needs=("run",))
