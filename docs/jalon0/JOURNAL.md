@@ -75,3 +75,32 @@ the fact.
   - registry      `7cc09aa0e410c1d2f57a6c51049b03672ad15fd6316fde43446e697061dc2149`
   - exploration   `c4c739e0bdb27ef065ba8374c5e458504ed09012f12cb92d2a516d8b61b75d7b`
   - confirmation  `ed84f4110d3260310a4e522f88ff1005207f9971e2ef1cd4c75fa7afd97cbee5`
+
+## 2026-11-15 -- task 4: exact dynamic programs (`exact/dp.py`)
+
+- One automaton type (time-indexed total transition table, a never-accepting
+  sink), two semirings: log (P_q(Sat), |Sat_T|, E_beta) and (min, count)
+  (d_opt, N_opt). Position-t tables come from forward-at-t and
+  backward-at-t+1, without an extra pass. `from_spec` reuses `soft.py`'s
+  transition tables, so the product automaton is the one L2 already uses.
+- T1, T2, T3, T5, T6 green on the real module (10 checks); reference passes,
+  mutants rejected.
+- Side check on the 90 exploration instances (not a test, no tuning): d_opt
+  equals the registry's measured d_opt, the registry's optimal repair is
+  accepted, acceptance of the start trace equals the oracle, and log P_q(Sat)
+  equals `soft.log_satisfaction` to 1e-9 on a random z, for 90/90. Largest
+  product automaton: 110 states; all tables of one instance in ~2 ms.
+
+## 2026-11-15 -- task 5: rounding and hard energies (`exact/rounding.py`, `exact/energies.py`)
+
+- Rounding: once positions < t are fixed the forward law sits on one state,
+  so P(Sat | a_t = x) is the original backward value at t + 1; one backward
+  pass serves all T rounds. Ties between mathematically equal scores (common
+  from the uniform law of R3/R4) go to the smallest event index, with a
+  relative tolerance of 1e-12 so that last-bit noise cannot break them.
+- `dp.dopt_table` now returns floats with inf (not None) on an empty Sat_T,
+  so that tables feed `greedy_descent` directly.
+- T4, T7, T8, T10 and T13 (rounding parts) green on the real modules (12
+  checks); with dp, 22 real checks green, references pass, mutants rejected.
+  No arm was run on corpus instances: the R1/R2/G0 numbers belong to the
+  pilot (task 7).
