@@ -162,3 +162,9 @@ results/synthesis.csv
 # a registry -- `results/synthesis.csv` is assembled from them after the
 # completeness audit, and they carry no provenance of their own.
 results/synthesis_shards/
+
+# Milestone 0 (docs/jalon0/): per-instance resume shards and the toy-machine
+# energy map are scratch; the aggregated per-arm CSVs in results/jalon0/ stay
+# committed.
+results/jalon0/shards/
+results/jalon0/carte/
