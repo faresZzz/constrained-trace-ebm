@@ -61,3 +61,17 @@ the fact.
 - `reference.py` stand-ins for samplers, rock5_variants and run satisfy the
   contract only (budget, seeds, judging); they do not implement the CEM or the
   five switches, which is the modules' job.
+
+## 2026-11-15 -- task 3: instance sets frozen (`exact/registry.py`, T12)
+
+- `exact/registry.py` written; T12 green on the real module (2 checks), the
+  reference passes and its 4 mutants are rejected.
+- Dev repair registry: 712 instances (242/239/231 at d_opt = 1, 2, 3) over 32
+  machines. Exploration: the 90 ids of `exploration_ids.txt`, 84 cells.
+  Confirmation: 463 instances (158/156/149), 158 cells, 32 machines, no cell
+  shared with the exploration.
+- SHA-256 of the sorted instance ids, newline-joined
+  (`registry.fingerprint`):
+  - registry      `7cc09aa0e410c1d2f57a6c51049b03672ad15fd6316fde43446e697061dc2149`
+  - exploration   `c4c739e0bdb27ef065ba8374c5e458504ed09012f12cb92d2a516d8b61b75d7b`
+  - confirmation  `ed84f4110d3260310a4e522f88ff1005207f9971e2ef1cd4c75fa7afd97cbee5`
