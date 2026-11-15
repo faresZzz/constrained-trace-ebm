@@ -145,3 +145,18 @@ the fact.
 - Next: the pilot (all arms on the 90 exploration traces, timed), daytime
   only and announced first; it must find fil B's R1 90/90, R2 8/90 at d_opt
   and G0 27/18/6.
+
+## 2026-11-15 23:15 UTC -- the three readings of task 6 confirmed by the author
+
+- G3 geometric anneal from 1 to 0.1, G2 check of the scored iterate (+1 FEU),
+  S2 seeding order (torch generator first, then the start): all three kept
+  as written. They are now part of the frozen settings of milestone 0.
+
+## 2026-11-15 23:20 UTC -- pilot launched (author's go, at night)
+
+- Timing of one run of each arm on the longest exploration trace (T = 30):
+  rounding arms and U arms under 0.05 s, gradient arms 0.06 to 1.3 s, S1/S2
+  at m = 16 about 2.3 s. Estimate for the pilot (random arms 3 times):
+  about 25 s per trace at T = 30, about 30 minutes in all.
+- `python -m constrained_trace_ebm.exact.run pilot`, log in
+  `results/jalon0/shards/pilot.log`.
