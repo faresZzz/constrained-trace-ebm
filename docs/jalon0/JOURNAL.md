@@ -28,3 +28,20 @@ the fact.
   `test_bruteforce.py` (10 pass: oracle = product automaton and brute P_q(Sat)
   = `soft.log_satisfaction` on the 10 368 traces of control E0; toy machine
   44/729), `test_registry.py` (T12, fails until `exact/registry.py`).
+
+## 2026-11-15 -- tests written before the code (protocol step "Tests d'abord")
+
+- `tests/exact/`: `test_dp.py` (T1, T2, T3, T5, T6), `test_rounding.py` (T4,
+  rounding parts of T10 and T13), `test_energies.py` (T7, T8),
+  `test_simultaneous.py` (T9), `test_samplers.py` (samplers part of T10),
+  `test_rock5_variants.py` (T11), `test_run.py` (T13, T14), `test_registry.py`
+  (T12). Each module docstring states the API the module must provide. All
+  fail until their module lands; `test_bruteforce.py` passes (the yardstick).
+- Small automata come from their Sat set (`dp.from_traces`, a trie), so the
+  counter-examples of milestone -1 (propositions 4.5, 5.5, 8.4) are tested as
+  stated.
+- Gap found, not filled: the protocol sets S2 (CEM) to `budget // 30`
+  iterations, at least 1, and T10 says no sampler exceeds its budget. Both hold
+  only when 3T >= 30, i.e. T >= 10. Dev horizons are 14, 22 and 30 (exploration
+  set), so the case never occurs in the measurement; the tests use budgets of
+  at least 30 for S2 and a T = 10 hand-built instance for `run.py`.

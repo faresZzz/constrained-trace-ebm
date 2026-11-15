@@ -104,3 +104,68 @@ def toy_valid(a):
                 if p >= TOY_K:
                     return False
     return True
+
+
+def toy_step(state, x):
+    """The toy machine as a stepper for E_conf: state (s, p), None = event refused."""
+    s, p = state
+    if s == "idle":
+        if x == "ack":
+            return None
+        return ("busy", 0) if x == "req" else state
+    if x == "req":
+        return None
+    if x == "ack":
+        return ("idle", None)
+    return None if p + 1 >= TOY_K else ("busy", p + 1)
+
+
+TOY_INITIAL = ("idle", None)
+
+
+# ------------------------------------------------- small automata given by their Sat set
+def random_sat_cases(k, seed=20261115, alphabet=("0", "1", "2"), T_range=(2, 4)):
+    """k random non-empty Sat sets: (alphabet, T, sat) with |Sat| between 1 and half the traces."""
+    import random
+
+    rng = random.Random(seed)
+    cases = []
+    for _ in range(k):
+        T = rng.randint(*T_range)
+        traces = all_traces(alphabet, T)
+        sat = sorted(rng.sample(traces, rng.randint(1, len(traces) // 2)))
+        cases.append((alphabet, T, sat))
+    return cases
+
+
+def centred_logits(a, alphabet, beta):
+    """Logit beta on the event taken, 0 elsewhere (the fuzzy trace centred on a)."""
+    return [[beta if x == e else 0.0 for x in alphabet] for e in a]
+
+
+def softmax_rows(z):
+    out = []
+    for row in z:
+        m = max(row)
+        w = [math.exp(v - m) for v in row]
+        s = sum(w)
+        out.append([v / s for v in w])
+    return out
+
+
+def posterior(q, sat, alphabet):
+    """mu_t(x) = P(a_t = x | Sat)."""
+    p = prob_sat(q, sat, alphabet)
+    return [
+        [sum(trace_prob(q, a, alphabet) for a in sat if a[t] == e) / p for e in alphabet]
+        for t in range(len(q))
+    ]
+
+
+def e_beta(a, sat, beta):
+    """E_beta(a) = -log sum_{a' in Sat} exp(-beta d(a, a'))."""
+    return -math.log(sum(math.exp(-beta * hamming(a, b)) for b in sat))
+
+
+def replace(a, t, x):
+    return a[:t] + (x,) + a[t + 1 :]
