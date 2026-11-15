@@ -125,3 +125,23 @@ the fact.
   3. S2 seeding: the passed `random.Random` draws the start (as arms.py's
      `random.Random(seed)`) after one 63-bit draw that seeds the torch
      generator of the population, so one rng replays the whole run.
+
+## 2026-11-16 -- task 7, first half: `exact/run.py` (the pilot is not run yet)
+
+- `run_arm` runs one of the 21 arms and judges its output with
+  `oracle.check` (P5); `run_pass` writes one shard per instance (atomic,
+  resumable) and one CSV per arm under `results/jalon0/<pass>/`.
+  `python -m constrained_trace_ebm.exact.run pilot|confirmation`.
+- Pilot seeds for G0: `fil_b_order` replays fil B's draw
+  (`random.Random(20261115).sample`, 30 per d_opt, in registry order); it
+  returns exactly the 90 ids of `exploration_ids.txt`, so G0 gets
+  `random.Random(k)` with fil B's k. The other random arms use the derived
+  SHA-256 seeds, as in the confirmation.
+- R3 takes its radius from `dp.dopt` (computed, not read from the registry;
+  the two agree 90/90 on the exploration set, task 4).
+- T13, T14 green. Whole `tests/exact` once: 130 passed (37 real checks, 37
+  reference runs, 56 mutant runs) in 84 s. Shard, resume and CSV paths
+  checked by hand on the T = 10 toy instance.
+- Next: the pilot (all arms on the 90 exploration traces, timed), daytime
+  only and announced first; it must find fil B's R1 90/90, R2 8/90 at d_opt
+  and G0 27/18/6.
