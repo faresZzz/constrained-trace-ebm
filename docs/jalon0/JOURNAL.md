@@ -160,3 +160,30 @@ the fact.
   about 25 s per trace at T = 30, about 30 minutes in all.
 - `python -m constrained_trace_ebm.exact.run pilot`, log in
   `results/jalon0/shards/pilot.log`.
+
+## 2026-11-16 ~00:10 UTC -- pilot on the 90 exploration traces
+
+- Run: 21 arms, 4 050 rows (random arms 3 times; pilot G0 once, with fil B's
+  `random.Random(k)`), about 38 minutes wall, 2 364 s inside the arms.
+  CSVs in `results/jalon0/pilot/` (one per arm); `results/` is ignored by
+  the repository's .gitignore, so they stay local for now (protocol says
+  aggregated CSVs are committed: to settle with the author).
+- Check against fil B (valid / at d_opt, d_opt = 1, 2, 3):
+  - R1: 30/30/30 valid, 30/30/30 at d_opt -- fil B 90/90 and 90/90. Found.
+  - G0: 27/18/6 valid -- fil B 27/18/6. Found, trace for trace seeds.
+  - R2: 90/90 valid, but 0/2/0 = 2/90 at d_opt -- fil B 8/90. NOT found.
+- Cause of the R2 gap (montage difference, found before any confirmation
+  run): ties. Along R2's path, 1 113 of 2 020 rounds have several events
+  with exactly the same P(Sat | a_t = x); a0's own event is among the tied
+  ones in 965 of them. `rounding.py` breaks ties toward the smallest event
+  index (as `reference.py` does); fil B's script computed the same score as
+  (q - grad) / q, whose float noise broke ties instead. Replaying fil B's
+  function here gives 8/90 again (mean 5.5 changed events); ours changes
+  10.8 events on average. Neither rule is in the protocol.
+- Measured on the exploration set only, with ties broken toward a0's event
+  (else the smallest index): R1 90/90 at d_opt (unchanged), R2 18/90 at
+  d_opt (4.1 changes on average), R4 76/90 at d_opt (was 43/90). Open
+  question to the author before the confirmation; nothing changed in code.
+- Time estimate for the confirmation (463 traces, every arm 3 times except
+  the 8 deterministic ones): about 27 s per trace, about 3.5 h in one
+  process; S1/S2 at m = 16 take 54 % of it. Under the protocol's 8 h limit.
