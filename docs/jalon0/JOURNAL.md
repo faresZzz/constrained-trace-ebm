@@ -204,3 +204,15 @@ the fact.
   and this tie rule. Confirmation launched at night with the author's go:
   `python -m constrained_trace_ebm.exact.run confirmation`, 463 traces,
   estimate about 3.5 h, log in `results/jalon0/shards/confirmation.log`.
+
+## 2026-11-16 ~12:50 CET -- confirmation pass done (463 traces)
+
+- Run: 21 arms on the 463 confirmation traces, 21 761 rows (deterministic
+  arms once, random arms 3 times). Interrupted once at 164/463 (the
+  launching session closed, 01:08 UTC); resumed detached (nohup +
+  caffeinate) from the shards at 08:45 UTC, no shard lost or redone. About
+  40 s per trace on a shared machine (pilot estimate 27 s).
+- Gate A0: R1 valid on 463/463 by the exact judge (100 %). Passed.
+- Raw rates per arm and d_opt are in `results/jalon0/confirmation/*.csv`.
+  No head figure is quoted from them: the protocol's numbers (A0-A3, the
+  F4 cause with its machine bootstrap) come from `analysis.py` (task 9).
