@@ -205,8 +205,25 @@ def standalone(html):
     assert 'Plotly.react' in t.scripts[1] and '"probe":1' in t.scripts[1]
 
 
+def map_labels_fit(html):
+    """Big map: 'req/ack/tick' tick labels and axis titles were clipped by the fixed 75 px margin."""
+    for axis in ("l.xaxis={title:'Derniers", "l.yaxis={title:'Premiers"):
+        start = html.index(axis)
+        assert 'automargin:true' in html[start:html.index('};', start)], axis
+
+
 def test_page_standalone():
     standalone(_carte.page('{"probe":1}'))
+
+
+def test_map_labels_fit():
+    map_labels_fit(_carte.page('{}'))
+
+
+def test_map_labels_clipped_fails():
+    clipped = _carte.page('{}').replace(',automargin:true}', '}')
+    with pytest.raises(AssertionError):
+        map_labels_fit(clipped)
 
 
 def test_page_cdn_fails():

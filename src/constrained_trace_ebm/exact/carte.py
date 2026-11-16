@@ -269,8 +269,8 @@ function drawMap(){
  document.getElementById('selection').textContent=`Départ : ${r.trace.join(' ')} · R1 : ${r.r1[k].length-1} changements · descente : ${gp.length-1} changements, ${R[gp.at(-1)].valid?'valide':'bloquée'}. β de R1 : ${b.toPrecision(4)}.`;
  }
  const l=layout(`${key}${key==='E_beta'?' · β = '+b.toPrecision(4):''}`);
- l.xaxis={title:'Derniers événements',tickvals:M.cols.map((_,i)=>i),ticktext:M.cols.map(a=>a.join('/')),tickangle:-90};
- l.yaxis={title:'Premiers événements',tickvals:M.rows.map((_,i)=>i),ticktext:M.rows.map(a=>a.join('/')),autorange:'reversed',scaleanchor:'x'};
+ l.xaxis={title:'Derniers événements',tickvals:M.cols.map((_,i)=>i),ticktext:M.cols.map(a=>a.join('/')),tickangle:-90,automargin:true};
+ l.yaxis={title:'Premiers événements',tickvals:M.rows.map((_,i)=>i),ticktext:M.rows.map(a=>a.join('/')),autorange:'reversed',scaleanchor:'x',automargin:true};
  Plotly.react('map',traces,l,opts).then(()=>{const el=document.getElementById('map');el.removeAllListeners('plotly_click');el.on('plotly_click',e=>{const i=e.points[0].customdata;if(Number.isInteger(i)){selected=i;drawMap()}})});
 }
 function drawCube(k){
