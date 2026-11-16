@@ -115,6 +115,17 @@ def t13_rounding_deterministic(impl):
         assert impl.rounding.round_p(A, a0).events == impl.rounding.round_p(A, a0).events
 
 
+def t4_ties_keep_a0(impl):
+    """Ties keep a0's event (author, 16/11). Sat = traces ending in 0, a0 = 211: the
+    first two rounds are exact ties, so R2 and R4 return 210, one change (d_opt)."""
+    al = ("0", "1", "2")
+    sat = [a for a in BF.all_traces(al, 3) if a[-1] == "0"]
+    A = impl.dp.from_traces(sat, al)
+    a0 = tuple("211")
+    assert tuple(impl.rounding.round_p(A, a0).events) == tuple("210")
+    assert tuple(impl.rounding.round_counter(A, a0, 3).events) == tuple("210")
+
+
 CHECKS = {
     "T4_r1_valid": (t4_r1_valid, ["forget_last_position"]),
     "T4_r2_monotone": (t4_r2_monotone, ["forget_last_position", "p_history_missing_start"]),
@@ -123,6 +134,7 @@ CHECKS = {
     "T4_r4_radius": (t4_r4_radius, ["counter_ignored"]),
     "T4_counterexample": (t4_counterexample, ["mu_is_p", "p_is_mu"]),
     "T10_rounding_feu": (t10_rounding_feu, ["feu_two_per_round"]),
+    "T4_ties_keep_a0": (t4_ties_keep_a0, ["ties_smallest_index"]),
     "T13_rounding_deterministic": (t13_rounding_deterministic, ["alternating_order"]),
 }
 

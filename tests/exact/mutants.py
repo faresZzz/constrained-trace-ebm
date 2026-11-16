@@ -111,6 +111,18 @@ def _counter_ignored():
     return _with("rounding", round_counter=g)
 
 
+def _ties_smallest_index():
+    """Ties go to the smallest event index even when a0's own event is tied (the rule before 16/11)."""
+    n = lambda A: len(A.alphabet)
+    return _with(
+        "rounding",
+        round_mu=lambda A, a0, beta=6.0: R._round(A, R._q(BF.centred_logits(a0, A.alphabet, beta)), "mu"),
+        round_p=lambda A, a0, beta=6.0: R._round(A, R._q(BF.centred_logits(a0, A.alphabet, beta)), "p"),
+        round_counter=lambda A, a0, r: R._round(R.counter(A, a0, r), [[1.0 / n(A)] * n(A)] * A.T, "p",
+                                                cost_factor=r + 2),
+    )
+
+
 def _feu_two_per_round():
     """FEU counted 2 per round (the backward pass charged 1)."""
     def g(A, a0, beta=6.0):

@@ -90,8 +90,9 @@ dp = SimpleNamespace(
 # ------------------------------------------------------------------ rounding
 
 
-def _round(A, q, rule, cost_factor=1):
-    """Fix positions left to right; rule 'mu' scores q_t(x) P(Sat|a_t=x), 'p' scores P(Sat|a_t=x)."""
+def _round(A, q, rule, cost_factor=1, a0=None):
+    """Fix positions left to right; rule 'mu' scores q_t(x) P(Sat|a_t=x), 'p' scores P(Sat|a_t=x).
+    Ties keep a0's event when it is among them, else the smallest index (author, 16/11)."""
     q = [list(row) for row in q]
     hist = [BF.prob_sat(q, A.sat, A.alphabet)]
     dead = None
@@ -99,7 +100,8 @@ def _round(A, q, rule, cost_factor=1):
         cond = [sum(math.prod(q[s][A.alphabet.index(b[s])] for s in range(A.T) if s != t)
                     for b in A.sat if b[t] == e) for e in A.alphabet]  # P(Sat | a_t = x), division-free
         score = [qx * c for qx, c in zip(q[t], cond)] if rule == "mu" else cond
-        x = max(range(len(score)), key=lambda i: (score[i], -i))
+        keep = A.alphabet.index(a0[t]) if a0 is not None else None
+        x = max(range(len(score)), key=lambda i: (score[i], i == keep, -i))
         if dead is None and hist[-1] > 0 and cond[x] == 0:
             dead = t
         q[t] = [1.0 if i == x else 0.0 for i in range(len(score))]
@@ -109,16 +111,16 @@ def _round(A, q, rule, cost_factor=1):
 
 
 def round_mu(A, a0, beta=6.0):
-    return _round(A, _q(BF.centred_logits(a0, A.alphabet, beta)), "mu")
+    return _round(A, _q(BF.centred_logits(a0, A.alphabet, beta)), "mu", a0=a0)
 
 
 def round_p(A, a0, beta=6.0):
-    return _round(A, _q(BF.centred_logits(a0, A.alphabet, beta)), "p")
+    return _round(A, _q(BF.centred_logits(a0, A.alphabet, beta)), "p", a0=a0)
 
 
 def round_counter(A, a0, r):
     n = len(A.alphabet)
-    return _round(counter(A, a0, r), [[1.0 / n] * n for _ in range(A.T)], "p", cost_factor=r + 2)
+    return _round(counter(A, a0, r), [[1.0 / n] * n for _ in range(A.T)], "p", cost_factor=r + 2, a0=a0)
 
 
 def beta_star(A):

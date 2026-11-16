@@ -187,3 +187,20 @@ the fact.
 - Time estimate for the confirmation (463 traces, every arm 3 times except
   the 8 deterministic ones): about 27 s per trace, about 3.5 h in one
   process; S1/S2 at m = 16 take 54 % of it. Under the protocol's 8 h limit.
+
+## 2026-11-16 ~00:15 UTC -- tie rule chosen by the author; confirmation launched
+
+- The author chose (00:05 UTC): in the rounding arms, ties keep a0's event
+  when it is among them, else the smallest index. `rounding.py` and
+  `reference.py` changed accordingly; new check `T4_ties_keep_a0` (Sat =
+  traces ending in 0, a0 = 211: R2 and R4 must return 210), proved both ways
+  with the mutant `ties_smallest_index` (the former rule).
+- Pilot R arms rerun with the rule (shards and CSVs rewritten, other arms
+  untouched): R1 90/90 and 90/90 at d_opt, R1* 90/90 and 90/90, R2 90/90
+  and 18/90, R3 90/90 and 90/90, R4 90/90 and 76/90. fil B's 8/90 for R2 is
+  not expected any more: it came from float noise breaking the same ties
+  (see the pilot entry). The other pilot checks (R1, G0) stand.
+- Settings frozen for the confirmation: G2, G3, S2 readings (15/11 23:15)
+  and this tie rule. Confirmation launched at night with the author's go:
+  `python -m constrained_trace_ebm.exact.run confirmation`, 463 traces,
+  estimate about 3.5 h, log in `results/jalon0/shards/confirmation.log`.
