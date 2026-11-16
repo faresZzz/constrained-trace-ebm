@@ -271,8 +271,40 @@ def run_arm(arm, spec, inst, rep=0):
     return {"arm": arm, "events": events, "valid": verdict.valid, "feu": 0}
 
 
+RUN_ENERGIES = ("E_conf", "d_opt", "E_b0.5", "E_b1", "E_b2", "E_b6", "E_bstar")
+
+
+def instance_facts(spec, inst):
+    A = from_spec(spec, inst.horizon)
+    d, n = dopt(A, tuple(inst.start_events))
+    return {"instance_id": inst.instance_id, "spec_id": inst.spec_id, "fsm_hash": inst.fsm_hash,
+            "tier": inst.tier, "horizon": inst.horizon, "d_opt": d, "n_opt": n, "log_sat": log_sat_size(A)}
+
+
+def energy_rows(spec, inst):
+    a0 = tuple(inst.start_events)
+    A = from_spec(spec, len(a0))
+    stepper = spec_stepper(spec)
+    betas = {"E_b0.5": 0.5, "E_b1": 1.0, "E_b2": 2.0, "E_b6": 6.0, "E_bstar": beta_star(A)}
+    rows = []
+    for name in RUN_ENERGIES:
+        if name == "E_conf":
+            fn = lambda a: e_conf_table(stepper, a, A.alphabet)  # noqa: E731
+        elif name == "d_opt":
+            fn = lambda a: dopt_table(A, a)  # noqa: E731
+        else:
+            fn = lambda a, b=betas[name]: e_beta_table(A, a, b)  # noqa: E731
+        desc = greedy_descent(fn, a0, A.alphabet, A.accepts)
+        end = desc.path[-1]
+        rows.append({"energy": name, "instance_id": inst.instance_id, "d_opt": inst.d_opt,
+                     "outcome": desc.outcome, "steps": len(desc.path) - 1, "hamming": BF.hamming(a0, end),
+                     "valid": oracle.check(spec, FS.Trace(events=end)).valid})
+    return rows
+
+
 run = SimpleNamespace(MASTER_SEED=MASTER_SEED, ARMS=RUN_ARMS, DETERMINISTIC_ARMS=DETERMINISTIC_ARMS,
-                      derive_seed=derive_seed, run_arm=run_arm)
+                      derive_seed=derive_seed, run_arm=run_arm, ENERGIES=RUN_ENERGIES,
+                      instance_facts=instance_facts, energy_rows=energy_rows)
 
 # ------------------------------------------------------------------ registry (the intended implementation)
 
@@ -334,5 +366,104 @@ def split(instances, ids):
 registry = SimpleNamespace(guarded=guarded, dev_registry=dev_registry, exploration_ids=exploration_ids,
                            split=split)
 
+# ------------------------------------------------------------------ analysis (naive loops)
+
+
+def trace_metrics(rows, d_opt):
+    n = len(rows)
+    ok = [r for r in rows if r["valid"]]
+    return {"success": len(ok) / n, "optimal": sum(r["hamming"] == d_opt for r in ok) / n,
+            "extra": (sum(r["hamming"] - d_opt for r in ok) / len(ok)) if ok else float("nan"),
+            "feu": sum(r["feu"] for r in rows) / n, "seconds": sum(r["seconds"] for r in rows) / n}
+
+
+class ClusterBoot:
+    """Each draw is an explicit list of trace indices: every drawn cluster brings all its traces."""
+
+    def __init__(self, labels, B=10_000, seed=20261115):
+        labels = list(labels)
+        names = sorted(set(labels))
+        members = {c: [i for i, x in enumerate(labels) if x == c] for c in names}
+        rng = np.random.default_rng(seed)
+        self.samples = [list(range(len(labels)))]
+        for _ in range(B):
+            picks = rng.integers(0, len(names), size=len(names))
+            self.samples.append([i for k in picks for i in members[names[k]]])
+        self.n = len(labels)
+
+    def mean(self, v, mask=None):
+        out = []
+        for sample in self.samples:
+            xs = [v[i] for i in sample if (mask is None or mask[i]) and not math.isnan(v[i])]
+            out.append(sum(xs) / len(xs) if xs else float("nan"))
+        return np.array(out)
+
+    def count(self, mask):
+        return np.array([sum(1 for i in sample if mask[i]) for sample in self.samples], dtype=float)
+
+    def trace_weights(self):
+        W = np.zeros((len(self.samples), self.n))
+        for b, sample in enumerate(self.samples):
+            for i in sample:
+                W[b, i] += 1
+        return W
+
+
+def interval(arr):
+    draws = [x for x in arr[1:] if not math.isnan(x)]
+    lo, hi = np.percentile(draws, [2.5, 97.5])
+    return float(arr[0]), float(lo), float(hi), len(arr) - 1 - len(draws)
+
+
+def reading(obs, lo, hi, sign):
+    a, b = sorted((sign * lo, sign * hi))
+    return "confirmed" if a > 1e-12 else ("contradicted" if b < -1e-12 else "undecided")
+
+
+def kept_strata(counts, minimum=20):
+    return [d for d in sorted(counts) if min(counts[d]) >= minimum]
+
+
+def stratified_diff(boot, y, group, stratum, strata):
+    y, group, stratum = list(y), list(group), list(stratum)
+    total = np.zeros(len(boot.samples))
+    n_all = sum(boot.count([s == d for s in stratum]) for d in strata)
+    for d in strata:
+        g = boot.mean(y, [s == d and x for s, x in zip(stratum, group)])
+        o = boot.mean(y, [s == d and not x for s, x in zip(stratum, group)])
+        total = total + boot.count([s == d for s in stratum]) / n_all * (g - o)
+    return total
+
+
+def logit_fit(y, X, w, iters=200):
+    """Plain Newton on the weighted binomial log-likelihood, written out term by term."""
+    beta = np.zeros(len(X[0]))
+    for _ in range(iters):
+        grad = np.zeros_like(beta)
+        H = np.zeros((len(beta), len(beta)))
+        for yi, xi, wi in zip(y, np.asarray(X, float), w):
+            p = 1 / (1 + math.exp(-float(xi @ beta)))
+            grad += wi * (yi - p) * xi
+            H += wi * p * (1 - p) * np.outer(xi, xi)
+        beta = beta + np.linalg.solve(H, grad)
+    return beta
+
+
+def share(gk, g0, r4):
+    return (np.asarray(gk) - np.asarray(g0)) / (np.asarray(r4) - np.asarray(g0))
+
+
+def cost_ratio(target, rates):
+    reached = [m for m in sorted(rates) if rates[m] >= target]
+    return reached[0] if reached else f">{max(rates)}"
+
+
+analysis = SimpleNamespace(trace_metrics=trace_metrics, ClusterBoot=ClusterBoot, interval=interval, reading=reading,
+                           kept_strata=kept_strata, stratified_diff=stratified_diff, logit_fit=logit_fit,
+                           share=share, cost_ratio=cost_ratio)
+
+from tests.exact.reference_carte import carte  # noqa: E402  (written apart, task 8)
+
 REFERENCE = SimpleNamespace(dp=dp, rounding=rounding, energies=energies, simultaneous=simultaneous,
+                            analysis=analysis, carte=carte,
                             samplers=samplers, rock5_variants=rock5_variants, run=run, registry=registry)

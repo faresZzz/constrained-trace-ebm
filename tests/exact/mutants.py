@@ -256,6 +256,128 @@ def _skips_oracle():
     return _with("run", run_arm=run_arm)
 
 
+def _energy_steps_off_by_one():
+    """Descent length counted as len(path), a0 included."""
+    def energy_rows(spec, inst):
+        return [{**r, "steps": r["steps"] + 1} for r in R.energy_rows(spec, inst)]
+    return _with("run", energy_rows=energy_rows)
+
+
+def _energy_dopt_is_e_conf():
+    """The d_opt row runs on the E_conf table (a key mix-up in the table dict)."""
+    def energy_rows(spec, inst):
+        rows = R.energy_rows(spec, inst)
+        conf = next(r for r in rows if r["energy"] == "E_conf")
+        return [{**conf, "energy": "d_opt"} if r["energy"] == "d_opt" else r for r in rows]
+    return _with("run", energy_rows=energy_rows)
+
+
+def _facts_nopt_one():
+    """N_opt reported as 1 (the min kept, the count lost)."""
+    def instance_facts(spec, inst):
+        return {**R.instance_facts(spec, inst), "n_opt": 1}
+    return _with("run", instance_facts=instance_facts)
+
+
+def _facts_machine_is_spec():
+    """The bootstrap unit taken from spec_id instead of fsm_hash."""
+    def instance_facts(spec, inst):
+        f = R.instance_facts(spec, inst)
+        return {**f, "fsm_hash": f["spec_id"]}
+    return _with("run", instance_facts=instance_facts)
+
+
+# ------------------------------------------------------------------ analysis
+def _optimal_ignores_validity():
+    """Optimality read from the distance alone: an invalid trace at d_opt counts."""
+    def trace_metrics(rows, d_opt):
+        m = R.trace_metrics(rows, d_opt)
+        return {**m, "optimal": sum(r["hamming"] == d_opt for r in rows) / len(rows)}
+    return _with("analysis", trace_metrics=trace_metrics)
+
+
+def _boot_by_trace():
+    """The bootstrap resamples traces, not machines (the chained traces look independent)."""
+    class ByTrace(R.ClusterBoot):
+        def __init__(self, labels, B=10_000, seed=20261115):
+            super().__init__(range(len(list(labels))), B, seed)
+    return _with("analysis", ClusterBoot=ByTrace)
+
+
+def _boot_unpaired():
+    """Each arm gets its own draws: the comparison is no longer paired."""
+    class Unpaired(R.ClusterBoot):
+        def __init__(self, labels, B=10_000, seed=20261115):
+            self._args, self._calls = (list(labels), B, seed), 0
+            super().__init__(labels, B, seed)
+
+        def mean(self, v, mask=None):
+            self._calls += 1
+            labels, B, seed = self._args
+            return R.ClusterBoot(labels, B, seed + self._calls).mean(v, mask)
+    return _with("analysis", ClusterBoot=Unpaired)
+
+
+def _reading_no_tolerance():
+    """A bound of 3e-17 (float noise) read as excluding zero."""
+    def reading(obs, lo, hi, sign):
+        a, b = sorted((sign * lo, sign * hi))
+        return "confirmed" if a > 0 else ("contradicted" if b < 0 else "undecided")
+    return _with("analysis", reading=reading)
+
+
+def _reading_ignores_sign():
+    """The predicted direction is forgotten: any interval above zero is 'confirmed'."""
+    def reading(obs, lo, hi, sign):
+        return R.reading(obs, lo, hi, +1)
+    return _with("analysis", reading=reading)
+
+
+def _guard_needs_more_than_20():
+    """'fewer than 20' coded as 'at most 20': a group of exactly 20 is dropped."""
+    def kept_strata(counts, minimum=20):
+        return R.kept_strata(counts, minimum + 1)
+    return _with("analysis", kept_strata=kept_strata)
+
+
+def _strata_unweighted():
+    """d_opt strata averaged with equal weights instead of n_d / n."""
+    def stratified_diff(boot, y, group, stratum, strata):
+        parts = [R.stratified_diff(boot, y, group, stratum, [d]) for d in strata]
+        return sum(parts) / len(parts)
+    return _with("analysis", stratified_diff=stratified_diff)
+
+
+def _logit_ignores_weights():
+    """The bootstrap weights are dropped from the fit (every draw refits the observed sample)."""
+    def logit_fit(y, X, w, *args, **kw):
+        return R.logit_fit(y, X, np.ones(len(y)))
+    return _with("analysis", logit_fit=logit_fit)
+
+
+def _logit_is_linear():
+    """Least squares on y instead of the logistic model."""
+    def logit_fit(y, X, w, *args, **kw):
+        sw = np.sqrt(np.asarray(w, float))
+        return np.linalg.lstsq(np.asarray(X, float) * sw[:, None], np.asarray(y, float) * sw, rcond=None)[0]
+    return _with("analysis", logit_fit=logit_fit)
+
+
+def _share_over_r4():
+    """The gap forgotten: (Gk - G0) / R4."""
+    def share(gk, g0, r4):
+        return (np.asarray(gk) - np.asarray(g0)) / np.asarray(r4)
+    return _with("analysis", share=share)
+
+
+def _cost_largest_m():
+    """The largest budget reaching the target instead of the smallest."""
+    def cost_ratio(target, rates):
+        reached = [m for m in sorted(rates) if rates[m] >= target]
+        return reached[-1] if reached else f">{max(rates)}"
+    return _with("analysis", cost_ratio=cost_ratio)
+
+
 # ------------------------------------------------------------------ registry
 def _guard_open():
     """The guard refuses nothing (it answers an empty tuple without reading the split)."""
@@ -290,3 +412,7 @@ def _exploration_ids_truncated():
 
 MUTANTS = {name[1:]: fn for name, fn in globals().items() if name.startswith("_") and callable(fn)
            and name not in ("_with",)}
+
+from tests.exact.mutants_carte import MUTANTS_CARTE  # noqa: E402  (written apart, task 8)
+
+MUTANTS.update(MUTANTS_CARTE)

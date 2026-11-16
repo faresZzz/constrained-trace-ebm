@@ -1,0 +1,3529 @@
+{
+ "machine": {
+  "A0": {
+   "1": {
+    "R1_optimal": 1.0,
+    "R1_valid": 1.0,
+    "R1star_optimal": 1.0,
+    "R2_extra_share_positive": 0.7333333333333333,
+    "R2_optimal": 0.26666666666666666,
+    "R3_optimal": 1.0,
+    "R4_optimal": 0.6666666666666666,
+    "dopt_descent_exact_steps": true,
+    "dopt_descent_valley": 0.0,
+    "first_dead_end_any": 0.0
+   },
+   "2": {
+    "R1_optimal": 1.0,
+    "R1_valid": 1.0,
+    "R1star_optimal": 1.0,
+    "R2_extra_share_positive": 0.7666666666666667,
+    "R2_optimal": 0.23333333333333334,
+    "R3_optimal": 1.0,
+    "R4_optimal": 0.8666666666666667,
+    "dopt_descent_exact_steps": true,
+    "dopt_descent_valley": 0.0,
+    "first_dead_end_any": 0.0
+   },
+   "3": {
+    "R1_optimal": 1.0,
+    "R1_valid": 1.0,
+    "R1star_optimal": 1.0,
+    "R2_extra_share_positive": 0.9,
+    "R2_optimal": 0.1,
+    "R3_optimal": 1.0,
+    "R4_optimal": 1.0,
+    "dopt_descent_exact_steps": true,
+    "dopt_descent_valley": 0.0,
+    "first_dead_end_any": 0.0
+   }
+  },
+  "A1": {
+   "adjusted_log_sat_horizon": {
+    "hi": 1.4132924909464704,
+    "lo": -0.28541074862278165,
+    "observed": 0.39575688566112216,
+    "reading": "undecided",
+    "undefined_draws": 40
+   },
+   "diff_d2": {
+    "hi": 0.6190476190476191,
+    "lo": 0.2631578947368421,
+    "observed": 0.4444444444444444,
+    "undefined_draws": 1287
+   },
+   "diff_d3": {
+    "hi": 0.42307692307692313,
+    "lo": -0.2857142857142857,
+    "observed": 0.0,
+    "undefined_draws": 51
+   },
+   "estimator": "logistic slope of failure on log N_opt, d_opt fixed effect (guard: no stratum kept)",
+   "group_sizes": {
+    "2": {
+     "multi": 27,
+     "single": 3
+    },
+    "3": {
+     "multi": 25,
+     "single": 5
+    }
+   },
+   "head": {
+    "hi": 1.126323868544429,
+    "lo": 0.023604300246350973,
+    "observed": 0.457993230137356,
+    "reading": "confirmed",
+    "undefined_draws": 40
+   },
+   "kept_strata": []
+  },
+  "A2": {
+   "1": {
+    "R1_minus_best_m1": {
+     "hi": 0.4761904761904763,
+     "lo": 0.2098765432098766,
+     "observed": 0.34444444444444455,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m16": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "observed": 0.0,
+     "reading": "undecided",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m4": {
+     "hi": 0.1441516516516516,
+     "lo": 0.022222222222222254,
+     "observed": 0.07777777777777783,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "cost_ratio_feu": {
+     "S1": 16,
+     "S2": ">16"
+    },
+    "seconds_ratio_vs_R1": {
+     "S1_m1": 119.1932247704763,
+     "S1_m16": 1812.8836563849636,
+     "S1_m4": 452.8932798830881,
+     "S2_m1": 115.2718762741481,
+     "S2_m16": 1965.7721009520496,
+     "S2_m4": 527.4497710912666
+    }
+   },
+   "2": {
+    "R1_minus_best_m1": {
+     "hi": 0.9888888888888889,
+     "lo": 0.8333333333333334,
+     "observed": 0.9222222222222223,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m16": {
+     "hi": 0.6521890096618356,
+     "lo": 0.35482190860215057,
+     "observed": 0.5222222222222223,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m4": {
+     "hi": 0.8390804597701149,
+     "lo": 0.5238095238095238,
+     "observed": 0.7,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "cost_ratio_feu": {
+     "S1": ">16",
+     "S2": ">16"
+    },
+    "seconds_ratio_vs_R1": {
+     "S1_m1": 161.90746405691365,
+     "S1_m16": 2154.1036221020004,
+     "S1_m4": 576.0570941578427,
+     "S2_m1": 122.78013812747284,
+     "S2_m16": 2379.254156443103,
+     "S2_m4": 556.9845769839293
+    }
+   },
+   "3": {
+    "R1_minus_best_m1": {
+     "hi": 1.0,
+     "lo": 1.0,
+     "observed": 1.0,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m16": {
+     "hi": 0.9761904761904762,
+     "lo": 0.8214285714285714,
+     "observed": 0.9222222222222223,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m4": {
+     "hi": 1.0,
+     "lo": 0.9382716049382716,
+     "observed": 0.9777777777777777,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "cost_ratio_feu": {
+     "S1": ">16",
+     "S2": ">16"
+    },
+    "seconds_ratio_vs_R1": {
+     "S1_m1": 203.25336461679157,
+     "S1_m16": 3009.266259309729,
+     "S1_m4": 780.4045777559243,
+     "S2_m1": 178.9075741645298,
+     "S2_m16": 3227.539868115585,
+     "S2_m4": 722.6187835023503
+    }
+   }
+  },
+  "A3": {
+   "E_conf_minus_d_opt_valley": {
+    "hi": 0.07368421052631578,
+    "lo": 0.0,
+    "observed": 0.03333333333333333,
+    "reading": "undecided",
+    "undefined_draws": 0
+   },
+   "out_of_steps_by_energy": {
+    "E_b0.5": 0.044444444444444446,
+    "E_b1": 0.011111111111111112,
+    "E_b2": 0.0,
+    "E_b6": 0.0,
+    "E_bstar": 0.0,
+    "E_conf": 0.0,
+    "d_opt": 0.0
+   },
+   "valley_by_energy": {
+    "E_b0.5": {
+     "1": 0.1,
+     "2": 0.1,
+     "3": 0.0
+    },
+    "E_b1": {
+     "1": 0.03333333333333333,
+     "2": 0.03333333333333333,
+     "3": 0.03333333333333333
+    },
+    "E_b2": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.03333333333333333
+    },
+    "E_b6": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0
+    },
+    "E_bstar": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0
+    },
+    "E_conf": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.1
+    },
+    "d_opt": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0
+    }
+   },
+   "valley_pooled": {
+    "E_b0.5": {
+     "hi": 0.125,
+     "lo": 0.013513513513513514,
+     "observed": 0.06666666666666667,
+     "undefined_draws": 0
+    },
+    "E_b1": {
+     "hi": 0.07216494845360824,
+     "lo": 0.0,
+     "observed": 0.03333333333333333,
+     "undefined_draws": 0
+    },
+    "E_b2": {
+     "hi": 0.03571428571428571,
+     "lo": 0.0,
+     "observed": 0.011111111111111112,
+     "undefined_draws": 0
+    },
+    "E_b6": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "observed": 0.0,
+     "undefined_draws": 0
+    },
+    "E_bstar": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "observed": 0.0,
+     "undefined_draws": 0
+    },
+    "E_conf": {
+     "hi": 0.07368421052631578,
+     "lo": 0.0,
+     "observed": 0.03333333333333333,
+     "undefined_draws": 0
+    },
+    "d_opt": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "observed": 0.0,
+     "undefined_draws": 0
+    }
+   }
+  },
+  "F4": {
+   "G1": {
+    "paired_diff": {
+     "hi": 0.7333333333333334,
+     "lo": 0.3102785145888594,
+     "observed": 0.5333333333333332,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.2,
+      "lo": -0.0625504032258064,
+      "observed": 0.06666666666666667,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.5715178571428559,
+      "lo": 0.2,
+      "observed": 0.36666666666666664,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.7333333333333333,
+      "lo": 0.31027851458885947,
+      "observed": 0.5333333333333333,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 0.8636363636363635,
+     "lo": 0.42105263157894735,
+     "observed": 0.6666666666666665,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    }
+   },
+   "G2": {
+    "paired_diff": {
+     "hi": 0.22222222222222218,
+     "lo": -0.07017543859649117,
+     "observed": 0.08888888888888885,
+     "reading": "undecided",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.08641975308641975,
+      "lo": -0.12,
+      "observed": -0.022222222222222233,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.18888888888888886,
+      "lo": -0.16161616161616166,
+      "observed": 0.022222222222222185,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.2222222222222222,
+      "lo": -0.07017543859649122,
+      "observed": 0.08888888888888888,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 0.24999999999999994,
+     "lo": -0.1025641025641026,
+     "observed": 0.11111111111111106,
+     "reading": "undecided",
+     "undefined_draws": 0
+    }
+   },
+   "G3": {
+    "paired_diff": {
+     "hi": 0.26666666666666666,
+     "lo": -0.06172839506172839,
+     "observed": 0.11111111111111105,
+     "reading": "undecided",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.03225806451612902,
+      "lo": -0.23333333333333334,
+      "observed": -0.1,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.14708605664487975,
+      "lo": -0.28395061728395066,
+      "observed": -0.055555555555555594,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.26666666666666666,
+      "lo": -0.061728395061728406,
+      "observed": 0.1111111111111111,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 0.30303030303030304,
+     "lo": -0.08888888888888893,
+     "observed": 0.1388888888888888,
+     "reading": "undecided",
+     "undefined_draws": 0
+    }
+   },
+   "G4": {
+    "paired_diff": {
+     "hi": 0.3020833333333333,
+     "lo": -0.015169552669552692,
+     "observed": 0.14444444444444438,
+     "reading": "undecided",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.11459231321839067,
+      "lo": -0.10101010101010101,
+      "observed": -7.401486830834377e-18,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.25925925925925924,
+      "lo": -0.1354263117283951,
+      "observed": 0.06666666666666664,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.3020833333333333,
+      "lo": -0.015169552669552661,
+      "observed": 0.14444444444444443,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 0.34920634920634913,
+     "lo": -0.023809523809523805,
+     "observed": 0.18055555555555547,
+     "reading": "undecided",
+     "undefined_draws": 0
+    }
+   },
+   "G5": {
+    "paired_diff": {
+     "hi": 0.5,
+     "lo": 0.1746031746031746,
+     "observed": 0.3444444444444444,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.1935483870967742,
+      "lo": -0.03921568627450981,
+      "observed": 0.06666666666666665,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.2933333333333333,
+      "lo": -0.04761904761904763,
+      "observed": 0.12222222222222222,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.5,
+      "lo": 0.17460317460317457,
+      "observed": 0.3444444444444444,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 0.5833333333333333,
+     "lo": 0.24999999999999986,
+     "observed": 0.43055555555555547,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    }
+   },
+   "G6": {
+    "paired_diff": {
+     "hi": 0.8571428571428571,
+     "lo": 0.5294117647058824,
+     "observed": 0.7,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.21875,
+      "lo": 0.0,
+      "observed": 0.1,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.5715178571428559,
+      "lo": 0.2,
+      "observed": 0.36666666666666664,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.8571428571428571,
+      "lo": 0.5294117647058824,
+      "observed": 0.7,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 1.0,
+     "lo": 0.7333333333333333,
+     "observed": 0.8749999999999999,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    }
+   },
+   "U0_minus_U2_not_success": {
+    "hi": 0.11403508771929824,
+    "lo": 0.006408730158730156,
+    "observed": 0.055555555555555546,
+    "undefined_draws": 0
+   },
+   "U0_minus_U2_saddle": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "observed": 0.0,
+    "reading": "undecided",
+    "undefined_draws": 0
+   },
+   "U_outcomes": {
+    "U0": {
+     "saddle": 0.0,
+     "slow": 0.6666666666666666,
+     "success": 0.3333333333333333
+    },
+    "U1": {
+     "saddle": 0.0,
+     "slow": 0.6370370370370371,
+     "success": 0.36296296296296293
+    },
+    "U2": {
+     "saddle": 0.0,
+     "slow": 0.6111111111111112,
+     "success": 0.3888888888888888
+    }
+   },
+   "gap_R4_minus_G0": {
+    "hi": 0.9411764705882353,
+    "lo": 0.631578947368421,
+    "observed": 0.8,
+    "reading": "confirmed",
+    "undefined_draws": 0
+   },
+   "mixing_on_G6": {
+    "adjusted_log_sat_horizon": {
+     "hi": 0.9969461447909616,
+     "lo": -2.1322563695608676,
+     "observed": -0.5813377482234046,
+     "reading": "undecided",
+     "undefined_draws": 4258
+    },
+    "diff_d2": {
+     "hi": 0.1,
+     "lo": 0.0,
+     "observed": 0.037037037037037035,
+     "undefined_draws": 1287
+    },
+    "diff_d3": {
+     "hi": 0.25,
+     "lo": 0.0,
+     "observed": 0.12,
+     "undefined_draws": 51
+    },
+    "estimator": "logistic slope of failure on log N_opt, d_opt fixed effect (guard: no stratum kept)",
+    "group_sizes": {
+     "2": {
+      "multi": 27,
+      "single": 3
+     },
+     "3": {
+      "multi": 25,
+      "single": 5
+     }
+    },
+    "head": {
+     "hi": 0.7824629058732829,
+     "lo": -0.3490501613080207,
+     "observed": 0.15055145079045532,
+     "reading": "undecided",
+     "undefined_draws": 3636
+    },
+    "kept_strata": []
+   }
+  },
+  "cells": {
+   "G0": {
+    "1": {
+     "extra_moves": 1.2592592592592593,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.2927187948350066,
+      "lo": 0.045454545454545456,
+      "observed": 0.16666666666666666,
+      "undefined_draws": 0
+     },
+     "seconds": 0.36651133057118085,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.78125,
+      "observed": 0.9,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.4444444444444444,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.5122107567229516,
+      "lo": 0.13328947368421057,
+      "observed": 0.3333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 0.4395634597380801,
+     "success": {
+      "hi": 0.7777777777777778,
+      "lo": 0.40625,
+      "observed": 0.6,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.3684210526315789,
+      "lo": 0.058823529411764705,
+      "observed": 0.2,
+      "undefined_draws": 0
+     },
+     "seconds": 0.7240708639340786,
+     "success": {
+      "hi": 0.3684210526315789,
+      "lo": 0.058823529411764705,
+      "observed": 0.2,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G1": {
+    "1": {
+     "extra_moves": 0.896551724137931,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.5555555555555556,
+      "lo": 0.17857142857142858,
+      "observed": 0.36666666666666664,
+      "undefined_draws": 0
+     },
+     "seconds": 0.33438732639964047,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.8823529411764706,
+      "observed": 0.9666666666666667,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.4482758620689655,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.6923076923076923,
+      "lo": 0.34375,
+      "observed": 0.5333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 0.44960891666899744,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.9032258064516129,
+      "observed": 0.9666666666666667,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.8928571428571429,
+      "lo": 0.5383928571428572,
+      "observed": 0.7333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 0.6387756582388344,
+     "success": {
+      "hi": 0.8928571428571429,
+      "lo": 0.5383928571428572,
+      "observed": 0.7333333333333333,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G2": {
+    "1": {
+     "extra_moves": 1.222222222222222,
+     "feu": 117.85555555555555,
+     "n": 30,
+     "optimal": {
+      "hi": 0.2592592592592593,
+      "lo": 0.08641975308641976,
+      "observed": 0.16666666666666663,
+      "undefined_draws": 0
+     },
+     "seconds": 0.100255023622756,
+     "success": {
+      "hi": 0.9473684210526315,
+      "lo": 0.803016273849607,
+      "observed": 0.8777777777777777,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.6296296296296297,
+     "feu": 230.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.34343434343434337,
+      "lo": 0.13636363636363635,
+      "observed": 0.24444444444444444,
+      "undefined_draws": 0
+     },
+     "seconds": 0.24970763516935726,
+     "success": {
+      "hi": 0.7471264367816091,
+      "lo": 0.4848484848484848,
+      "observed": 0.6222222222222221,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 331.5333333333334,
+     "n": 30,
+     "optimal": {
+      "hi": 0.4022988505747126,
+      "lo": 0.1759137426900585,
+      "observed": 0.28888888888888886,
+      "undefined_draws": 0
+     },
+     "seconds": 0.5386366995193789,
+     "success": {
+      "hi": 0.4022988505747126,
+      "lo": 0.1759137426900585,
+      "observed": 0.28888888888888886,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G3": {
+    "1": {
+     "extra_moves": 1.466666666666667,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.11904761904761904,
+      "lo": 0.02296934865900385,
+      "observed": 0.06666666666666667,
+      "undefined_draws": 0
+     },
+     "seconds": 0.3068664611685866,
+     "success": {
+      "hi": 0.8846153846153846,
+      "lo": 0.6989247311827956,
+      "observed": 0.8,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.47222222222222215,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.4666666666666666,
+      "lo": 0.12121212121212123,
+      "observed": 0.3,
+      "undefined_draws": 0
+     },
+     "seconds": 0.4084252106452671,
+     "success": {
+      "hi": 0.6944444444444445,
+      "lo": 0.351827485380117,
+      "observed": 0.5444444444444444,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.42857142857142855,
+      "lo": 0.19163690476190479,
+      "observed": 0.31111111111111106,
+      "undefined_draws": 0
+     },
+     "seconds": 0.6769929994887206,
+     "success": {
+      "hi": 0.42857142857142855,
+      "lo": 0.19163690476190479,
+      "observed": 0.31111111111111106,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G4": {
+    "1": {
+     "extra_moves": 1.1277777777777775,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.2638888888888889,
+      "lo": 0.05128205128205128,
+      "observed": 0.14444444444444443,
+      "undefined_draws": 0
+     },
+     "seconds": 0.2977809027762204,
+     "success": {
+      "hi": 0.9595959595959596,
+      "lo": 0.8333333333333333,
+      "observed": 0.9,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.5897435897435896,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.41666666666666663,
+      "lo": 0.1227923976608187,
+      "observed": 0.28888888888888886,
+      "undefined_draws": 0
+     },
+     "seconds": 0.43617039811280034,
+     "success": {
+      "hi": 0.7714285714285714,
+      "lo": 0.5303030303030303,
+      "observed": 0.6666666666666665,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.4782835144927533,
+      "lo": 0.2111111111111111,
+      "observed": 0.3444444444444444,
+      "undefined_draws": 0
+     },
+     "seconds": 0.6757183292130422,
+     "success": {
+      "hi": 0.4782835144927533,
+      "lo": 0.2111111111111111,
+      "observed": 0.3444444444444444,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G5": {
+    "1": {
+     "extra_moves": 1.7500000000000002,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.1818181818181818,
+      "lo": 0.037037037037037035,
+      "observed": 0.11111111111111112,
+      "undefined_draws": 0
+     },
+     "seconds": 0.2955485712122431,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.9259259259259259,
+      "observed": 0.9666666666666667,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 1.0747126436781609,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.36509216589861737,
+      "lo": 0.10606060606060605,
+      "observed": 0.23333333333333334,
+      "undefined_draws": 0
+     },
+     "seconds": 0.4171014898767074,
+     "success": {
+      "hi": 0.8333333333333333,
+      "lo": 0.5882352941176471,
+      "observed": 0.7222222222222221,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.5769230769230769,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.3333333333333333,
+      "lo": 0.1397625448028674,
+      "observed": 0.23333333333333334,
+      "undefined_draws": 0
+     },
+     "seconds": 0.6365841407018402,
+     "success": {
+      "hi": 0.6781609195402298,
+      "lo": 0.404040404040404,
+      "observed": 0.5444444444444444,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G6": {
+    "1": {
+     "extra_moves": 1.1,
+     "feu": 65.13333333333334,
+     "n": 30,
+     "optimal": {
+      "hi": 0.5277777777777778,
+      "lo": 0.20689655172413793,
+      "observed": 0.36666666666666664,
+      "undefined_draws": 0
+     },
+     "seconds": 0.05190131122556826,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.5172413793103449,
+     "feu": 81.5,
+     "n": 30,
+     "optimal": {
+      "hi": 0.782608695652174,
+      "lo": 0.46153846153846156,
+      "observed": 0.6333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 0.06929482787187832,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.9032258064516129,
+      "observed": 0.9666666666666667,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.37037037037037035,
+     "feu": 101.16666666666667,
+     "n": 30,
+     "optimal": {
+      "hi": 0.7419585253456218,
+      "lo": 0.3870967741935484,
+      "observed": 0.5666666666666667,
+      "undefined_draws": 0
+     },
+     "seconds": 0.19775060956793217,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.7777777777777778,
+      "observed": 0.9,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "R1": {
+    "1": {
+     "extra_moves": 0.0,
+     "feu": 68.4,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0009479012049268931,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.0,
+     "feu": 66.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0009662208360775063,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 67.6,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0009862486408868183,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "R1star": {
+    "1": {
+     "extra_moves": 0.0,
+     "feu": 68.4,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0014562931028194726,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.0,
+     "feu": 66.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0014497722285644462,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 67.6,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.001518154132645577,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "R2": {
+    "1": {
+     "extra_moves": 2.2666666666666666,
+     "feu": 68.4,
+     "n": 30,
+     "optimal": {
+      "hi": 0.42857142857142855,
+      "lo": 0.125,
+      "observed": 0.26666666666666666,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0008807389453674356,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 1.7666666666666666,
+     "feu": 66.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.36666666666666664,
+      "lo": 0.09090909090909091,
+      "observed": 0.23333333333333334,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0008773875092932333,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 2.2333333333333334,
+     "feu": 67.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.22727272727272727,
+      "lo": 0.0,
+      "observed": 0.1,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0009197458003958066,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "R3": {
+    "1": {
+     "extra_moves": 0.0,
+     "feu": 205.2,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.002168697208010902,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.0,
+     "feu": 264.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.002542823729648565,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 338.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.003181522166899716,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "R4": {
+    "1": {
+     "extra_moves": 0.36666666666666664,
+     "feu": 342.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.8214285714285714,
+      "lo": 0.5,
+      "observed": 0.6666666666666666,
+      "undefined_draws": 0
+     },
+     "seconds": 0.002537923667114228,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.13333333333333333,
+     "feu": 330.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 0.6896551724137931,
+      "observed": 0.8666666666666667,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0024283513620806238,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 338.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0025012708637708178,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S1_m1": {
+    "1": {
+     "extra_moves": 0.4197530864197531,
+     "feu": 68.4,
+     "n": 30,
+     "optimal": {
+      "hi": 0.49425287356321834,
+      "lo": 0.2894736842105263,
+      "observed": 0.3888888888888889,
+      "undefined_draws": 0
+     },
+     "seconds": 0.11298340137905649,
+     "success": {
+      "hi": 0.7901234567901234,
+      "lo": 0.5238095238095237,
+      "observed": 0.6555555555555554,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.75,
+     "feu": 66.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.0392156862745098,
+      "lo": 0.0,
+      "observed": 0.01111111111111111,
+      "undefined_draws": 0
+     },
+     "seconds": 0.1564383652882599,
+     "success": {
+      "hi": 0.16666666666666666,
+      "lo": 0.01111111111111111,
+      "observed": 0.07777777777777777,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": NaN,
+     "feu": 67.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.20045835460898362,
+     "success": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S1_m16": {
+    "1": {
+     "extra_moves": 0.6444444444444444,
+     "feu": 1094.4,
+     "n": 30,
+     "optimal": {
+      "hi": 0.638888888888889,
+      "lo": 0.4022988505747126,
+      "observed": 0.5222222222222223,
+      "undefined_draws": 0
+     },
+     "seconds": 1.7184346022795787,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.3560606060606061,
+     "feu": 1056.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.3928571428571428,
+      "lo": 0.18518518518518517,
+      "observed": 0.27777777777777773,
+      "undefined_draws": 0
+     },
+     "seconds": 2.0813398027449797,
+     "success": {
+      "hi": 0.6451780913978492,
+      "lo": 0.34781099033816426,
+      "observed": 0.47777777777777775,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 1081.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.17857142857142858,
+      "lo": 0.01111111111111111,
+      "observed": 0.07777777777777777,
+      "undefined_draws": 0
+     },
+     "seconds": 2.96788475831078,
+     "success": {
+      "hi": 0.17857142857142858,
+      "lo": 0.01111111111111111,
+      "observed": 0.07777777777777777,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S1_m4": {
+    "1": {
+     "extra_moves": 0.46111111111111114,
+     "feu": 273.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.6666666666666666,
+      "lo": 0.4444444444444444,
+      "observed": 0.5666666666666665,
+      "undefined_draws": 0
+     },
+     "seconds": 0.4292980857044718,
+     "success": {
+      "hi": 0.9777777777777777,
+      "lo": 0.8558483483483483,
+      "observed": 0.9222222222222222,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.7,
+     "feu": 264.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.14492753623188404,
+      "lo": 0.04301075268817204,
+      "observed": 0.08888888888888888,
+      "undefined_draws": 0
+     },
+     "seconds": 0.5565983671455695,
+     "success": {
+      "hi": 0.47619047619047616,
+      "lo": 0.16091954022988503,
+      "observed": 0.3,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 270.4,
+     "n": 30,
+     "optimal": {
+      "hi": 0.036036036036036036,
+      "lo": 0.0,
+      "observed": 0.01111111111111111,
+      "undefined_draws": 0
+     },
+     "seconds": 0.7696729541536317,
+     "success": {
+      "hi": 0.036036036036036036,
+      "lo": 0.0,
+      "observed": 0.01111111111111111,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S2_m1": {
+    "1": {
+     "extra_moves": 1.9583333333333333,
+     "feu": 63.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.10926635041444872,
+     "success": {
+      "hi": 0.33333333333333337,
+      "lo": 0.10476190476190476,
+      "observed": 0.2111111111111111,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 1.0,
+     "feu": 60.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.11863272771523851,
+     "success": {
+      "hi": 0.10256410256410256,
+      "lo": 0.0,
+      "observed": 0.04444444444444444,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": NaN,
+     "feu": 62.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.17644735186412516,
+     "success": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S2_m16": {
+    "1": {
+     "extra_moves": 1.7380952380952381,
+     "feu": 1089.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.056916376306620116,
+      "lo": 0.0,
+      "observed": 0.02222222222222222,
+      "undefined_draws": 0
+     },
+     "seconds": 1.863357743104118,
+     "success": {
+      "hi": 0.47619047619047616,
+      "lo": 0.279989247311828,
+      "observed": 0.3777777777777777,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.8888888888888888,
+     "feu": 1050.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.03125,
+      "lo": 0.0,
+      "observed": 0.01111111111111111,
+      "undefined_draws": 0
+     },
+     "seconds": 2.298884940279337,
+     "success": {
+      "hi": 0.25,
+      "lo": 0.06349206349206349,
+      "observed": 0.14444444444444443,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 1076.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.08823529411764706,
+      "lo": 0.0,
+      "observed": 0.03333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 3.1831568083370163,
+     "success": {
+      "hi": 0.08823529411764706,
+      "lo": 0.0,
+      "observed": 0.03333333333333333,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S2_m4": {
+    "1": {
+     "extra_moves": 1.5701754385964914,
+     "feu": 261.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.04878048780487805,
+      "lo": 0.0,
+      "observed": 0.02222222222222222,
+      "undefined_draws": 0
+     },
+     "seconds": 0.4999702735558255,
+     "success": {
+      "hi": 0.5,
+      "lo": 0.2647058823529412,
+      "observed": 0.3777777777777777,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.7407407407407407,
+     "feu": 249.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.07407407407407407,
+      "lo": 0.0,
+      "observed": 0.03333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 0.5381701036556883,
+     "success": {
+      "hi": 0.24731182795698925,
+      "lo": 0.05208333333333333,
+      "observed": 0.13333333333333333,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 255.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.06060606060606061,
+      "lo": 0.0,
+      "observed": 0.02222222222222222,
+      "undefined_draws": 0
+     },
+     "seconds": 0.712681793108479,
+     "success": {
+      "hi": 0.06060606060606061,
+      "lo": 0.0,
+      "observed": 0.02222222222222222,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "U0": {
+    "1": {
+     "extra_moves": 0.43333333333333335,
+     "feu": 459.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9259259259259259,
+      "lo": 0.6571428571428571,
+      "observed": 0.8,
+      "undefined_draws": 0
+     },
+     "seconds": 0.2168969318581124,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.27586206896551724,
+     "feu": 366.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9523809523809523,
+      "lo": 0.5882352941176471,
+      "observed": 0.8,
+      "undefined_draws": 0
+     },
+     "seconds": 0.20848119156629158,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.8918168168168169,
+      "observed": 0.9666666666666667,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.23333333333333334,
+     "feu": 465.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9,
+      "lo": 0.6190476190476191,
+      "observed": 0.7666666666666667,
+      "undefined_draws": 0
+     },
+     "seconds": 0.2835557028030356,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "U1": {
+    "1": {
+     "extra_moves": 0.41111111111111115,
+     "feu": 449.5,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9191919191919191,
+      "lo": 0.6666666666666666,
+      "observed": 0.7999999999999999,
+      "undefined_draws": 0
+     },
+     "seconds": 0.21559459722225763,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.2555555555555556,
+     "feu": 357.56666666666666,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9394090909090907,
+      "lo": 0.6,
+      "observed": 0.8,
+      "undefined_draws": 0
+     },
+     "seconds": 0.19731742311139694,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.9278778778778778,
+      "observed": 0.9777777777777777,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.21111111111111114,
+     "feu": 471.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9382716049382716,
+      "lo": 0.6559139784946236,
+      "observed": 0.8111111111111111,
+      "undefined_draws": 0
+     },
+     "seconds": 0.27741981854325987,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "U2": {
+    "1": {
+     "extra_moves": 0.14444444444444443,
+     "feu": 415.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9608031674208143,
+      "lo": 0.7701149425287356,
+      "observed": 0.8777777777777778,
+      "undefined_draws": 0
+     },
+     "seconds": 0.20861220786723103,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.21111111111111114,
+     "feu": 384.1333333333333,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9333333333333333,
+      "lo": 0.753623188405797,
+      "observed": 0.8555555555555555,
+      "undefined_draws": 0
+     },
+     "seconds": 0.22378825088057455,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.14444444444444443,
+     "feu": 461.1,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9479166666666666,
+      "lo": 0.7564102564102565,
+      "observed": 0.8666666666666667,
+      "undefined_draws": 0
+     },
+     "seconds": 0.2715854671007643,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   }
+  }
+ },
+ "n_machines": 31,
+ "n_specs": 68,
+ "n_traces": 90,
+ "pass": "pilot",
+ "per_d_opt": {
+  "1": 30,
+  "2": 30,
+  "3": 30
+ },
+ "spec": {
+  "A0": {
+   "1": {
+    "R1_optimal": 1.0,
+    "R1_valid": 1.0,
+    "R1star_optimal": 1.0,
+    "R2_extra_share_positive": 0.7333333333333333,
+    "R2_optimal": 0.26666666666666666,
+    "R3_optimal": 1.0,
+    "R4_optimal": 0.6666666666666666,
+    "dopt_descent_exact_steps": true,
+    "dopt_descent_valley": 0.0,
+    "first_dead_end_any": 0.0
+   },
+   "2": {
+    "R1_optimal": 1.0,
+    "R1_valid": 1.0,
+    "R1star_optimal": 1.0,
+    "R2_extra_share_positive": 0.7666666666666667,
+    "R2_optimal": 0.23333333333333334,
+    "R3_optimal": 1.0,
+    "R4_optimal": 0.8666666666666667,
+    "dopt_descent_exact_steps": true,
+    "dopt_descent_valley": 0.0,
+    "first_dead_end_any": 0.0
+   },
+   "3": {
+    "R1_optimal": 1.0,
+    "R1_valid": 1.0,
+    "R1star_optimal": 1.0,
+    "R2_extra_share_positive": 0.9,
+    "R2_optimal": 0.1,
+    "R3_optimal": 1.0,
+    "R4_optimal": 1.0,
+    "dopt_descent_exact_steps": true,
+    "dopt_descent_valley": 0.0,
+    "first_dead_end_any": 0.0
+   }
+  },
+  "A1": {
+   "adjusted_log_sat_horizon": {
+    "hi": 1.3398527514805183,
+    "lo": -0.20799421671036533,
+    "observed": 0.39575688566112216,
+    "reading": "undecided",
+    "undefined_draws": 18
+   },
+   "diff_d2": {
+    "hi": 0.625,
+    "lo": 0.2692307692307692,
+    "observed": 0.4444444444444444,
+    "undefined_draws": 459
+   },
+   "diff_d3": {
+    "hi": 0.46666666666666673,
+    "lo": -0.33333333333333337,
+    "observed": 0.0,
+    "undefined_draws": 68
+   },
+   "estimator": "logistic slope of failure on log N_opt, d_opt fixed effect (guard: no stratum kept)",
+   "group_sizes": {
+    "2": {
+     "multi": 27,
+     "single": 3
+    },
+    "3": {
+     "multi": 25,
+     "single": 5
+    }
+   },
+   "head": {
+    "hi": 1.115666512680666,
+    "lo": 0.11380980427201848,
+    "observed": 0.457993230137356,
+    "reading": "confirmed",
+    "undefined_draws": 18
+   },
+   "kept_strata": []
+  },
+  "A2": {
+   "1": {
+    "R1_minus_best_m1": {
+     "hi": 0.47126436781609204,
+     "lo": 0.21739130434782605,
+     "observed": 0.34444444444444455,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m16": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "observed": 0.0,
+     "reading": "undecided",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m4": {
+     "hi": 0.14814814814814814,
+     "lo": 0.01587301587301604,
+     "observed": 0.07777777777777783,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "cost_ratio_feu": {
+     "S1": 16,
+     "S2": ">16"
+    },
+    "seconds_ratio_vs_R1": {
+     "S1_m1": 119.1932247704763,
+     "S1_m16": 1812.8836563849636,
+     "S1_m4": 452.8932798830881,
+     "S2_m1": 115.2718762741481,
+     "S2_m16": 1965.7721009520496,
+     "S2_m4": 527.4497710912666
+    }
+   },
+   "2": {
+    "R1_minus_best_m1": {
+     "hi": 0.989247311827957,
+     "lo": 0.8271604938271605,
+     "observed": 0.9222222222222223,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m16": {
+     "hi": 0.6555555555555557,
+     "lo": 0.3793103448275862,
+     "observed": 0.5222222222222223,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m4": {
+     "hi": 0.8214285714285714,
+     "lo": 0.5595238095238095,
+     "observed": 0.7,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "cost_ratio_feu": {
+     "S1": ">16",
+     "S2": ">16"
+    },
+    "seconds_ratio_vs_R1": {
+     "S1_m1": 161.90746405691365,
+     "S1_m16": 2154.1036221020004,
+     "S1_m4": 576.0570941578427,
+     "S2_m1": 122.78013812747284,
+     "S2_m16": 2379.254156443103,
+     "S2_m4": 556.9845769839293
+    }
+   },
+   "3": {
+    "R1_minus_best_m1": {
+     "hi": 1.0,
+     "lo": 1.0,
+     "observed": 1.0,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m16": {
+     "hi": 0.9761904761904762,
+     "lo": 0.8333333333333334,
+     "observed": 0.9222222222222223,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "R1_minus_best_m4": {
+     "hi": 1.0,
+     "lo": 0.9425162418790605,
+     "observed": 0.9777777777777777,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "cost_ratio_feu": {
+     "S1": ">16",
+     "S2": ">16"
+    },
+    "seconds_ratio_vs_R1": {
+     "S1_m1": 203.25336461679157,
+     "S1_m16": 3009.266259309729,
+     "S1_m4": 780.4045777559243,
+     "S2_m1": 178.9075741645298,
+     "S2_m16": 3227.539868115585,
+     "S2_m4": 722.6187835023503
+    }
+   }
+  },
+  "A3": {
+   "E_conf_minus_d_opt_valley": {
+    "hi": 0.07692307692307693,
+    "lo": 0.0,
+    "observed": 0.03333333333333333,
+    "reading": "undecided",
+    "undefined_draws": 0
+   },
+   "out_of_steps_by_energy": {
+    "E_b0.5": 0.044444444444444446,
+    "E_b1": 0.011111111111111112,
+    "E_b2": 0.0,
+    "E_b6": 0.0,
+    "E_bstar": 0.0,
+    "E_conf": 0.0,
+    "d_opt": 0.0
+   },
+   "valley_by_energy": {
+    "E_b0.5": {
+     "1": 0.1,
+     "2": 0.1,
+     "3": 0.0
+    },
+    "E_b1": {
+     "1": 0.03333333333333333,
+     "2": 0.03333333333333333,
+     "3": 0.03333333333333333
+    },
+    "E_b2": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.03333333333333333
+    },
+    "E_b6": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0
+    },
+    "E_bstar": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0
+    },
+    "E_conf": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.1
+    },
+    "d_opt": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0
+    }
+   },
+   "valley_pooled": {
+    "E_b0.5": {
+     "hi": 0.13043478260869565,
+     "lo": 0.011764705882352941,
+     "observed": 0.06666666666666667,
+     "undefined_draws": 0
+    },
+    "E_b1": {
+     "hi": 0.07407407407407407,
+     "lo": 0.0,
+     "observed": 0.03333333333333333,
+     "undefined_draws": 0
+    },
+    "E_b2": {
+     "hi": 0.03571428571428571,
+     "lo": 0.0,
+     "observed": 0.011111111111111112,
+     "undefined_draws": 0
+    },
+    "E_b6": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "observed": 0.0,
+     "undefined_draws": 0
+    },
+    "E_bstar": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "observed": 0.0,
+     "undefined_draws": 0
+    },
+    "E_conf": {
+     "hi": 0.07692307692307693,
+     "lo": 0.0,
+     "observed": 0.03333333333333333,
+     "undefined_draws": 0
+    },
+    "d_opt": {
+     "hi": 0.0,
+     "lo": 0.0,
+     "observed": 0.0,
+     "undefined_draws": 0
+    }
+   }
+  },
+  "F4": {
+   "G1": {
+    "paired_diff": {
+     "hi": 0.7333333333333334,
+     "lo": 0.31034482758620685,
+     "observed": 0.5333333333333332,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.20588235294117646,
+      "lo": -0.06060606060606061,
+      "observed": 0.06666666666666667,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.5625,
+      "lo": 0.1951219512195122,
+      "observed": 0.36666666666666664,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.7333333333333333,
+      "lo": 0.3103448275862069,
+      "observed": 0.5333333333333333,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 0.8571428571428571,
+     "lo": 0.42857142857142855,
+     "observed": 0.6666666666666665,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    }
+   },
+   "G2": {
+    "paired_diff": {
+     "hi": 0.23333333333333325,
+     "lo": -0.07936507936507936,
+     "observed": 0.08888888888888885,
+     "reading": "undecided",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.08773219814241466,
+      "lo": -0.11904761904761907,
+      "observed": -0.022222222222222237,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.2058823529411764,
+      "lo": -0.16129846855653313,
+      "observed": 0.022222222222222192,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.23333333333333328,
+      "lo": -0.07936507936507936,
+      "observed": 0.08888888888888886,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 0.2592592592592593,
+     "lo": -0.11669117647058827,
+     "observed": 0.11111111111111106,
+     "reading": "undecided",
+     "undefined_draws": 0
+    }
+   },
+   "G3": {
+    "paired_diff": {
+     "hi": 0.2716049382716049,
+     "lo": -0.06666666666666671,
+     "observed": 0.11111111111111105,
+     "reading": "undecided",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.03225806451612903,
+      "lo": -0.21875,
+      "observed": -0.1,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.1379310344827586,
+      "lo": -0.24444444444444446,
+      "observed": -0.055555555555555566,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.2716049382716049,
+      "lo": -0.06666666666666668,
+      "observed": 0.1111111111111111,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 0.3043478260869565,
+     "lo": -0.09999999999999999,
+     "observed": 0.1388888888888888,
+     "reading": "undecided",
+     "undefined_draws": 0
+    }
+   },
+   "G4": {
+    "paired_diff": {
+     "hi": 0.3200128205128203,
+     "lo": -0.04301075268817206,
+     "observed": 0.14444444444444438,
+     "reading": "undecided",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.1222222222222222,
+      "lo": -0.10526315789473684,
+      "observed": -1.1102230246251566e-17,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.2444444444444444,
+      "lo": -0.1071524577572965,
+      "observed": 0.06666666666666665,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.3200128205128203,
+      "lo": -0.04301075268817206,
+      "observed": 0.1444444444444444,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 0.3600090090090089,
+     "lo": -0.06349206349206353,
+     "observed": 0.18055555555555547,
+     "reading": "undecided",
+     "undefined_draws": 0
+    }
+   },
+   "G5": {
+    "paired_diff": {
+     "hi": 0.5185185185185184,
+     "lo": 0.15238095238095234,
+     "observed": 0.3444444444444444,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.19791666666666666,
+      "lo": -0.03921568627450981,
+      "observed": 0.06666666666666667,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.31036398467432924,
+      "lo": -0.05882352941176472,
+      "observed": 0.1222222222222222,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.5185185185185185,
+      "lo": 0.15238095238095234,
+      "observed": 0.3444444444444444,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 0.5964912280701753,
+     "lo": 0.22222222222222218,
+     "observed": 0.43055555555555547,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    }
+   },
+   "G6": {
+    "paired_diff": {
+     "hi": 0.8571428571428572,
+     "lo": 0.5263157894736843,
+     "observed": 0.7,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    },
+    "paired_diff_by_d": {
+     "1": {
+      "hi": 0.22580645161290322,
+      "lo": 0.0,
+      "observed": 0.1,
+      "undefined_draws": 0
+     },
+     "2": {
+      "hi": 0.5625,
+      "lo": 0.1951219512195122,
+      "observed": 0.36666666666666664,
+      "undefined_draws": 0
+     },
+     "3": {
+      "hi": 0.8571428571428571,
+      "lo": 0.5263157894736842,
+      "observed": 0.7,
+      "undefined_draws": 0
+     }
+    },
+    "share": {
+     "hi": 1.0,
+     "lo": 0.72,
+     "observed": 0.8749999999999999,
+     "reading": "confirmed",
+     "undefined_draws": 0
+    }
+   },
+   "U0_minus_U2_not_success": {
+    "hi": 0.11235955056179774,
+    "lo": 0.00366300366300366,
+    "observed": 0.05555555555555555,
+    "undefined_draws": 0
+   },
+   "U0_minus_U2_saddle": {
+    "hi": 0.0,
+    "lo": 0.0,
+    "observed": 0.0,
+    "reading": "undecided",
+    "undefined_draws": 0
+   },
+   "U_outcomes": {
+    "U0": {
+     "saddle": 0.0,
+     "slow": 0.6666666666666666,
+     "success": 0.3333333333333333
+    },
+    "U1": {
+     "saddle": 0.0,
+     "slow": 0.6370370370370371,
+     "success": 0.36296296296296293
+    },
+    "U2": {
+     "saddle": 0.0,
+     "slow": 0.6111111111111112,
+     "success": 0.3888888888888888
+    }
+   },
+   "gap_R4_minus_G0": {
+    "hi": 0.9333333333333333,
+    "lo": 0.64,
+    "observed": 0.8,
+    "reading": "confirmed",
+    "undefined_draws": 0
+   },
+   "mixing_on_G6": {
+    "adjusted_log_sat_horizon": {
+     "hi": 0.8920582689871613,
+     "lo": -2.1898466600979365,
+     "observed": -0.5813377482234046,
+     "reading": "undecided",
+     "undefined_draws": 4348
+    },
+    "diff_d2": {
+     "hi": 0.1111111111111111,
+     "lo": 0.0,
+     "observed": 0.037037037037037035,
+     "undefined_draws": 459
+    },
+    "diff_d3": {
+     "hi": 0.2608695652173913,
+     "lo": 0.0,
+     "observed": 0.12,
+     "undefined_draws": 68
+    },
+    "estimator": "logistic slope of failure on log N_opt, d_opt fixed effect (guard: no stratum kept)",
+    "group_sizes": {
+     "2": {
+      "multi": 27,
+      "single": 3
+     },
+     "3": {
+      "multi": 25,
+      "single": 5
+     }
+    },
+    "head": {
+     "hi": 0.7622249536812327,
+     "lo": -0.37148202381795636,
+     "observed": 0.15055145079045532,
+     "reading": "undecided",
+     "undefined_draws": 3722
+    },
+    "kept_strata": []
+   }
+  },
+  "cells": {
+   "G0": {
+    "1": {
+     "extra_moves": 1.2592592592592593,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.30434782608695654,
+      "lo": 0.038461538461538464,
+      "observed": 0.16666666666666666,
+      "undefined_draws": 0
+     },
+     "seconds": 0.36651133057118085,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.7741935483870968,
+      "observed": 0.9,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.4444444444444444,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.5,
+      "lo": 0.16129032258064516,
+      "observed": 0.3333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 0.4395634597380801,
+     "success": {
+      "hi": 0.7666666666666667,
+      "lo": 0.4117647058823529,
+      "observed": 0.6,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.36,
+      "lo": 0.06666666666666667,
+      "observed": 0.2,
+      "undefined_draws": 0
+     },
+     "seconds": 0.7240708639340786,
+     "success": {
+      "hi": 0.36,
+      "lo": 0.06666666666666667,
+      "observed": 0.2,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G1": {
+    "1": {
+     "extra_moves": 0.896551724137931,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.5454545454545454,
+      "lo": 0.19230769230769232,
+      "observed": 0.36666666666666664,
+      "undefined_draws": 0
+     },
+     "seconds": 0.33438732639964047,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.8857142857142857,
+      "observed": 0.9666666666666667,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.4482758620689655,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.7037037037037037,
+      "lo": 0.34994565217391305,
+      "observed": 0.5333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 0.44960891666899744,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.896551724137931,
+      "observed": 0.9666666666666667,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.8846153846153846,
+      "lo": 0.5555555555555556,
+      "observed": 0.7333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 0.6387756582388344,
+     "success": {
+      "hi": 0.8846153846153846,
+      "lo": 0.5555555555555556,
+      "observed": 0.7333333333333333,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G2": {
+    "1": {
+     "extra_moves": 1.222222222222222,
+     "feu": 117.85555555555555,
+     "n": 30,
+     "optimal": {
+      "hi": 0.2626262626262626,
+      "lo": 0.08333333333333333,
+      "observed": 0.16666666666666666,
+      "undefined_draws": 0
+     },
+     "seconds": 0.100255023622756,
+     "success": {
+      "hi": 0.9375,
+      "lo": 0.8125,
+      "observed": 0.8777777777777777,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.6296296296296297,
+     "feu": 230.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.3333333333333333,
+      "lo": 0.15384615384615385,
+      "observed": 0.24444444444444444,
+      "undefined_draws": 0
+     },
+     "seconds": 0.24970763516935726,
+     "success": {
+      "hi": 0.7333333333333333,
+      "lo": 0.5,
+      "observed": 0.6222222222222221,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 331.5333333333334,
+     "n": 30,
+     "optimal": {
+      "hi": 0.39132566069906194,
+      "lo": 0.19047619047619044,
+      "observed": 0.28888888888888886,
+      "undefined_draws": 0
+     },
+     "seconds": 0.5386366995193789,
+     "success": {
+      "hi": 0.39132566069906194,
+      "lo": 0.19047619047619044,
+      "observed": 0.28888888888888886,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G3": {
+    "1": {
+     "extra_moves": 1.466666666666667,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.11594202898550723,
+      "lo": 0.022988505747126436,
+      "observed": 0.06666666666666667,
+      "undefined_draws": 0
+     },
+     "seconds": 0.3068664611685866,
+     "success": {
+      "hi": 0.8809523809523808,
+      "lo": 0.7096774193548387,
+      "observed": 0.8,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.47222222222222215,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.4367816091954022,
+      "lo": 0.16049382716049382,
+      "observed": 0.3,
+      "undefined_draws": 0
+     },
+     "seconds": 0.4084252106452671,
+     "success": {
+      "hi": 0.6794871794871794,
+      "lo": 0.3950617283950617,
+      "observed": 0.5444444444444444,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.42857142857142855,
+      "lo": 0.1954022988505747,
+      "observed": 0.31111111111111106,
+      "undefined_draws": 0
+     },
+     "seconds": 0.6769929994887206,
+     "success": {
+      "hi": 0.42857142857142855,
+      "lo": 0.1954022988505747,
+      "observed": 0.31111111111111106,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G4": {
+    "1": {
+     "extra_moves": 1.1277777777777775,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.2564102564102564,
+      "lo": 0.04938271604938271,
+      "observed": 0.14444444444444443,
+      "undefined_draws": 0
+     },
+     "seconds": 0.2977809027762204,
+     "success": {
+      "hi": 0.9583333333333334,
+      "lo": 0.8333333333333333,
+      "observed": 0.9,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.5897435897435896,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.40579710144927533,
+      "lo": 0.16666666666666666,
+      "observed": 0.28888888888888886,
+      "undefined_draws": 0
+     },
+     "seconds": 0.43617039811280034,
+     "success": {
+      "hi": 0.7777777777777778,
+      "lo": 0.5357142857142857,
+      "observed": 0.6666666666666666,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.47311827956989244,
+      "lo": 0.21875,
+      "observed": 0.3444444444444444,
+      "undefined_draws": 0
+     },
+     "seconds": 0.6757183292130422,
+     "success": {
+      "hi": 0.47311827956989244,
+      "lo": 0.21875,
+      "observed": 0.3444444444444444,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G5": {
+    "1": {
+     "extra_moves": 1.7500000000000002,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.18279569892473116,
+      "lo": 0.046296296296296294,
+      "observed": 0.11111111111111112,
+      "undefined_draws": 0
+     },
+     "seconds": 0.2955485712122431,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.9259259259259258,
+      "observed": 0.9666666666666667,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 1.0747126436781609,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.345679012345679,
+      "lo": 0.12,
+      "observed": 0.23333333333333334,
+      "undefined_draws": 0
+     },
+     "seconds": 0.4171014898767074,
+     "success": {
+      "hi": 0.8333333333333333,
+      "lo": 0.6025641025641024,
+      "observed": 0.7222222222222221,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.5769230769230769,
+     "feu": 300.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.3333333333333333,
+      "lo": 0.13580246913580243,
+      "observed": 0.23333333333333334,
+      "undefined_draws": 0
+     },
+     "seconds": 0.6365841407018402,
+     "success": {
+      "hi": 0.6666666666666667,
+      "lo": 0.41935483870967744,
+      "observed": 0.5444444444444444,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "G6": {
+    "1": {
+     "extra_moves": 1.1,
+     "feu": 65.13333333333334,
+     "n": 30,
+     "optimal": {
+      "hi": 0.5454545454545454,
+      "lo": 0.19047619047619047,
+      "observed": 0.36666666666666664,
+      "undefined_draws": 0
+     },
+     "seconds": 0.05190131122556826,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.5172413793103449,
+     "feu": 81.5,
+     "n": 30,
+     "optimal": {
+      "hi": 0.8,
+      "lo": 0.4642857142857143,
+      "observed": 0.6333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 0.06929482787187832,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.896551724137931,
+      "observed": 0.9666666666666667,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.37037037037037035,
+     "feu": 101.16666666666667,
+     "n": 30,
+     "optimal": {
+      "hi": 0.75,
+      "lo": 0.375,
+      "observed": 0.5666666666666667,
+      "undefined_draws": 0
+     },
+     "seconds": 0.19775060956793217,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.7777777777777778,
+      "observed": 0.9,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "R1": {
+    "1": {
+     "extra_moves": 0.0,
+     "feu": 68.4,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0009479012049268931,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.0,
+     "feu": 66.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0009662208360775063,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 67.6,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0009862486408868183,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "R1star": {
+    "1": {
+     "extra_moves": 0.0,
+     "feu": 68.4,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0014562931028194726,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.0,
+     "feu": 66.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0014497722285644462,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 67.6,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.001518154132645577,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "R2": {
+    "1": {
+     "extra_moves": 2.2666666666666666,
+     "feu": 68.4,
+     "n": 30,
+     "optimal": {
+      "hi": 0.42857142857142855,
+      "lo": 0.11764705882352941,
+      "observed": 0.26666666666666666,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0008807389453674356,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 1.7666666666666666,
+     "feu": 66.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.38095238095238093,
+      "lo": 0.09090909090909091,
+      "observed": 0.23333333333333334,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0008773875092932333,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 2.2333333333333334,
+     "feu": 67.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.22231182795698792,
+      "lo": 0.0,
+      "observed": 0.1,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0009197458003958066,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "R3": {
+    "1": {
+     "extra_moves": 0.0,
+     "feu": 205.2,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.002168697208010902,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.0,
+     "feu": 264.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.002542823729648565,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 338.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.003181522166899716,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "R4": {
+    "1": {
+     "extra_moves": 0.36666666666666664,
+     "feu": 342.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.8260869565217391,
+      "lo": 0.4857142857142857,
+      "observed": 0.6666666666666666,
+      "undefined_draws": 0
+     },
+     "seconds": 0.002537923667114228,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.13333333333333333,
+     "feu": 330.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 0.7142857142857143,
+      "observed": 0.8666666666666667,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0024283513620806238,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 338.0,
+     "n": 30,
+     "optimal": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.0025012708637708178,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S1_m1": {
+    "1": {
+     "extra_moves": 0.4197530864197531,
+     "feu": 68.4,
+     "n": 30,
+     "optimal": {
+      "hi": 0.48277298850574696,
+      "lo": 0.30158730158730157,
+      "observed": 0.3888888888888889,
+      "undefined_draws": 0
+     },
+     "seconds": 0.11298340137905649,
+     "success": {
+      "hi": 0.782608695652174,
+      "lo": 0.528735632183908,
+      "observed": 0.6555555555555554,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.75,
+     "feu": 66.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.038461538461538464,
+      "lo": 0.0,
+      "observed": 0.01111111111111111,
+      "undefined_draws": 0
+     },
+     "seconds": 0.1564383652882599,
+     "success": {
+      "hi": 0.1728395061728395,
+      "lo": 0.01075268817204301,
+      "observed": 0.07777777777777777,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": NaN,
+     "feu": 67.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.20045835460898362,
+     "success": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S1_m16": {
+    "1": {
+     "extra_moves": 0.6444444444444444,
+     "feu": 1094.4,
+     "n": 30,
+     "optimal": {
+      "hi": 0.6444444444444444,
+      "lo": 0.393939393939394,
+      "observed": 0.5222222222222223,
+      "undefined_draws": 0
+     },
+     "seconds": 1.7184346022795787,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.3560606060606061,
+     "feu": 1056.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.37931034482758613,
+      "lo": 0.18181818181818182,
+      "observed": 0.27777777777777773,
+      "undefined_draws": 0
+     },
+     "seconds": 2.0813398027449797,
+     "success": {
+      "hi": 0.6206896551724138,
+      "lo": 0.3444444444444444,
+      "observed": 0.47777777777777775,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 1081.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.16666666666666666,
+      "lo": 0.01075268817204301,
+      "observed": 0.07777777777777777,
+      "undefined_draws": 0
+     },
+     "seconds": 2.96788475831078,
+     "success": {
+      "hi": 0.16666666666666666,
+      "lo": 0.01075268817204301,
+      "observed": 0.07777777777777777,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S1_m4": {
+    "1": {
+     "extra_moves": 0.46111111111111114,
+     "feu": 273.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.6666666666666666,
+      "lo": 0.46153846153846156,
+      "observed": 0.5666666666666667,
+      "undefined_draws": 0
+     },
+     "seconds": 0.4292980857044718,
+     "success": {
+      "hi": 0.984126984126984,
+      "lo": 0.8518518518518519,
+      "observed": 0.9222222222222222,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.7,
+     "feu": 264.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.14583333333333331,
+      "lo": 0.0392156862745098,
+      "observed": 0.08888888888888888,
+      "undefined_draws": 0
+     },
+     "seconds": 0.5565983671455695,
+     "success": {
+      "hi": 0.4404761904761904,
+      "lo": 0.17857142857142858,
+      "observed": 0.3,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 270.4,
+     "n": 30,
+     "optimal": {
+      "hi": 0.037037037037037035,
+      "lo": 0.0,
+      "observed": 0.01111111111111111,
+      "undefined_draws": 0
+     },
+     "seconds": 0.7696729541536317,
+     "success": {
+      "hi": 0.037037037037037035,
+      "lo": 0.0,
+      "observed": 0.01111111111111111,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S2_m1": {
+    "1": {
+     "extra_moves": 1.9583333333333333,
+     "feu": 63.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.10926635041444872,
+     "success": {
+      "hi": 0.32098765432098764,
+      "lo": 0.11428571428571427,
+      "observed": 0.2111111111111111,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 1.0,
+     "feu": 60.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.11863272771523851,
+     "success": {
+      "hi": 0.10666666666666666,
+      "lo": 0.0,
+      "observed": 0.04444444444444444,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": NaN,
+     "feu": 62.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     },
+     "seconds": 0.17644735186412516,
+     "success": {
+      "hi": 0.0,
+      "lo": 0.0,
+      "observed": 0.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S2_m16": {
+    "1": {
+     "extra_moves": 1.7380952380952381,
+     "feu": 1089.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.057471264367816084,
+      "lo": 0.0,
+      "observed": 0.02222222222222222,
+      "undefined_draws": 0
+     },
+     "seconds": 1.863357743104118,
+     "success": {
+      "hi": 0.5,
+      "lo": 0.2646974306964165,
+      "observed": 0.3777777777777777,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.8888888888888888,
+     "feu": 1050.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.034482758620689655,
+      "lo": 0.0,
+      "observed": 0.01111111111111111,
+      "undefined_draws": 0
+     },
+     "seconds": 2.298884940279337,
+     "success": {
+      "hi": 0.2528850574712642,
+      "lo": 0.05797101449275362,
+      "observed": 0.14444444444444443,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 1076.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.08974358974358974,
+      "lo": 0.0,
+      "observed": 0.03333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 3.1831568083370163,
+     "success": {
+      "hi": 0.08974358974358974,
+      "lo": 0.0,
+      "observed": 0.03333333333333333,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "S2_m4": {
+    "1": {
+     "extra_moves": 1.5701754385964914,
+     "feu": 261.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.057471264367816084,
+      "lo": 0.0,
+      "observed": 0.02222222222222222,
+      "undefined_draws": 0
+     },
+     "seconds": 0.4999702735558255,
+     "success": {
+      "hi": 0.5111111111111111,
+      "lo": 0.25,
+      "observed": 0.3777777777777777,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.7407407407407407,
+     "feu": 249.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.07407407407407407,
+      "lo": 0.0,
+      "observed": 0.03333333333333333,
+      "undefined_draws": 0
+     },
+     "seconds": 0.5381701036556883,
+     "success": {
+      "hi": 0.23456790123456786,
+      "lo": 0.05555555555555555,
+      "observed": 0.13333333333333333,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.0,
+     "feu": 255.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.057471264367816084,
+      "lo": 0.0,
+      "observed": 0.02222222222222222,
+      "undefined_draws": 0
+     },
+     "seconds": 0.712681793108479,
+     "success": {
+      "hi": 0.057471264367816084,
+      "lo": 0.0,
+      "observed": 0.02222222222222222,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "U0": {
+    "1": {
+     "extra_moves": 0.43333333333333335,
+     "feu": 459.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9333333333333333,
+      "lo": 0.64,
+      "observed": 0.8,
+      "undefined_draws": 0
+     },
+     "seconds": 0.2168969318581124,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.27586206896551724,
+     "feu": 366.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9333333333333333,
+      "lo": 0.64,
+      "observed": 0.8,
+      "undefined_draws": 0
+     },
+     "seconds": 0.20848119156629158,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.8888888888888888,
+      "observed": 0.9666666666666667,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.23333333333333334,
+     "feu": 465.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9091577540106942,
+      "lo": 0.6,
+      "observed": 0.7666666666666667,
+      "undefined_draws": 0
+     },
+     "seconds": 0.2835557028030356,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "U1": {
+    "1": {
+     "extra_moves": 0.41111111111111115,
+     "feu": 449.5,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9285714285714286,
+      "lo": 0.6481481481481481,
+      "observed": 0.8,
+      "undefined_draws": 0
+     },
+     "seconds": 0.21559459722225763,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.2555555555555556,
+     "feu": 357.56666666666666,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9259259259259259,
+      "lo": 0.6521739130434783,
+      "observed": 0.8,
+      "undefined_draws": 0
+     },
+     "seconds": 0.19731742311139694,
+     "success": {
+      "hi": 1.0,
+      "lo": 0.9259259259259259,
+      "observed": 0.9777777777777777,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.21111111111111114,
+     "feu": 471.0,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9354838709677419,
+      "lo": 0.6576377848436672,
+      "observed": 0.8111111111111112,
+      "undefined_draws": 0
+     },
+     "seconds": 0.27741981854325987,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   },
+   "U2": {
+    "1": {
+     "extra_moves": 0.14444444444444443,
+     "feu": 415.6,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9595959595959596,
+      "lo": 0.7777777777777778,
+      "observed": 0.8777777777777779,
+      "undefined_draws": 0
+     },
+     "seconds": 0.20861220786723103,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "2": {
+     "extra_moves": 0.21111111111111114,
+     "feu": 384.1333333333333,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9313725490196078,
+      "lo": 0.7692307692307693,
+      "observed": 0.8555555555555555,
+      "undefined_draws": 0
+     },
+     "seconds": 0.22378825088057455,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    },
+    "3": {
+     "extra_moves": 0.14444444444444443,
+     "feu": 461.1,
+     "n": 30,
+     "optimal": {
+      "hi": 0.9487179487179488,
+      "lo": 0.7619047619047619,
+      "observed": 0.8666666666666667,
+      "undefined_draws": 0
+     },
+     "seconds": 0.2715854671007643,
+     "success": {
+      "hi": 1.0,
+      "lo": 1.0,
+      "observed": 1.0,
+      "undefined_draws": 0
+     }
+    }
+   }
+  }
+ }
+}

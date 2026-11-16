@@ -216,3 +216,73 @@ the fact.
 - Raw rates per arm and d_opt are in `results/jalon0/confirmation/*.csv`.
   No head figure is quoted from them: the protocol's numbers (A0-A3, the
   F4 cause with its machine bootstrap) come from `analysis.py` (task 9).
+
+## 2026-11-16 ~14:30 CET -- energies pass (A3) run after the confirmation; analysis.py
+
+- Gap found: the confirmation pass ran the 21 repair arms but not the three
+  energies of A3 (E_conf, d_opt, E_beta), which the protocol puts second in
+  the confirmation order; `run.py` never called `energies.py`. The greedy
+  descents are deterministic and depend on no frozen setting, so they were
+  run now on the same 463 traces (and the 90 pilot traces), with nothing else
+  changed: `python -m constrained_trace_ebm.exact.run energies` writes
+  `instances.csv` (machine, cell, d_opt, N_opt, log|Sat|) and `energies.csv`
+  (one greedy descent per energy: E_conf, d_opt, E_beta at beta = 0.5, 1, 2,
+  6 and beta_i = log|Sat_i| + 1). New checks T15 (energy pass, instance
+  facts), proved both ways with 4 mutants.
+- Gate A0, the part that was missing: the descent on d_opt reaches a valid
+  trace in exactly d_opt steps on 463/463 traces (theorem 5.3), no valley.
+  With R1 valid 463/463, R3 and R1* at d_opt 463/463 and no first dead end in
+  any R arm, gate A0 is passed entirely.
+- `analysis.py` written (task 9), tested on the pilot first: it gives back
+  fil B's figures (R1 90/90, R2 18/90 at d_opt with the tie rule, G0 27/18/6).
+  Checks T16, proved both ways with 11 mutants.
+- Defect found and fixed before any head figure was read: a percentile bound
+  of 3.5e-17 (float noise of a difference that is exactly 0 on that draw)
+  made the reading "confirmed" for G4 under the per-spec bootstrap. The
+  reading now treats a bound within 1e-12 of 0 as not excluding 0 (check
+  T16_reading, mutant `reading_no_tolerance`).
+- A1 guard, applied as written: at d_opt = 2 the "single optimal repair"
+  group has 19 traces, at d_opt = 3 it has 9 (both under 20), so no d_opt is
+  kept and the head figure is the logistic slope of failure on log N_opt with
+  a d_opt fixed effect, on the d_opt = 2 and 3 traces. Fractional outcome
+  (mean of the 3 repetitions), weighted IRLS refitted on every draw; draws
+  where the fit does not converge are counted and reported. The same estimator
+  is used for "mixing on G6" in the cause of F4.
+- Readings fixed here, not in the protocol, stated so the author can reverse
+  them: (1) a share whose interval lies below 0 would read "the correction
+  hurts", not "a cause" (it did not happen); (2) the best sampler is chosen
+  on each bootstrap draw (favours the rival); (3) U0 against U2 is read on all
+  463 traces, per d_opt beside.
+- Running: diagnosis of the U0 traces that are not a success (protocol, cause
+  searched trace by trace: symmetric start, time too short, degenerate saddle
+  at the boundary): U0 again with 5 000 iterations instead of 200, and the
+  number of tied positions after the first step. Detached (nohup), ~25 min.
+
+## 2026-11-16 ~16:30 CET -- U diagnosis, independent review, report
+
+- U0 diagnosis (`run u_causes`, 1 000 iterations instead of 200, on the 298
+  U0 traces that were not a success; `u_causes.csv`): 35 reach success
+  between 200 and 1 000 iterations, 254 still rise (median 1 - P divided by
+  13 from 200 to 1 000 iterations, roughly t^-1.6: time too short, at an
+  algebraic rate); the 2 saddles (one cell, d_opt 1 and 2) stop at P = 0.5
+  after 5 iterations with the mass split between two optimal repairs at
+  positions 7 and 8 -- the symmetric start of prop. 8.4; U2 succeeds on both.
+  7 traces left as candidates for C8-bord, without conclusion (5 barely
+  improving, 2 stopping by flatness at 1 - P ~ 1e-8), passed to the theory
+  thread. The "tied positions at step 1" indicator missed both saddles (the
+  symmetry is across positions): not to be used.
+- A first 5 000-iteration run was stopped at 15/298 (about 45 s a trace on a
+  loaded machine) and replaced by the 1 000-iteration run; nothing kept from it.
+- Independent review of the report (Codex gpt-6-astra, read-only, without
+  my verdict): recomputed every figure from the CSVs and found the JSON;
+  3 errors and 6 over-readings, all corrected in the report.
+- Report: `docs/jalon0/RAPPORT_JALON_0_2026-11-16.md`. Gate of milestone 0
+  passed (A0 100 %, cause of F4 written); open: the author's review of the
+  energy map (task 8).
+- Full suite (task 10), once, detached, machine shared: 1 107 passed, 1
+  failed and 6 errors, all in `tests/test_build.py` (registry pool exhausted:
+  certified=67, c1int_eligible=4). The same file on a clean copy of HEAD
+  (git archive, without the 6 uncommitted corpus-v3 files): 9/9 passed in
+  20 min. The 7 reds come from the uncommitted corpus-v3 changes to
+  generator.py / audit.py / census.py, not from milestone 0; left to the
+  corpus-v3 question of milestone 1. Validator: 0 FAIL.
