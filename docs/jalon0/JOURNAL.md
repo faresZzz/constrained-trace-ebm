@@ -165,9 +165,9 @@ the fact.
 
 - Run: 21 arms, 4 050 rows (random arms 3 times; pilot G0 once, with fil B's
   `random.Random(k)`), about 38 minutes wall, 2 364 s inside the arms.
-  CSVs in `results/jalon0/pilot/` (one per arm); `results/` is ignored by
-  the repository's .gitignore, so they stay local for now (protocol says
-  aggregated CSVs are committed: to settle with the author).
+  CSVs in `results/jalon0/pilot/` (one per arm); the global `*.csv`
+  rule of .gitignore hid them; an exception for `results/jalon0/*/*.csv`
+  now commits them, as the protocol asks (shards stay ignored).
 - Check against fil B (valid / at d_opt, d_opt = 1, 2, 3):
   - R1: 30/30/30 valid, 30/30/30 at d_opt -- fil B 90/90 and 90/90. Found.
   - G0: 27/18/6 valid -- fil B 27/18/6. Found, trace for trace seeds.

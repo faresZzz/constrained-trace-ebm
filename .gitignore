@@ -168,3 +168,6 @@ results/synthesis_shards/
 # committed.
 results/jalon0/shards/
 results/jalon0/carte/
+
+# Milestone 0: aggregated result tables are committed (protocol); shards stay ignored
+!results/jalon0/*/*.csv
