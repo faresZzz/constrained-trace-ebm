@@ -218,8 +218,11 @@ def main():
 
 
 def page(payload):
-    """Self-contained HTML: Plotly is inlined, so the map opens offline or in a sandboxed viewer."""
-    return _HTML.replace('__DATA__', payload.replace('</', '<\\/')).replace('__PLOTLY__', PLOTLY.read_text(encoding='utf-8'))
+    """Self-contained HTML: Plotly is inlined, so the map opens offline or in a sandboxed viewer.
+
+    Plotly's UTF-8 decoder holds raw U+FFFD in JS strings; the escape keeps the value and the file clean.
+    """
+    return _HTML.replace('__DATA__', payload.replace('</', '<\\/')).replace('__PLOTLY__', PLOTLY.read_text(encoding='utf-8').replace('\ufffd', '\\ufffd'))
 
 
 _HTML = r'''<!doctype html>

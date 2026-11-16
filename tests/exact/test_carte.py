@@ -201,6 +201,7 @@ def standalone(html):
     t = Tags(); t.links, t.scripts, t.inside = [], [], False
     t.feed(html)
     assert t.links == [], t.links
+    assert html.count('\ufffd') == 0  # a raw U+FFFD makes the page look corrupted to publishing tools
     assert len(t.scripts) == 2 and t.scripts[0].lstrip().startswith('/**\n* plotly.js v2.35.2')
     assert 'Plotly.react' in t.scripts[1] and '"probe":1' in t.scripts[1]
 
@@ -224,6 +225,12 @@ def test_map_labels_clipped_fails():
     clipped = _carte.page('{}').replace(',automargin:true}', '}')
     with pytest.raises(AssertionError):
         map_labels_fit(clipped)
+
+
+def test_page_raw_fffd_fails():
+    raw = _carte.page('{"probe":1}').replace('\\ufffd', '\ufffd')
+    with pytest.raises(AssertionError):
+        standalone(raw)
 
 
 def test_page_cdn_fails():
