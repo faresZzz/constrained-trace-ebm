@@ -20,6 +20,7 @@ from constrained_trace_ebm.exact import dp, energies, rounding
 TOY_EVENTS = ('req', 'ack', 'tick')
 BETAS = tuple(float(b) for b in np.geomspace(0.1, 10, 41))
 RESULTS = Path(__file__).resolve().parents[3] / 'results' / 'jalon0' / 'carte'
+PLOTLY = Path(__file__).with_name('vendor') / 'plotly-2.35.2.min.js'
 
 
 def toy_step(state, event):
@@ -210,15 +211,21 @@ def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
     (RESULTS / 'carte.json').write_text(payload, encoding='utf-8')
-    (RESULTS / 'carte.html').write_text(_HTML.replace('__DATA__', payload.replace('</', '<\\/')), encoding='utf-8')
+    (RESULTS / 'carte.html').write_text(page(payload), encoding='utf-8')
     c = data['cut']
     print(f"{RESULTS}: {inst.instance_id}, t1={c['t1']}, t2={c['t2']}, fallback={c['fallback']}")
+
+
+
+def page(payload):
+    """Self-contained HTML: Plotly is inlined, so the map opens offline or in a sandboxed viewer."""
+    return _HTML.replace('__DATA__', payload.replace('</', '<\\/')).replace('__PLOTLY__', PLOTLY.read_text(encoding='utf-8'))
 
 
 _HTML = r'''<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>La carte exacte de l'énergie</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
+<script>__PLOTLY__</script>
 <style>
 :root{color-scheme:light dark;--bg:#fafafa;--fg:#18202b;--line:#bac1ca}
 @media(prefers-color-scheme:dark){:root{--bg:#151a22;--fg:#edf1f7;--line:#566170}}
@@ -239,7 +246,7 @@ Lignes : les 3 premiers événements ; colonnes : les 3 derniers, en code de Gra
 <h2>3. Deux réparations, une coupe</h2><p id="cutcaption"></p>
 <p>Les autres positions restent fixées sur a⁰. Les coins sont des traces exactes ; la probabilité est bilinéaire.
 Les croix rouges signalent P = 0 (énergie infinie). Le carré central marque le col lorsque les deux portes sont exclusives.</p>
-<div id="cut" class="plot small"></div><p>Positions t₁ et t₂ numérotées à partir de zéro. Page locale ; seul Plotly est chargé depuis son CDN, version 2.35.2.</p>
+<div id="cut" class="plot small"></div><p>Positions t₁ et t₂ numérotées à partir de zéro. Page autonome : Plotly 2.35.2 (licence MIT) est inclus, elle s'ouvre sans réseau.</p>
 <script>
 const D=__DATA__, M=D.toy, C=D.cut, R=M.traces;
 const dark=matchMedia('(prefers-color-scheme:dark)');

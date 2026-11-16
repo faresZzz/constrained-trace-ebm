@@ -174,3 +174,43 @@ CHECKS = {
 }
 
 test_real, test_reference_passes, test_mutant_fails = harness.three_way(CHECKS, needs=('carte',))
+
+
+# --- Self-contained page: Captain's viewer has no network, so a CDN <script src> left Plotly undefined.
+
+from html.parser import HTMLParser
+
+import pytest
+
+from constrained_trace_ebm.exact import carte as _carte
+
+_CDN = '<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>'
+
+
+def standalone(html):
+    """The page loads nothing from outside and defines Plotly inline, before the drawing script."""
+    class Tags(HTMLParser):  # script bodies are raw text here, so URLs inside Plotly's code are not tags
+        def handle_starttag(self, tag, attrs):
+            self.links += [v for k, v in attrs if k in ('src', 'href') and v and not v.startswith(('#', 'data:'))]
+            self.inside = tag == 'script'
+        def handle_endtag(self, tag):
+            self.inside = False
+        def handle_data(self, data):
+            if self.inside:
+                self.scripts.append(data)
+    t = Tags(); t.links, t.scripts, t.inside = [], [], False
+    t.feed(html)
+    assert t.links == [], t.links
+    assert len(t.scripts) == 2 and t.scripts[0].lstrip().startswith('/**\n* plotly.js v2.35.2')
+    assert 'Plotly.react' in t.scripts[1] and '"probe":1' in t.scripts[1]
+
+
+def test_page_standalone():
+    standalone(_carte.page('{"probe":1}'))
+
+
+def test_page_cdn_fails():
+    # The pre-fix page: same template, Plotly fetched from cdnjs.
+    old = _carte._HTML.replace('<script>__PLOTLY__</script>', _CDN).replace('__DATA__', '{"probe":1}')
+    with pytest.raises(AssertionError):
+        standalone(old)
