@@ -255,7 +255,9 @@ const D=__DATA__, M=D.toy, C=D.cut, R=M.traces;
 const dark=matchMedia('(prefers-color-scheme:dark)');
 let selected=null;
 function layout(title){const s=getComputedStyle(document.documentElement);return {title,paper_bgcolor:s.getPropertyValue('--bg').trim(),plot_bgcolor:s.getPropertyValue('--bg').trim(),font:{color:s.getPropertyValue('--fg').trim()},margin:{t:55,b:65,l:75,r:60}}}
-const opts={responsive:true,displaylogo:false};
+// Dans la visionneuse claude.ai, le téléchargement natif de Plotly est bloqué : on passe par la capacité downloads.
+const saveBtn={name:'Télécharger en image',icon:Plotly.Icons.camera,click:async gd=>{const d=window.claude?await claude.use('downloads').catch(()=>null):null;if(!d)return Plotly.downloadImage(gd,{format:'png',filename:'carte-'+gd.id});try{const u=await Plotly.toImage(gd,{format:'png',scale:2});await d.save({filename:'carte-'+gd.id+'.png',data:Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))})}catch(e){}}};
+const opts={responsive:true,displaylogo:false,modeBarButtonsToRemove:['toImage'],modeBarButtonsToAdd:[saveBtn]};
 const pos={};M.grid.forEach((row,y)=>row.forEach((i,x)=>pos[i]=[x,y]));
 function drawMap(){
  const key=document.getElementById('energy').value,k=+document.getElementById('beta').value,b=M.betas[k];

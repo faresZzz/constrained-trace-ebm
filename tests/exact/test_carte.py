@@ -238,3 +238,22 @@ def test_page_cdn_fails():
     old = _carte._HTML.replace('<script>__PLOTLY__</script>', _CDN).replace('__DATA__', '{"probe":1}')
     with pytest.raises(AssertionError):
         standalone(old)
+
+
+def image_button(html):
+    # La visionneuse claude.ai bloque le téléchargement natif de Plotly : le bouton passe par la capacité downloads.
+    assert "modeBarButtonsToRemove:['toImage']" in html
+    assert "claude.use('downloads')" in html and 'd.save(' in html
+
+
+def test_page_image_button_uses_downloads():
+    image_button(_carte.page('{"probe":1}'))
+
+
+def test_page_native_image_button_fails():
+    # La page d'avant : le bouton natif de Plotly, inactif dans la visionneuse.
+    old = _carte.page('{"probe":1}').split('\n')
+    old = '\n'.join('const opts={responsive:true,displaylogo:false};' if l.startswith('const opts=') else l
+                    for l in old if not l.startswith('const saveBtn=') and 'capacité downloads' not in l)
+    with pytest.raises(AssertionError):
+        image_button(old)
