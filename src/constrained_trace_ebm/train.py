@@ -41,6 +41,7 @@ from __future__ import annotations
 import dataclasses
 import hashlib
 import json
+import os
 import random
 import subprocess
 import time
@@ -424,7 +425,7 @@ def _write_checkpoint(
             "train_near_cluster_ids": sorted(
                 {corpus.manifest["near_cluster_assignment"][e.fsm_hash]["near_cluster_id"] for e in training}
             ),
-            "git_commit": _git("rev-parse", "HEAD"),
+            "git_commit": _git("rev-parse", "HEAD") or os.environ.get("CTE_GIT_COMMIT", ""),  # Modal: no git
             "precision": precision,  # training precision; evaluation reads the weights back in float64
         },
         path,

@@ -318,3 +318,15 @@ Levers on M2-nombre, 300 steps, dev check every 100 (included):
   `git` at import inside the container (no git there); stopped within a
   minute, nothing trained. `_git` now returns None there and the image env
   carries the commit.
+
+## 2026-11-17 -- smoke test of the full chain on Modal (go-ahead 13:19 UTC)
+
+- `--mode full --steps 300 --arms global,m2_number --seeds 0,1 --sub smoke
+  --rung-every 250`, detached. Both arms trained (2 seeds side by side per
+  card, 0 failed): M2 0.307 s/step, prepare 178 s per process (3 share 4
+  cores). Fetched to `results/jalon1/smoke/`: 26 files (checkpoints, rungs,
+  reports, progress lines, logs, manifests with commit, nvidia-smi and pip
+  freeze). M1 evaluations in float64 on Modal CPU: 187 s each, 3 registries
+  of 2 080 / 1 248 / 2 280 traces, AUROC per tier.
+- Found: checkpoints carried git_commit = "" (no git in the container);
+  `_write_checkpoint` now falls back on CTE_GIT_COMMIT (test added).

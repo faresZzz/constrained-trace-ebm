@@ -75,3 +75,18 @@ def test_progress_check_rejects_a_silent_run(tmp_path) -> None:
 
     with pytest.raises(AssertionError):
         _check_progress(silent, tmp_path)
+
+
+def test_checkpoint_names_its_commit_without_git(monkeypatch, tmp_path) -> None:
+    """On Modal there is no git: the commit comes from the image. Negative case observed for real: the smoke
+    checkpoints of 17/11, written before this fallback, carry git_commit == ''."""
+    import torch
+
+    corpus = load_corpus()
+    fit = [p for p in pairs.build_training_pairs(corpus, FIT) if p.tier in ("t1", "t2")][:64]
+    dev = [p for p in pairs.build_training_pairs(corpus, DEV) if p.tier in ("t1", "t2")][:32]
+    monkeypatch.setattr(train, "_git", lambda *args: "")
+    monkeypatch.setenv("CTE_GIT_COMMIT", "abc1234")
+    result = train.train_one(corpus, arm="global", grid_index=0, model_seed=0, checkpoint_dir=tmp_path, budget=2,
+                             training_examples=fit, dev_examples=dev, declare_moment=False)
+    assert torch.load(result.checkpoint_path, weights_only=False)["git_commit"] == "abc1234"
