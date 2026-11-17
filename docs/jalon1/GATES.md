@@ -28,6 +28,10 @@ Every box needs evidence (a measured number or a file:line). Rule 31: every test
   CHECK: cd ~/Documents/Projects/constrained-trace-ebm && .venv/bin/python -m pytest -q tests/test_jalon1_eval.py 2>&1 | tail -1
   EXPECT: 19 passed
   EVIDENCE: 19 passed (17/11); pipeline run end to end on the pilot M1 checkpoint (181 s) and combine; M2 table 0.011-0.014 s per energy; registry cache-key defect fixed (journal 17/11)
+- [x] G8b GPU training path: precision float32 / bf16 autocast, device, float64 evaluation; float64 path unchanged bit for bit; tests both ways
+  CHECK: cd ~/Documents/Projects/constrained-trace-ebm && .venv/bin/python -m pytest -q tests/test_jalon1_precision.py 2>&1 | tail -1
+  EXPECT: 5 passed
+  EVIDENCE: 5 passed (17/11); float64 energies and gradients of M1, C2, both M2 identical to the old code (12/12 tensors), a float32 run differs on 12/12; affected test files 166 passed + test_model 31 passed
 - [ ] G9 trained runs: 3 seeds of M1, C0, C1', C2, M2-nombre, M2-marques, 2 000 steps, grid point 0, each evaluated on dev
   EVIDENCE: pending (budget decision)
 - [ ] G10 gate read on dev (combined_dev.json), smallest passing model chosen, test_structural read once for it

@@ -128,6 +128,16 @@ def _default_architecture(arm: Arm) -> Architecture:
 _DTYPE = getattr(torch, MODEL_DTYPE)
 
 
+def set_compute_dtype(dtype: torch.dtype) -> None:
+    """Jalon 1 on a GPU: train in float32 (bf16 autocast on top), then evaluate in float64.
+    Both model modules read their dtype at construction and in forward, so it is set before
+    building a model; float64, the default, leaves every computation as it was."""
+    global _DTYPE
+    from constrained_trace_ebm import model_v2
+
+    _DTYPE = model_v2._DTYPE = dtype
+
+
 @dataclass(frozen=True)
 class EnergyOutput:
     """`energy`: `[B]`, the pooled, sign-per-§4.4 scalar (higher = more

@@ -195,7 +195,7 @@ def model_table(model, cache, corpus, rows: Sequence[dict], grid: Sequence[int],
         for group in by_length.values():
             for start in range(0, len(group), batch_size):
                 chunk = group[start:start + batch_size]
-                energy = model(**train._stack(cache, [p for _, p in chunk], "positive", arm)).energy
+                energy = model(**train.on_device(model, train._stack(cache, [p for _, p in chunk], "positive", arm))).energy
                 for ((i, j), _), e in zip(chunk, energy.tolist()):
                     out[i, j] = e
     return out

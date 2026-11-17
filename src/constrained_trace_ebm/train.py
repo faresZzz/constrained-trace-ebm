@@ -67,7 +67,7 @@ from constrained_trace_ebm.losses import (
     margin_loss,
     paired_ranking_accuracy,
 )
-from constrained_trace_ebm.model import BinaryClassifier, EnergyModel
+from constrained_trace_ebm.model import BinaryClassifier, EnergyModel, set_compute_dtype
 from constrained_trace_ebm.model_v2 import RecursiveEnergy
 from constrained_trace_ebm.pairs import PrefixPair
 from constrained_trace_ebm.validate import ValidationError
@@ -259,6 +259,17 @@ def _mask_control(inputs: dict, arm: str) -> None:
         inputs["spec_properties"] = props
 
 
+def on_device(model, inputs: dict) -> dict:
+    """The stacked inputs are built on the CPU; a model trained on a GPU reads them there."""
+    param = next(model.parameters())
+    if param.device.type == "cpu":
+        return inputs  # the models cast to their own dtype; the float64 path stays as it was
+    return {k: v.to(param.device, param.dtype) if v.is_floating_point() else v.to(param.device) for k, v in inputs.items()}
+
+
+PRECISIONS = ("float64", "float32", "bf16")  # bf16 = float32 weights, state and energy, bf16 autocast for the products
+
+
 def _build_model(arm: str) -> EnergyModel | BinaryClassifier:
     """`binary_classifier` gets its own class (`model.BinaryClassifier`, not
     a fourth `EnergyModel` arm -- see `TRAINABLE_ARMS`); every other
@@ -281,8 +292,8 @@ def energies(model: EnergyModel | BinaryClassifier, cache: FeatureCache, batch: 
     `train_one`'s loss branch need to know the classifier's raw output
     means something different.
     """
-    pos_out = model(**_stack(cache, batch, "positive", arm))
-    neg_out = model(**_stack(cache, batch, "negative", arm))
+    pos_out = model(**on_device(model, _stack(cache, batch, "positive", arm)))
+    neg_out = model(**on_device(model, _stack(cache, batch, "negative", arm)))
     if arm == "binary_classifier":
         return classifier_energy_equivalent(pos_out.logit_valid), classifier_energy_equivalent(neg_out.logit_valid)
     # M2 in training returns one energy per outer loop, [n_outer, B]: flattened, the
@@ -363,6 +374,7 @@ def _write_checkpoint(
     frozen: config.FrozenConfig,
     corpus: FrozenCorpus,
     training: list[PrefixPair],
+    precision: str = "float64",
 ) -> None:
     """The checkpoint payload, factored out so a rung checkpoint (written
     mid-run, at a step count short of the full budget) and the final
@@ -373,7 +385,7 @@ def _write_checkpoint(
             "grid_index": grid_index,
             "grid_point": asdict(point),
             "model_seed": model_seed,
-            "state_dict": state_dict,
+            "state_dict": {k: v.detach().cpu() for k, v in state_dict.items()},  # a GPU run loads on the Mac
             "best_dev_accuracy": best_dev_accuracy,
             "best_step": best_step,
             "config_hash": frozen.config_hash(),
@@ -390,6 +402,7 @@ def _write_checkpoint(
                 {corpus.manifest["near_cluster_assignment"][e.fsm_hash]["near_cluster_id"] for e in training}
             ),
             "git_commit": _git("rev-parse", "HEAD"),
+            "precision": precision,  # training precision; evaluation reads the weights back in float64
         },
         path,
     )
@@ -409,6 +422,8 @@ def train_one(
     dev_examples: list[PrefixPair] | None = None,
     cache: FeatureCache | None = None,
     declare_moment: bool = True,
+    precision: str = "float64",
+    device: str = "cpu",
 ) -> RunResult:
     """One (arm, grid point, model seed) run. Returns measured numbers only.
 
@@ -440,8 +455,22 @@ def train_one(
     assert_no_heldout(list(training), corpus, {FIT})
     assert_no_heldout(list(dev), corpus, {DEV})
 
+    if precision not in PRECISIONS:
+        raise ValidationError(f"train_one: precision {precision!r} not in {PRECISIONS}")
+    set_compute_dtype(torch.float64 if precision == "float64" else torch.float32)
+    try:
+        return _train_loop(corpus, arm=arm, grid_index=grid_index, model_seed=model_seed, checkpoint_dir=checkpoint_dir,
+                           frozen=frozen, steps=steps, point=point, rung_steps=rung_steps, cache=cache,
+                           training=training, dev=dev, declare_moment=declare_moment, precision=precision, device=device)
+    finally:
+        set_compute_dtype(torch.float64)  # evaluation, and any later run in this process, back in float64
+
+
+def _train_loop(corpus, *, arm, grid_index, model_seed, checkpoint_dir, frozen, steps, point, rung_steps, cache,
+                training, dev, declare_moment, precision, device) -> RunResult:
+    amp = torch.autocast(torch.device(device).type, dtype=torch.bfloat16, enabled=precision == "bf16")
     torch.manual_seed(model_seed)
-    model = _build_model(arm)
+    model = _build_model(arm).to(device)
     model.train()
     optimiser = torch.optim.Adam(
         model.parameters(), lr=point.learning_rate, weight_decay=point.weight_decay
@@ -471,7 +500,8 @@ def train_one(
         for batch in batches(list(training), frozen.batch_size, data_rng):
             if step >= steps:
                 break
-            pos, neg = energies(model, cache, batch, arm)
+            with amp:
+                pos, neg = energies(model, cache, batch, arm)
             if arm == "binary_classifier":
                 # `point.margin` is still read from the same 8-point grid
                 # every arm runs in full (PROTOCOL.md:801), but a BCE head
@@ -488,7 +518,8 @@ def train_one(
             last_loss = loss.item()
             step += 1
             if step % frozen.dev_eval_every_steps == 0 or step == steps:
-                accuracy = evaluate(model, cache, dev, arm)
+                with amp:
+                    accuracy = evaluate(model, cache, dev, arm)
                 # Strictly greater: ties keep the earliest evaluation (§4.8).
                 if accuracy > best_accuracy:
                     best_accuracy, best_step = accuracy, step
@@ -502,7 +533,7 @@ def train_one(
                         state_dict=best_state if best_state is not None else model.state_dict(),
                         best_dev_accuracy=best_accuracy, best_step=best_step,
                         frozen=dataclasses.replace(frozen, training_budget_steps=step),
-                        corpus=corpus, training=training,
+                        corpus=corpus, training=training, precision=precision,
                     )
 
     name = f"{arm}_g{grid_index}_s{model_seed}.pt"
@@ -512,7 +543,7 @@ def train_one(
         arm=arm, grid_index=grid_index, point=point, model_seed=model_seed,
         state_dict=best_state if best_state is not None else model.state_dict(),
         best_dev_accuracy=best_accuracy, best_step=best_step,
-        frozen=frozen, corpus=corpus, training=training,
+        frozen=frozen, corpus=corpus, training=training, precision=precision,
     )
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
 

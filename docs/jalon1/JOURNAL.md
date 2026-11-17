@@ -195,3 +195,40 @@ registry and no gate measure was read. 0 non-finite losses. M2 uses about
   appears under two rules (0 of 2 080 main, 2 280 end, 1 248 extra). Left
   open: it needs a k* computation of each trace under the other rule of its
   machine. C2 (the first half) is measured.
+
+## 2026-11-17 -- budget: the Mac run refused, training moves to a GPU
+
+The author refused 33 h on the Mac (it would hold the machine) and asked first
+what an ideal run needs, then which savings are acceptable, to run on Modal.
+
+- Where a step goes, measured on the Mac (6 batches of 64 pairs, CPU):
+  M1 0.47 s float64 / 0.17 s float32; M2-nombre 7.1 / 2.4 s; M2-marques
+  13.2 / 4.9 s. Data stacking 0.01-0.04 s per step: a GPU is not held back by
+  it. (`results/jalon1/profile_step.py`)
+- Budget size: fit has 218 253 examples (t1 78 161, t2 75 532, e_rules
+  32 280, e_traces 32 280), one epoch = 3 410 steps; 2 000 steps = 0.59
+  epoch, and the pilot curves still rose at 1 000 steps.
+- Why the project is in float64 (config.py, 13/08): reproducibility of the
+  measure, not learning (float32 CPU energies moved by 5.4e-5 with the batch
+  mates). Kept: training may run in float32 or bf16 autocast, evaluation reads
+  the weights back in float64 on the CPU (`jalon1.evaluate`, map_location cpu).
+- Code: `train_one(precision=float64|float32|bf16, device=...)`;
+  `model.set_compute_dtype` sets the build dtype of both model modules and
+  train_one restores float64 after a run; `train.on_device` moves (and casts)
+  the stacked inputs to a GPU model; three tensors of M2 built without a
+  device now follow their inputs; checkpoints record `precision` and are
+  saved on the CPU. Under bf16 autocast the M2 state and the energy sum stay
+  float32 by type promotion (float32 positions and gate join them): energies
+  within 1.4 % of the float32 ones at initialisation.
+- The float64 path is unchanged bit for bit: energies (eval and train mode)
+  and gradients of M1, C2, M2-nombre and M2-marques, old code against new
+  (`results/jalon1/check_float64_same.py`); a float32 run of the same check
+  differs on all 12 tensors.
+- `tests/test_jalon1_precision.py`: bf16 keeps a float32 energy close to the
+  float32 one (pure bf16 rejected); a bf16 run records its precision, saves
+  float32 weights and leaves the build dtype at float64 (a run that leaves
+  float32 behind rejected); M2 on a second device (MPS here) matches the CPU
+  (the old code failed: tensors built on the CPU).
+- `scripts/modal_jalon1.py`: GPU measurement, one container, 3 models x
+  (float32, bf16) x 200 steps, no Volume. Image built on 17/11 (dry run, no
+  GPU); nothing launched without the author's go-ahead.

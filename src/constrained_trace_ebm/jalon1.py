@@ -2,7 +2,7 @@
 
     python -m constrained_trace_ebm.jalon1 build-e  <corpus_dir> <out.json>
     python -m constrained_trace_ebm.jalon1 levels   <option_e.json> <out.json>
-    python -m constrained_trace_ebm.jalon1 train    <corpus_dir> <option_e.json> <arm> <steps> <out_dir> [seed]
+    python -m constrained_trace_ebm.jalon1 train    <corpus_dir> <option_e.json> <arm> <steps> <out_dir> [seed [precision [device]]]
     python -m constrained_trace_ebm.jalon1 evaluate <corpus_dir> <option_e.json> <checkpoint.pt> <out_dir> [split]
     python -m constrained_trace_ebm.jalon1 combine  <option_e.json> <out_dir> [split]
 
@@ -64,7 +64,8 @@ def dev_slice(dev: list, size: int = DEV_PAIRS) -> list:
     return out
 
 
-def run(corpus_dir: Path, option_e_path: Path, arm: str, steps: int, out_dir: Path, seed: int = 0) -> dict:
+def run(corpus_dir: Path, option_e_path: Path, arm: str, steps: int, out_dir: Path, seed: int = 0,
+        precision: str = "float64", device: str = "cpu") -> dict:
     corpus = load_corpus(corpus_dir)
     rows = json.loads(option_e_path.read_text())["traces"]
     started = time.time()
@@ -76,9 +77,10 @@ def run(corpus_dir: Path, option_e_path: Path, arm: str, steps: int, out_dir: Pa
         corpus, arm=arm, grid_index=point, model_seed=seed, checkpoint_dir=out_dir, budget=steps,
         frozen=config.FrozenConfig(dev_eval_every_steps=min(250, steps)),
         training_examples=fit, dev_examples=dev, cache=cache, declare_moment=False,
+        precision=precision, device=device,
     )
     report = {
-        "arm": arm, "steps": steps, "seed": seed, "n_train": len(fit), "n_dev": len(dev),
+        "arm": arm, "steps": steps, "seed": seed, "precision": precision, "device": device, "n_train": len(fit), "n_dev": len(dev),
         "prepare_seconds": round(prepared, 1), "train_seconds": round(result.wall_seconds, 1),
         "seconds_per_step": round(result.wall_seconds / steps, 3),
         "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20, 1),  # bytes on macOS
@@ -174,7 +176,7 @@ def read_once(lock: Path, arm: str, seed: int) -> None:
 
 
 def evaluate(corpus_dir: Path, option_e_path: Path, checkpoint: Path, out_dir: Path, split: str = DEV) -> dict:
-    payload = torch.load(checkpoint, weights_only=False)
+    payload = torch.load(checkpoint, weights_only=False, map_location="cpu")  # float64 on the CPU, wherever it trained
     arm, seed = payload["arm"], payload["model_seed"]
     out_dir.mkdir(parents=True, exist_ok=True)
     if split == TEST_STRUCTURAL:
@@ -246,7 +248,10 @@ def main(argv: list[str]) -> None:
         print(json.dumps(result, indent=1))
     elif argv[0] == "train":
         seed = int(argv[6]) if len(argv) > 6 else 0
-        print(json.dumps(run(Path(argv[1]), Path(argv[2]), argv[3], int(argv[4]), Path(argv[5]), seed), indent=1))
+        precision = argv[7] if len(argv) > 7 else "float64"
+        device = argv[8] if len(argv) > 8 else "cpu"
+        print(json.dumps(run(Path(argv[1]), Path(argv[2]), argv[3], int(argv[4]), Path(argv[5]), seed, precision, device),
+                         indent=1))
     elif argv[0] == "evaluate":
         split = argv[5] if len(argv) > 5 else DEV
         result = evaluate(Path(argv[1]), Path(argv[2]), Path(argv[3]), Path(argv[4]), split)

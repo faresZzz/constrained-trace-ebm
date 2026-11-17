@@ -94,13 +94,14 @@ class RecursiveEnergy(nn.Module):
 
     def _tokens(self, event_dist, step_mask, state_marginal, spec_transitions, spec_labels, spec_properties, slot_mask):
         batch, horizon, _ = event_dist.shape
+        e_dev = event_dist.device
         pre, post = state_marginal[:, :-1], state_marginal[:, 1:]
         arrival_labels = post @ spec_labels  # expected labels of the arrival state, [B, T, 6]
         trace = (self.W_event(event_dist) + self.W_pre(pre) + self.W_post(post) + self.W_lab(arrival_labels)
                  + self.pos[:horizon])
         machine = self.spec_pool(torch.cat([spec_transitions.reshape(batch, -1), spec_labels.reshape(batch, -1)], -1))
         props = spec_properties
-        parts, pads = [machine[:, None], None, trace], [torch.zeros(batch, 1, dtype=torch.bool), ~slot_mask.bool(), ~step_mask.bool()]
+        parts, pads = [machine[:, None], None, trace], [torch.zeros(batch, 1, dtype=torch.bool, device=e_dev), ~slot_mask.bool(), ~step_mask.bool()]
         if self.marks:
             respond = props[:, :, _RESPOND] > 0.5  # [B, P]
             k = torch.round(props[:, :, _K_OFFSET] * K_MAX_V2).long() * respond  # deadlines, 0 where no RespondWithin
@@ -109,10 +110,10 @@ class RecursiveEnergy(nn.Module):
             owner = k.argmax(dim=1)  # the one RespondWithin slot of the rule
             count = k.max(dim=1).values  # [B]
             prop_tok = self.slot(props)
-            mark_tok = self.mark + prop_tok[torch.arange(batch), owner]  # [B, d], identical marks, no position
+            mark_tok = self.mark + prop_tok[torch.arange(batch, device=e_dev), owner]  # [B, d], identical marks, no position
             marks = mark_tok[:, None].expand(batch, K_MAX, -1)
             parts.insert(2, marks)
-            pads.insert(2, torch.arange(K_MAX)[None] >= count[:, None])
+            pads.insert(2, torch.arange(K_MAX, device=e_dev)[None] >= count[:, None])
         else:
             prop_tok = self.slot(props)
         parts[1] = prop_tok
