@@ -9,6 +9,7 @@ E < theta, wrong when E > theta, and E == theta counts as a failure
 
 from __future__ import annotations
 
+import hashlib
 import itertools
 from collections.abc import Callable, Sequence
 
@@ -30,17 +31,17 @@ def verdicts(energy: np.ndarray, theta: float) -> np.ndarray:
 
 
 def threshold(energy: np.ndarray, labels: np.ndarray) -> float:
-    """The scalar threshold with the best balanced accuracy (midpoints of the sorted energies)."""
+    """The scalar threshold with the best balanced accuracy (midpoints of the sorted energies).
+
+    Valid when E < cut. Ties between cuts keep the lowest one. Sorted counts, O(n log n): the fit
+    registry has about 160 000 (trace, deadline) energies."""
     e, y = energy.ravel(), labels.ravel()
     values = np.unique(e)
     cuts = np.concatenate([[values[0] - 1.0], (values[:-1] + values[1:]) / 2, [values[-1] + 1.0]])
-    best, best_cut = -1.0, cuts[0]
-    for cut in cuts:
-        pred = e < cut
-        score = (pred[y == 1].mean() + (~pred[y == 0]).mean()) / 2
-        if score > best:  # strictly: ties keep the lowest cut
-            best, best_cut = score, cut
-    return float(best_cut)
+    pos, neg = np.sort(e[y == 1]), np.sort(e[y == 0])
+    valid_below = np.searchsorted(pos, cuts, side="left") / len(pos)  # positives with E < cut
+    wrong_above = (len(neg) - np.searchsorted(neg, cuts, side="left")) / len(neg)  # negatives with E >= cut
+    return float(cuts[int(np.argmax((valid_below + wrong_above) / 2))])  # argmax: first, i.e. lowest cut
 
 
 def per_trace(energy: np.ndarray, theta: float, k_stars: Sequence[int], grid: Sequence[int]) -> dict[str, np.ndarray]:
@@ -78,6 +79,60 @@ def best_delay_only(k_stars: Sequence[int], grid: Sequence[int]) -> float:
     return best
 
 
+def delay_only_right(k_stars: Sequence[int], grid: Sequence[int]) -> np.ndarray:
+    """Per trace, is the best shared verdict right? Its mean is `best_delay_only`; kept per trace for
+    the paired comparison M - C1 (same traces, same machine draws)."""
+    t = truth(k_stars, grid)
+    best = max(itertools.product((0, 1), repeat=len(grid)), key=lambda v: (t == np.asarray(v)).all(axis=1).mean())
+    return (t == np.asarray(best)).all(axis=1)
+
+
+def auroc(pos: Sequence[float], neg: Sequence[float]) -> float:
+    """Mann-Whitney AUROC, "invalid" scored by the energy: P(E_neg > E_pos) + 0.5 P(tie)."""
+    p, n = np.sort(np.asarray(pos, float)), np.asarray(neg, float)
+    below, upto = np.searchsorted(p, n, side="left"), np.searchsorted(p, n, side="right")
+    return float((below + 0.5 * (upto - below)).sum() / (len(p) * len(n)))
+
+
+# ---------------------------------------------------------------------------
+# Three seeds, then the gate (protocol, « L'analyse » and « La porte »).
+# ---------------------------------------------------------------------------
+
+GATE_ALL, GATE_7_8 = 1 / 5, 1 / 2  # D2-bis: lower bounds on dev, main registry
+
+
+def seed_mean(rights: Sequence[Sequence[bool]]) -> np.ndarray:
+    """Per trace, the share of seeds that place the switch right: each machine then averages these."""
+    rights = np.asarray(rights, dtype=float)
+    if rights.ndim != 2:
+        raise ValueError("seed_mean: one row of per-trace results per seed")
+    return rights.mean(axis=0)
+
+
+def combined(rights: Sequence[Sequence[bool]], rows: Sequence[dict]) -> dict:
+    """One arm on one registry: seeds averaged per trace, machine-bootstrap intervals, seeds one by one."""
+    machines = [r["fsm_hash"] for r in rows]
+    values = seed_mean(rights)
+    sub = [i for i, r in enumerate(rows) if r["k_star"] in (7, 8)]
+    out = {"right": machine_bootstrap(values, machines),
+           "per_seed": [float(np.mean(x)) for x in rights], "n_seeds": len(rights)}
+    if sub:
+        out["right_k_star_7_8"] = machine_bootstrap(values[sub], [machines[i] for i in sub])
+    return out
+
+
+def paired(a: Sequence[float], b: Sequence[float], rows: Sequence[dict]) -> dict:
+    """A - B on the same traces: the machine draws are shared, so each machine's difference is bootstrapped."""
+    return machine_bootstrap(np.asarray(a, float) - np.asarray(b, float), [r["fsm_hash"] for r in rows])
+
+
+def gate(main: dict) -> dict:
+    """D2-bis on the main registry of dev: lower bound > 1/5 on every trace and > 1/2 on k* 7 or 8."""
+    low_all, low_78 = main["right"]["low"], main["right_k_star_7_8"]["low"]
+    return {"low_all": low_all, "low_k_star_7_8": low_78,
+            "passes": bool(low_all > GATE_ALL and low_78 > GATE_7_8)}
+
+
 def neighbour_pairs(energy: np.ndarray, rows: Sequence[dict], grid: Sequence[int]) -> dict[str, float]:
     """The two threshold-free pair tests (measure 4).
 
@@ -110,6 +165,12 @@ def hand_energy(rows_k_star: Callable[[dict], int], shift: int = 0) -> Callable[
     return lambda r, k: float(max(0, rows_k_star(r) + shift - k))
 
 
+def registry_key(row: dict) -> str:
+    """The cache key of a registry trace. `FeatureCache` keys state marginals by this name alone, so it
+    must name the machine and the events: a row index would collide between registries (fit, then dev)."""
+    return "registry:" + hashlib.sha256("|".join([row["fsm_hash"], *row["events"]]).encode()).hexdigest()[:16]
+
+
 def model_table(model, cache, corpus, rows: Sequence[dict], grid: Sequence[int], arm: str, batch_size: int = 64) -> np.ndarray:
     """Energies of a trained model on every (trace, deadline) of a registry."""
     from constrained_trace_ebm import (
@@ -122,7 +183,7 @@ def model_table(model, cache, corpus, rows: Sequence[dict], grid: Sequence[int],
         for j, k in enumerate(grid):
             spec_id = E.rule_at(corpus, r["spec_id"], k)[1]
             items.append(((i, j), PrefixPair(
-                parent_pair_hash=f"registry:{i}", spec_id=spec_id, fsm_hash=r["fsm_hash"], tier="registry",
+                parent_pair_hash=registry_key(r), spec_id=spec_id, fsm_hash=r["fsm_hash"], tier="registry",
                 horizon=r["horizon"], regime="matched", length=len(events), positive=events, negative=events,
                 positive_violation_index=None, negative_violation_index=None)))
     out = np.zeros((len(rows), len(grid)))

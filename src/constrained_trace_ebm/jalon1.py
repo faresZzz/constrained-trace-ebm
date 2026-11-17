@@ -2,7 +2,9 @@
 
     python -m constrained_trace_ebm.jalon1 build-e  <corpus_dir> <out.json>
     python -m constrained_trace_ebm.jalon1 levels   <option_e.json> <out.json>
-    python -m constrained_trace_ebm.jalon1 train    <corpus_dir> <option_e.json> <arm> <steps> <out_dir>
+    python -m constrained_trace_ebm.jalon1 train    <corpus_dir> <option_e.json> <arm> <steps> <out_dir> [seed]
+    python -m constrained_trace_ebm.jalon1 evaluate <corpus_dir> <option_e.json> <checkpoint.pt> <out_dir> [split]
+    python -m constrained_trace_ebm.jalon1 combine  <option_e.json> <out_dir> [split]
 
 Training examples: the corpus fit prefixes of tiers t1 and t2 whose rule has a
 seen deadline, plus the option-E pairs of the fit registry (two rules and same
@@ -17,7 +19,11 @@ import random
 import resource
 import sys
 import time
+from collections.abc import Callable, Sequence
 from pathlib import Path
+
+import numpy as np
+import torch
 
 from constrained_trace_ebm import bascule, config, option_e, pairs, train
 from constrained_trace_ebm.dataset import (
@@ -110,6 +116,122 @@ def levels(option_e_path: Path) -> dict:
     return out
 
 
+# ---------------------------------------------------------------------------
+# Step 7: evaluation of one trained run, then the three seeds of every arm.
+# ---------------------------------------------------------------------------
+
+REGISTRIES = {"main": option_e.GRID_MAIN, "extra": option_e.GRID_EXTRA, "end": option_e.GRID_MAIN}
+ARMS = ("global", "c0", "c1p", "c2", "m2_number", "m2_marks")  # "global" is M1
+TEST_LOCK = "test_structural_read.json"
+
+
+def registry_rows(rows: list[dict], split: str, name: str) -> list[dict]:
+    """A registry in the file's own order: every run of every arm sees the same traces in the same order."""
+    return [r for r in rows if r["split"] == split and r["registry"] == name]
+
+
+def evaluate_tables(table_fn: Callable[[list[dict], Sequence[int]], np.ndarray], rows: list[dict],
+                    split: str = DEV) -> tuple[dict, dict[str, np.ndarray]]:
+    """Threshold on fit at seen deadlines, frozen, then every registry of `split` (protocol, step 7)."""
+    fit = registry_rows(rows, FIT, "fit")
+    energy_fit = table_fn(fit, option_e.SEEN_DELAYS)
+    labels = bascule.truth([r["k_star"] for r in fit], option_e.SEEN_DELAYS)
+    theta = bascule.threshold(energy_fit, labels)
+    v = bascule.verdicts(energy_fit, theta)
+    summary = {"theta": theta, "fit_balanced_accuracy": float(((v[labels == 1] == 1).mean() + (v[labels == 0] == 0).mean()) / 2),
+               "split": split, "registries": {}}
+    arrays = {"fit": energy_fit}
+    for name, grid in REGISTRIES.items():
+        mine = registry_rows(rows, split, name)
+        energy = table_fn(mine, grid)
+        k_stars = [r["k_star"] for r in mine]
+        summary["registries"][name] = bascule.report(energy, theta, mine, grid)
+        summary["registries"][name]["right_per_trace"] = bascule.per_trace(energy, theta, k_stars, grid)["right"].astype(int).tolist()
+        arrays[name] = energy
+    return summary, arrays
+
+
+def detection(model, cache, corpus: FrozenCorpus, arm: str, split: str) -> dict[str, float]:
+    """Measure 6: AUROC per kind of fault (corpus tier) on the corpus pairs of `split`."""
+    scores: dict[str, tuple[list, list]] = {}
+    model.eval()
+    with torch.no_grad():
+        for batch in train.batches(pairs.build_training_pairs(corpus, split), config.BATCH_SIZE, rng=None):
+            pos, neg = train.energies(model, cache, batch, arm)
+            for example, p, n in zip(batch, pos.tolist(), neg.tolist()):
+                scores.setdefault(example.tier, ([], []))[0].append(p)
+                scores[example.tier][1].append(n)
+    return {tier: bascule.auroc(p, n) for tier, (p, n) in sorted(scores.items())}
+
+
+def read_once(lock: Path, arm: str, seed: int) -> None:
+    """test_structural is read for one model only, each seed once (protocol, « La porte »)."""
+    state = json.loads(lock.read_text()) if lock.exists() else {"arm": arm, "seeds": []}
+    if state["arm"] != arm or seed in state["seeds"]:
+        raise SystemExit(f"test_structural already read ({state}); refusing {arm} seed {seed}")
+    state["seeds"].append(seed)
+    lock.write_text(json.dumps(state))
+
+
+def evaluate(corpus_dir: Path, option_e_path: Path, checkpoint: Path, out_dir: Path, split: str = DEV) -> dict:
+    payload = torch.load(checkpoint, weights_only=False)
+    arm, seed = payload["arm"], payload["model_seed"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if split == TEST_STRUCTURAL:
+        read_once(out_dir / TEST_LOCK, arm, seed)
+    elif split != DEV:
+        raise SystemExit(f"evaluate: split {split!r} is neither dev nor test_structural")
+    corpus = load_corpus(corpus_dir)
+    rows = json.loads(option_e_path.read_text())["traces"]
+    cache = train.FeatureCache(corpus, option_e.extra_specs(corpus, rows))
+    model = train._build_model(arm)
+    model.load_state_dict(payload["state_dict"])
+    started = time.time()
+    summary, arrays = evaluate_tables(
+        lambda mine, grid: bascule.model_table(model, cache, corpus, mine, grid, arm), rows, split)
+    summary["auroc"] = detection(model, cache, corpus, arm, split)
+    summary.update({"arm": arm, "seed": seed, "checkpoint": str(checkpoint), "best_step": payload["best_step"],
+                    "best_dev_accuracy": payload["best_dev_accuracy"], "seconds": round(time.time() - started, 1)})
+    stem = out_dir / f"eval_{split}_{arm}_s{seed}"
+    stem.with_suffix(".json").write_text(json.dumps(summary, indent=1))
+    np.savez_compressed(stem.with_suffix(".npz"), **arrays)
+    return summary
+
+
+def combine(option_e_path: Path, out_dir: Path, split: str = DEV) -> dict:
+    """Every arm with its seeds averaged per trace, the gate on main, and the paired comparisons."""
+    rows = json.loads(option_e_path.read_text())["traces"]
+    runs: dict[str, list[dict]] = {}
+    for path in sorted(out_dir.glob(f"eval_{split}_*_s*.json")):
+        run = json.loads(path.read_text())
+        runs.setdefault(run["arm"], []).append(run)
+    out: dict = {"split": split, "arms": {}, "paired": {}}
+    rights: dict[str, dict[str, np.ndarray]] = {}
+    for arm, seeds in sorted(runs.items()):
+        seeds.sort(key=lambda r: r["seed"])
+        entry = {"seeds": [r["seed"] for r in seeds], "theta": [r["theta"] for r in seeds], "registries": {},
+                 "auroc": {t: float(np.mean([r["auroc"][t] for r in seeds])) for t in seeds[0]["auroc"]}}
+        rights[arm] = {}
+        for name in REGISTRIES:
+            mine = registry_rows(rows, split, name)
+            per_seed = [r["registries"][name]["right_per_trace"] for r in seeds]
+            if any(len(x) != len(mine) for x in per_seed):
+                raise ValueError(f"combine: {arm} {name} does not match the registry of {option_e_path}")
+            entry["registries"][name] = bascule.combined(per_seed, mine)
+            rights[arm][name] = bascule.seed_mean(per_seed)
+        entry["gate"] = bascule.gate(entry["registries"]["main"])
+        out["arms"][arm] = entry
+    main = registry_rows(rows, split, "main")
+    c1 = bascule.delay_only_right([r["k_star"] for r in main], option_e.GRID_MAIN).astype(float)
+    for arm in rights:
+        out["paired"][f"{arm} - C1"] = bascule.paired(rights[arm]["main"], c1, main)
+    for a, b in (("m2_number", "m2_marks"), ("global", "m2_number"), ("global", "m2_marks")):
+        if a in rights and b in rights:
+            out["paired"][f"{a} - {b}"] = bascule.paired(rights[a]["main"], rights[b]["main"], main)
+    (out_dir / f"combined_{split}.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
 def main(argv: list[str]) -> None:
     if argv[0] == "build-e":
         corpus = load_corpus(Path(argv[1]))
@@ -123,7 +245,15 @@ def main(argv: list[str]) -> None:
         Path(argv[2]).write_text(json.dumps(result, indent=1))
         print(json.dumps(result, indent=1))
     elif argv[0] == "train":
-        print(json.dumps(run(Path(argv[1]), Path(argv[2]), argv[3], int(argv[4]), Path(argv[5])), indent=1))
+        seed = int(argv[6]) if len(argv) > 6 else 0
+        print(json.dumps(run(Path(argv[1]), Path(argv[2]), argv[3], int(argv[4]), Path(argv[5]), seed), indent=1))
+    elif argv[0] == "evaluate":
+        split = argv[5] if len(argv) > 5 else DEV
+        result = evaluate(Path(argv[1]), Path(argv[2]), Path(argv[3]), Path(argv[4]), split)
+        print(json.dumps({k: v for k, v in result.items() if k != "registries"}, indent=1))
+    elif argv[0] == "combine":
+        split = argv[3] if len(argv) > 3 else DEV
+        print(json.dumps(combine(Path(argv[1]), Path(argv[2]), split), indent=1))
     else:
         raise SystemExit(__doc__)
 

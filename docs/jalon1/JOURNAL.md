@@ -151,3 +151,47 @@ deadline. C1 is not learned: its level is computed exactly on each registry
 Selection slice only (dev T1/T2 and option-E pairs at seen deadlines); no
 registry and no gate measure was read. 0 non-finite losses. M2 uses about
 1.6 cores; its memory rules out two M2 runs side by side on this 16 GB Mac.
+
+## 2026-11-17 -- step 7, the evaluation code (written before any full run)
+
+- `jalon1.evaluate` (one checkpoint): threshold `bascule.threshold` on the
+  whole fit registry at the seen deadlines 4, 5, 6, 8, 9 (32 280 traces x 5),
+  frozen, then `bascule.report` on dev main (grid 4..9), extra (4..12) and
+  end (4..9); per-trace results and energy tables saved
+  (`eval_<split>_<arm>_s<seed>.json/.npz`); measure 6 = AUROC per corpus
+  tier (t1, t2, t3) on the corpus pairs of the split.
+- `jalon1.combine`: per arm, the 3 seeds averaged per trace
+  (`bascule.seed_mean`), then machine means and the 2 000-draw machine
+  bootstrap (`bascule.combined`); seeds also reported one by one. Gate
+  (`bascule.gate`): lower bound > 1/5 on main and > 1/2 on main k* 7 or 8,
+  strict. Paired comparisons on main by bootstrapping each machine's
+  difference (same traces, same draws): every arm - C1 (C1 per trace =
+  `bascule.delay_only_right`, the best shared verdict), m2_number -
+  m2_marks, M1 - each M2.
+- test_structural: `jalon1.read_once` writes `test_structural_read.json`;
+  one arm only, each seed once; any other read is refused.
+- Setting, dated here: every arm at grid point 0 (lr 3e-4, wd 0, margin 0.5),
+  as in the pilot; no grid search (its cost would multiply the 33 h).
+  Checkpoint kept = best selection accuracy on the dev slice (seen
+  deadlines), as in `train.train_one`.
+- `bascule.threshold` rewritten with sorted counts (O(n log n)); the
+  quadratic search would have taken hours on 161 400 energies. Same result
+  as the old code on 300 random cases with ties.
+- Defect found and fixed before any result: `model_table` keyed every
+  registry trace `registry:<row index>` in `FeatureCache`, which caches state
+  marginals by that key alone, so dev rows reused the marginals of fit rows
+  (shape error at the first run). Key now = hash of machine and events
+  (`bascule.registry_key`). No earlier number used `model_table`.
+- `tests/test_jalon1_eval.py`: 19 tests, each check also run on a broken
+  copy (highest cut kept, energy sign flipped, "any seed right", first seed
+  only, gate on the mean, gate with >=, gate without the k* 7-8 condition,
+  delay-only fixed at 7, ties dropped in the AUROC, lock without seeds,
+  row-index keys).
+- Timing on the pilot checkpoints: M1 full dev evaluation 181 s; M2 energy
+  tables 0.011 s (nombre) and 0.014 s (marques) per (trace, deadline), so
+  about 40 min per M2 run (about 200 000 energies).
+- Measure 5, second half ("same trace, the two rules of the machine where
+  their k* differ"): not readable on the registries as built, no dev trace
+  appears under two rules (0 of 2 080 main, 2 280 end, 1 248 extra). Left
+  open: it needs a k* computation of each trace under the other rule of its
+  machine. C2 (the first half) is measured.

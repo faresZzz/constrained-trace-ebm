@@ -183,3 +183,6 @@ results/jalon1/smoke/
 results/jalon1/option_e_v2_smoke.json
 results/jalon1/pilot_div/*.pt
 results/jalon1/levels_v2_smoke.json
+results/jalon1/full/*.pt
+results/jalon1/full/*.npz
+results/jalon1/pilot_eval/

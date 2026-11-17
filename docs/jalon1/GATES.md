@@ -1,4 +1,4 @@
-# Jalon 1 — gates of the implementation (steps 2 to 6 of the protocol)
+# Jalon 1 — gates of the implementation (steps 2 to 8 of the protocol)
 
 Every box needs evidence (a measured number or a file:line). Rule 31: every test also fails on a broken copy.
 
@@ -22,5 +22,15 @@ Every box needs evidence (a measured number or a file:line). Rule 31: every test
   EVIDENCE: JOURNAL.md entry 16/11 written before the first dev read; deviation out_norm dated 17/11 (divergence measured on fit/init, not dev); test_jalon1_models 8 passed incl. leaky-marks and no-out-norm mutants
 - [x] G6 timed pilot (1000 steps, one seed) for M1, M2-nombre, M2-marques: time per step and memory, cost estimate for 3 seeds x models + learned controls
   EVIDENCE: pilot 1 000 steps seed 0: M1 0.323 s/step 3.0 GB; M2-nombre 6.30 s 9.5 GB; M2-marques 10.08 s 10.7 GB (journal 17/11); full run estimate on the Mac 2 000 steps ~30 h + ~3 h evaluation; GPU to measure
-- [ ] G7 page CTE updated and republished, publication validator exit 0, local commit (no push)
+- [x] G7 page CTE updated and republished, publication validator exit 0, local commit (no push)
+  EVIDENCE: page CTE v22 (7 jalon-1 rows), validator 0 FAIL 1 WARN, local commit 55a07f1 on jalon-0, nothing pushed
+- [x] G8 step-7 evaluation code: threshold on fit at seen delays, frozen; dev registries; 3 seeds averaged per trace then per machine; gate on lower bounds; paired comparisons; test_structural read once; tests both ways
+  CHECK: cd ~/Documents/Projects/constrained-trace-ebm && .venv/bin/python -m pytest -q tests/test_jalon1_eval.py 2>&1 | tail -1
+  EXPECT: 19 passed
+  EVIDENCE: 19 passed (17/11); pipeline run end to end on the pilot M1 checkpoint (181 s) and combine; M2 table 0.011-0.014 s per energy; registry cache-key defect fixed (journal 17/11)
+- [ ] G9 trained runs: 3 seeds of M1, C0, C1', C2, M2-nombre, M2-marques, 2 000 steps, grid point 0, each evaluated on dev
+  EVIDENCE: pending (budget decision)
+- [ ] G10 gate read on dev (combined_dev.json), smallest passing model chosen, test_structural read once for it
+  EVIDENCE: pending
+- [ ] G11 report, page CTE, cursor demonstration, local commit
   EVIDENCE: pending
