@@ -1,0 +1,242 @@
+✓ Initialized. View run at
+https://modal.com/apps/fareszzz/main/ap-pRtJzBJrXXO4b2SJuV0Bd5
+✓ Created objects.
+├── ✓ Uploaded
+│   /Users/captain/Documents/Projects/constrained-trace-ebm/scripts/modal_jalon1
+│   .py
+├── ✓ Uploaded
+│   /Users/captain/Documents/Projects/constrained-trace-ebm/pyproject.toml
+├── ✓ Uploaded /Users/captain/Documents/Projects/constrained-trace-ebm/uv.lock
+├── ✓ Uploaded
+│   /Users/captain/Documents/Projects/constrained-trace-ebm/data/corpus_j1
+├── ✓ Uploaded /Users/captain/Documents/Projects/constrained-trace-ebm/src
+└── ✓ Created Function bench.
+bench on ['L4', 'L40S', 'A100-40GB']: 3 models x ('float32', 'bf16') x 100 steps, one container per card, timeout 10 min
+{"arm": "global", "precision": "float32", "wall_seconds": 5.6, "seconds_per_step": 0.0561, "peak_gpu_gb": 0.51, "final_loss": 2.7772324475240016, "dev_accuracy": 0.74072265625, "nonfinite_losses": 0}
+{"arm": "global", "precision": "bf16", "wall_seconds": 3.3, "seconds_per_step": 0.0325, "peak_gpu_gb": 0.46, "final_loss": 4.3559245663620185, "dev_accuracy": 0.6640625, "nonfinite_losses": 0}
+{"arm": "m2_number", "precision": "float32", "wall_seconds": 18.6, "seconds_per_step": 0.1862, "peak_gpu_gb": 3.96, "final_loss": 23.084896087646484, "dev_accuracy": 0.66162109375, "nonfinite_losses": 0}
+{"arm": "global", "precision": "float32", "wall_seconds": 10.2, "seconds_per_step": 0.1021, "peak_gpu_gb": 0.51, "final_loss": 2.780820607459755, "dev_accuracy": 0.74072265625, "nonfinite_losses": 0}
+{"arm": "m2_number", "precision": "bf16", "wall_seconds": 20.8, "seconds_per_step": 0.2084, "peak_gpu_gb": 2.52, "final_loss": 23.737102508544922, "dev_accuracy": 0.64306640625, "nonfinite_losses": 0}
+{"arm": "global", "precision": "bf16", "wall_seconds": 6.6, "seconds_per_step": 0.0663, "peak_gpu_gb": 0.46, "final_loss": 4.330890653168753, "dev_accuracy": 0.66015625, "nonfinite_losses": 0}
+{"arm": "m2_marks", "precision": "float32", "wall_seconds": 18.8, "seconds_per_step": 0.1882, "peak_gpu_gb": 5.07, "final_loss": 14.386277198791504, "dev_accuracy": 0.73779296875, "nonfinite_losses": 0}
+{"arm": "m2_marks", "precision": "bf16", "wall_seconds": 20.6, "seconds_per_step": 0.2059, "peak_gpu_gb": 3.17, "final_loss": 20.10955810546875, "dev_accuracy": 0.73681640625, "nonfinite_losses": 0}
+{"arm": "m2_number", "precision": "float32", "wall_seconds": 39.7, "seconds_per_step": 0.3968, "peak_gpu_gb": 3.96, "final_loss": 43.95439529418945, "dev_accuracy": 0.59716796875, "nonfinite_losses": 0}
+{"arm": "m2_number", "precision": "bf16", "wall_seconds": 45.1, "seconds_per_step": 0.4515, "peak_gpu_gb": 2.52, "final_loss": 26.204200744628906, "dev_accuracy": 0.65478515625, "nonfinite_losses": 0}
+{"arm": "m2_marks", "precision": "float32", "wall_seconds": 40.9, "seconds_per_step": 0.4094, "peak_gpu_gb": 5.07, "final_loss": 48.15021896362305, "dev_accuracy": 0.80078125, "nonfinite_losses": 0}
+{"arm": "m2_marks", "precision": "bf16", "wall_seconds": 42.2, "seconds_per_step": 0.4224, "peak_gpu_gb": 3.17, "final_loss": 12.911529541015625, "dev_accuracy": 0.814453125, "nonfinite_losses": 0}
+{"arm": "global", "precision": "float32", "wall_seconds": 10.8, "seconds_per_step": 0.1083, "peak_gpu_gb": 0.51, "final_loss": 3.258876752838702, "dev_accuracy": 0.71533203125, "nonfinite_losses": 0}
+{"arm": "global", "precision": "bf16", "wall_seconds": 6.7, "seconds_per_step": 0.0668, "peak_gpu_gb": 0.46, "final_loss": 6.03882566065134, "dev_accuracy": 0.73388671875, "nonfinite_losses": 0}
+{"arm": "m2_number", "precision": "float32", "wall_seconds": 46.9, "seconds_per_step": 0.4687, "peak_gpu_gb": 3.96, "final_loss": 26.990888595581055, "dev_accuracy": 0.57470703125, "nonfinite_losses": 0}
+{"arm": "m2_number", "precision": "bf16", "wall_seconds": 49.8, "seconds_per_step": 0.4982, "peak_gpu_gb": 2.52, "final_loss": 26.524349212646484, "dev_accuracy": 0.5771484375, "nonfinite_losses": 0}
+{"arm": "m2_marks", "precision": "float32", "wall_seconds": 46.2, "seconds_per_step": 0.4623, "peak_gpu_gb": 5.07, "final_loss": 12.080472946166992, "dev_accuracy": 0.77783203125, "nonfinite_losses": 0}
+{"arm": "m2_marks", "precision": "bf16", "wall_seconds": 50.3, "seconds_per_step": 0.5027, "peak_gpu_gb": 3.17, "final_loss": 10.334325790405273, "dev_accuracy": 0.771484375, "nonfinite_losses": 0}
+L4 {
+ "gpu": "NVIDIA L4",
+ "torch": "2.13.0+cu130",
+ "steps": 100,
+ "prepare_seconds": 136.1,
+ "runs": [
+  {
+   "arm": "global",
+   "precision": "float32",
+   "wall_seconds": 10.8,
+   "seconds_per_step": 0.1083,
+   "peak_gpu_gb": 0.51,
+   "final_loss": 3.258876752838702,
+   "dev_accuracy": 0.71533203125,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "global",
+   "precision": "bf16",
+   "wall_seconds": 6.7,
+   "seconds_per_step": 0.0668,
+   "peak_gpu_gb": 0.46,
+   "final_loss": 6.03882566065134,
+   "dev_accuracy": 0.73388671875,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_number",
+   "precision": "float32",
+   "wall_seconds": 46.9,
+   "seconds_per_step": 0.4687,
+   "peak_gpu_gb": 3.96,
+   "final_loss": 26.990888595581055,
+   "dev_accuracy": 0.57470703125,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_number",
+   "precision": "bf16",
+   "wall_seconds": 49.8,
+   "seconds_per_step": 0.4982,
+   "peak_gpu_gb": 2.52,
+   "final_loss": 26.524349212646484,
+   "dev_accuracy": 0.5771484375,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_marks",
+   "precision": "float32",
+   "wall_seconds": 46.2,
+   "seconds_per_step": 0.4623,
+   "peak_gpu_gb": 5.07,
+   "final_loss": 12.080472946166992,
+   "dev_accuracy": 0.77783203125,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_marks",
+   "precision": "bf16",
+   "wall_seconds": 50.3,
+   "seconds_per_step": 0.5027,
+   "peak_gpu_gb": 3.17,
+   "final_loss": 10.334325790405273,
+   "dev_accuracy": 0.771484375,
+   "nonfinite_losses": 0
+  }
+ ],
+ "total_seconds": 350.1
+}
+L40S {
+ "gpu": "NVIDIA L40S",
+ "torch": "2.13.0+cu130",
+ "steps": 100,
+ "prepare_seconds": 78.9,
+ "runs": [
+  {
+   "arm": "global",
+   "precision": "float32",
+   "wall_seconds": 5.6,
+   "seconds_per_step": 0.0561,
+   "peak_gpu_gb": 0.51,
+   "final_loss": 2.7772324475240016,
+   "dev_accuracy": 0.74072265625,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "global",
+   "precision": "bf16",
+   "wall_seconds": 3.3,
+   "seconds_per_step": 0.0325,
+   "peak_gpu_gb": 0.46,
+   "final_loss": 4.3559245663620185,
+   "dev_accuracy": 0.6640625,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_number",
+   "precision": "float32",
+   "wall_seconds": 18.6,
+   "seconds_per_step": 0.1862,
+   "peak_gpu_gb": 3.96,
+   "final_loss": 23.084896087646484,
+   "dev_accuracy": 0.66162109375,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_number",
+   "precision": "bf16",
+   "wall_seconds": 20.8,
+   "seconds_per_step": 0.2084,
+   "peak_gpu_gb": 2.52,
+   "final_loss": 23.737102508544922,
+   "dev_accuracy": 0.64306640625,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_marks",
+   "precision": "float32",
+   "wall_seconds": 18.8,
+   "seconds_per_step": 0.1882,
+   "peak_gpu_gb": 5.07,
+   "final_loss": 14.386277198791504,
+   "dev_accuracy": 0.73779296875,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_marks",
+   "precision": "bf16",
+   "wall_seconds": 20.6,
+   "seconds_per_step": 0.2059,
+   "peak_gpu_gb": 3.17,
+   "final_loss": 20.10955810546875,
+   "dev_accuracy": 0.73681640625,
+   "nonfinite_losses": 0
+  }
+ ],
+ "total_seconds": 168.6
+}
+A100-40GB {
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "torch": "2.13.0+cu130",
+ "steps": 100,
+ "prepare_seconds": 111.1,
+ "runs": [
+  {
+   "arm": "global",
+   "precision": "float32",
+   "wall_seconds": 10.2,
+   "seconds_per_step": 0.1021,
+   "peak_gpu_gb": 0.51,
+   "final_loss": 2.780820607459755,
+   "dev_accuracy": 0.74072265625,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "global",
+   "precision": "bf16",
+   "wall_seconds": 6.6,
+   "seconds_per_step": 0.0663,
+   "peak_gpu_gb": 0.46,
+   "final_loss": 4.330890653168753,
+   "dev_accuracy": 0.66015625,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_number",
+   "precision": "float32",
+   "wall_seconds": 39.7,
+   "seconds_per_step": 0.3968,
+   "peak_gpu_gb": 3.96,
+   "final_loss": 43.95439529418945,
+   "dev_accuracy": 0.59716796875,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_number",
+   "precision": "bf16",
+   "wall_seconds": 45.1,
+   "seconds_per_step": 0.4515,
+   "peak_gpu_gb": 2.52,
+   "final_loss": 26.204200744628906,
+   "dev_accuracy": 0.65478515625,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_marks",
+   "precision": "float32",
+   "wall_seconds": 40.9,
+   "seconds_per_step": 0.4094,
+   "peak_gpu_gb": 5.07,
+   "final_loss": 48.15021896362305,
+   "dev_accuracy": 0.80078125,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_marks",
+   "precision": "bf16",
+   "wall_seconds": 42.2,
+   "seconds_per_step": 0.4224,
+   "peak_gpu_gb": 3.17,
+   "final_loss": 12.911529541015625,
+   "dev_accuracy": 0.814453125,
+   "nonfinite_losses": 0
+  }
+ ],
+ "total_seconds": 299.2
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at
+https://modal.com/apps/fareszzz/main/ap-pRtJzBJrXXO4b2SJuV0Bd5

@@ -232,3 +232,32 @@ what an ideal run needs, then which savings are acceptable, to run on Modal.
 - `scripts/modal_jalon1.py`: GPU measurement, one container, 3 models x
   (float32, bf16) x 200 steps, no Volume. Image built on 17/11 (dry run, no
   GPU); nothing launched without the author's go-ahead.
+
+## 2026-11-17 -- GPU measurement on Modal (go-ahead of the author, 11:00 UTC)
+
+`scripts/modal_jalon1.py --go`, 3 cards in parallel, 100 steps per (model,
+precision), seed 0, grid point 0, one dev check at the end (included in the
+time per step). Container: 4 CPU cores, 16 GiB. Prices of 17/11 ($/s): L4
+0.000222, L40S 0.000542, A100-40GB 0.000583, CPU 0.0000131 per core, memory
+about 0.00000222 per GiB (not read on the page, Modal's usual price).
+
+| card | prep s | M1 f32 / bf16 s/step | M2-nombre f32 / bf16 | M2-marques f32 / bf16 | container s | cost |
+| --- | ---: | --- | --- | --- | ---: | ---: |
+| L4 | 136 | 0.108 / 0.067 | 0.469 / 0.498 | 0.462 / 0.503 | 350 | ~0.11 $ |
+| L40S | 79 | 0.056 / 0.033 | 0.186 / 0.208 | 0.188 / 0.206 | 169 | ~0.11 $ |
+| A100-40GB | 111 | 0.102 / 0.066 | 0.397 / 0.452 | 0.409 / 0.422 | 299 | ~0.20 $ |
+
+- Peak GPU memory: M1 0.5 GB; M2-nombre 4.0 GB (bf16 2.5); M2-marques
+  5.1 GB (bf16 3.2). 0 non-finite losses anywhere.
+- bf16 speeds up M1 (x1.7) and slows M2 (+5 to +12 %): M2 runs 32 small
+  sequential iterations, bound by kernel launches, not by arithmetic. The
+  L40S is the fastest card and the cheapest per step for M2 (0.00012 $
+  against 0.00015 on the L4 and 0.00027 on the A100); the A100 is twice as
+  slow as the L40S here.
+- Agreement: M1 at 100 steps, dev selection 0.741 float32 against 0.664 bf16
+  (L40S); M2 within 0.02. 100 steps is too early to judge, but bf16 buys
+  nothing on the cost that matters (M2).
+- Same seed, different cards: M1 float32 final loss 2.777 (L40S) and 2.781
+  (A100) against 3.259 (L4): GPU kernels are not bitwise reproducible across
+  cards. Every run of the study therefore stays on one card type.
+- Nothing left on Modal (`modal app list`: no running app; no Volume used).

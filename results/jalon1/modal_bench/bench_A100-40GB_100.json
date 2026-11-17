@@ -1,0 +1,69 @@
+{
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "torch": "2.13.0+cu130",
+ "steps": 100,
+ "prepare_seconds": 111.1,
+ "runs": [
+  {
+   "arm": "global",
+   "precision": "float32",
+   "wall_seconds": 10.2,
+   "seconds_per_step": 0.1021,
+   "peak_gpu_gb": 0.51,
+   "final_loss": 2.780820607459755,
+   "dev_accuracy": 0.74072265625,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "global",
+   "precision": "bf16",
+   "wall_seconds": 6.6,
+   "seconds_per_step": 0.0663,
+   "peak_gpu_gb": 0.46,
+   "final_loss": 4.330890653168753,
+   "dev_accuracy": 0.66015625,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_number",
+   "precision": "float32",
+   "wall_seconds": 39.7,
+   "seconds_per_step": 0.3968,
+   "peak_gpu_gb": 3.96,
+   "final_loss": 43.95439529418945,
+   "dev_accuracy": 0.59716796875,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_number",
+   "precision": "bf16",
+   "wall_seconds": 45.1,
+   "seconds_per_step": 0.4515,
+   "peak_gpu_gb": 2.52,
+   "final_loss": 26.204200744628906,
+   "dev_accuracy": 0.65478515625,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_marks",
+   "precision": "float32",
+   "wall_seconds": 40.9,
+   "seconds_per_step": 0.4094,
+   "peak_gpu_gb": 5.07,
+   "final_loss": 48.15021896362305,
+   "dev_accuracy": 0.80078125,
+   "nonfinite_losses": 0
+  },
+  {
+   "arm": "m2_marks",
+   "precision": "bf16",
+   "wall_seconds": 42.2,
+   "seconds_per_step": 0.4224,
+   "peak_gpu_gb": 3.17,
+   "final_loss": 12.911529541015625,
+   "dev_accuracy": 0.814453125,
+   "nonfinite_losses": 0
+  }
+ ],
+ "total_seconds": 299.2
+}

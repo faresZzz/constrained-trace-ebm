@@ -3,6 +3,8 @@
     ../least-action-wm/.venv/bin/modal run scripts/modal_jalon1.py            # prints the plan, launches NOTHING
     ../least-action-wm/.venv/bin/modal run scripts/modal_jalon1.py --go       # paid GPU: only with the author's go-ahead
 
+One container per card of CARDS, in parallel (the author, 17/11: compare total cost, not the price per hour).
+
 One container: the corpus and the option-E file are loaded once, then M1, M2-nombre and M2-marques train for
 BENCH_STEPS steps in float32 and in bf16 (float32 weights, bf16 autocast), same seed, one dev check at the end.
 Returns seconds per step, peak GPU memory, final loss and the dev selection accuracy; the local entrypoint writes
@@ -19,9 +21,12 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = "/app"
-GPU = os.environ.get("CTE_GPU", "L4")
-BENCH_STEPS = 200
-TIMEOUT_MIN = 30  # caps a stuck run: on an L4 at about 0.80 $/h, 0.40 $
+GPU = "L4"  # default of the decorator; each card is chosen with with_options
+CARDS = os.environ.get("CTE_GPUS", "L4,L40S,A100-40GB").split(",")
+BENCH_STEPS = 100
+# Modal prices of 17/11 ($/s): L4 0.000222, L40S 0.000542, A100-40GB 0.000583, plus 4 CPU cores 0.0000524.
+# 10 min per card caps the worst case at about 0.9 $ for the three cards.
+TIMEOUT_MIN = 10
 ARMS = ("global", "m2_number", "m2_marks")
 PRECISIONS = ("float32", "bf16")
 
@@ -77,13 +82,18 @@ def bench(steps: int = BENCH_STEPS) -> dict:
 
 @app.local_entrypoint()
 def main(go: bool = False, steps: int = BENCH_STEPS) -> None:
-    plan = f"bench on {GPU}: {len(ARMS)} models x {PRECISIONS} x {steps} steps, one container, timeout {TIMEOUT_MIN} min"
+    plan = f"bench on {CARDS}: {len(ARMS)} models x {PRECISIONS} x {steps} steps, one container per card, timeout {TIMEOUT_MIN} min"
     print(plan)
     if not go:
         print("nothing launched (add --go, with the author's go-ahead)")
         return
-    result = bench.remote(steps)
     out = ROOT / "results" / "jalon1" / "modal_bench"
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"bench_{GPU}_{steps}.json").write_text(json.dumps(result, indent=1))
-    print(json.dumps(result, indent=1))
+    calls = {card: bench.with_options(gpu=card).spawn(steps) for card in CARDS}
+    for card, call in calls.items():
+        try:
+            result = call.get()
+        except Exception as error:  # a card that fails or times out does not lose the others
+            result = {"error": repr(error)}
+        (out / f"bench_{card}_{steps}.json").write_text(json.dumps(result, indent=1))
+        print(card, json.dumps(result, indent=1))
