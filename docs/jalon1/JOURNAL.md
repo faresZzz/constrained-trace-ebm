@@ -339,3 +339,17 @@ Levers on M2-nombre, 300 steps, dev check every 100 (included):
   evaluation are split. `--eval-arms` names the arms evaluated right after
   training (`global,c0,c1p,c2`, under 0.50 $); `--mode evaluate` runs the
   M2 evaluations later from the checkpoints on the Volume (or the Mac).
+
+## 2026-11-17 -- full training launched, evaluation made portable
+
+- Captain (18:18 UTC): train only on Modal, bring everything back to the
+  Mac, leave nothing on Modal; the evaluation may run on RunPod. Launched
+  18:19 UTC: `--mode full --steps 12000 --eval-arms ""` (commit 5dc671c),
+  launcher kept alive under nohup + caffeinate.
+- `scripts/evaluate_jalon1.py`: evaluates every best checkpoint of a folder
+  (rungs left alone, done ones skipped), N side by side x T threads, one
+  log each and a manifest (host, cores, threads, commit, durations).
+  `scripts/pack_jalon1_eval.sh`: a tarball with the committed code, the
+  corpus, BUNDLE_COMMIT and the checkpoints, for any Linux server.
+  Test both ways: tests/test_jalon1_portable.py (rungs let through, done
+  evaluations rerun).
