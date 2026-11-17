@@ -261,3 +261,36 @@ about 0.00000222 per GiB (not read on the page, Modal's usual price).
   (A100) against 3.259 (L4): GPU kernels are not bitwise reproducible across
   cards. Every run of the study therefore stays on one card type.
 - Nothing left on Modal (`modal app list`: no running app; no Volume used).
+
+## 2026-11-17 -- learning curve and levers (Modal L40S, go-ahead of the author)
+
+Learning curve, float32, seed 0, grid point 0, batch 64, dev selection slice
+every 500 steps, 17 000 steps (5 epochs):
+
+| step | 1k | 3k | 5k | 7k | 9k | 10k | 11k | 12k | 14k | 17k | best |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| M1 | 0.849 | 0.855 | 0.883 | 0.882 | 0.893 | 0.902 | 0.894 | 0.893 | 0.898 | 0.891 | 0.906 at 15.5k |
+| M2-nombre | 0.765 | 0.856 | 0.870 | 0.878 | 0.894 | 0.896 | 0.911 | 0.914 | 0.903 | 0.906 | 0.917 at 14.5k |
+
+Both plateau from about 10 000-11 000 steps (3 epochs); the best checkpoint
+is kept anyway. M1 449 s of training (0.026 s/step), M2-nombre 3 433 s
+(0.20 s/step), both dev checks included. M2-nombre waited about 20 min for a
+free L40S (not billed). A spike of the training loss at 4 000 steps (42.5)
+did not move the dev curve.
+
+Levers on M2-nombre, 300 steps, dev check every 100 (included):
+- marginals warmed in parallel before training (`FeatureCache.warm`):
+  158 036 marginals in 16 s on the Mac; tests both ways. The first-epoch
+  slowdown seen in the curve log was a log-delivery artefact (lines arrived
+  in bursts), not the training: the real saving is about 100 s per run.
+- batch 64: 0.196 s/step; batch 256: 0.28 s/step (2.8 x the examples per
+  second); batch 512: 0.47 s/step (3.3 x). Changes the optimisation (fewer
+  updates per epoch): not applied, the author leans against it.
+- three runs side by side on one L40S (separate processes, seeds 0-2):
+  0.31-0.32 s/step each, 1.9 x the throughput of one run; no change to any
+  run. A first try ran out of GPU memory: the parent kept 44 GB cached from
+  the batch-512 run (`torch.cuda.empty_cache` added).
+- torch.compile: dynamic shapes crashed inductor (CantSplit); with one graph
+  per length, compilation had not finished 300 steps within the 10 min cap.
+  Dropped (also changes the random draws inside M2).
+- Modal: no app running after each run; no Volume used.

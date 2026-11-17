@@ -1,0 +1,110 @@
+✓ Initialized. View run at
+https://modal.com/apps/fareszzz/main/ap-FlVzWi83PppQfHEw5NSOS3
+✓ Created objects.
+├── ✓ Uploaded
+│   /Users/captain/Documents/Projects/constrained-trace-ebm/scripts/modal_jalon1
+│   .py
+├── ✓ Uploaded
+│   /Users/captain/Documents/Projects/constrained-trace-ebm/pyproject.toml
+├── ✓ Uploaded /Users/captain/Documents/Projects/constrained-trace-ebm/uv.lock
+├── ✓ Uploaded
+│   /Users/captain/Documents/Projects/constrained-trace-ebm/data/corpus_j1
+├── ✓ Uploaded /Users/captain/Documents/Projects/constrained-trace-ebm/src
+├── ✓ Created Function bench.
+└── ✓ Created Function curve.
+curve on L40S: ('global', 'm2_number') x 17000 steps, dev every 500, timeout 90 min
+{"arm": "global", "step": 500, "dev_accuracy": 0.83984375, "loss": 0.8455862034044821}
+{"arm": "global", "step": 1000, "dev_accuracy": 0.8486328125, "loss": 0.22336473187425937}
+{"arm": "global", "step": 1500, "dev_accuracy": 0.85302734375, "loss": 1.153332795667518}
+{"arm": "global", "step": 2000, "dev_accuracy": 0.841796875, "loss": 0.9454075942166493}
+{"arm": "global", "step": 2500, "dev_accuracy": 0.86181640625, "loss": 0.7511439223808939}
+{"arm": "global", "step": 3000, "dev_accuracy": 0.85498046875, "loss": 0.23419950173801157}
+{"arm": "global", "step": 3500, "dev_accuracy": 0.87744140625, "loss": 0.07978691686439106}
+{"arm": "global", "step": 4000, "dev_accuracy": 0.8701171875, "loss": 0.575870122205579}
+{"arm": "global", "step": 4500, "dev_accuracy": 0.85693359375, "loss": 0.5877224906994345}
+{"arm": "global", "step": 5000, "dev_accuracy": 0.8828125, "loss": 0.46242863130763256}
+{"arm": "global", "step": 5500, "dev_accuracy": 0.88232421875, "loss": 0.045671996958114025}
+{"arm": "global", "step": 6000, "dev_accuracy": 0.89599609375, "loss": 0.4137593442805765}
+{"arm": "global", "step": 6500, "dev_accuracy": 0.890625, "loss": 0.3805112932405514}
+{"arm": "m2_number", "step": 500, "dev_accuracy": 0.8046875, "loss": 2.638693332672119}
+{"arm": "global", "step": 7000, "dev_accuracy": 0.88232421875, "loss": 0.1729658324606686}
+{"arm": "global", "step": 7500, "dev_accuracy": 0.9013671875, "loss": 0.03306527257741144}
+{"arm": "global", "step": 8000, "dev_accuracy": 0.88916015625, "loss": 0.40386617313002415}
+{"arm": "global", "step": 8500, "dev_accuracy": 0.89013671875, "loss": 0.032395800681133416}
+{"arm": "global", "step": 9000, "dev_accuracy": 0.89306640625, "loss": 0.4829238808307062}
+{"arm": "global", "step": 9500, "dev_accuracy": 0.880859375, "loss": 0.16698597519034736}
+{"arm": "global", "step": 10000, "dev_accuracy": 0.90234375, "loss": 0.26528276697358727}
+{"arm": "global", "step": 10500, "dev_accuracy": 0.90087890625, "loss": 0.04425786381693187}
+{"arm": "m2_number", "step": 1000, "dev_accuracy": 0.76513671875, "loss": 1.57748544216156}
+{"arm": "global", "step": 11000, "dev_accuracy": 0.89404296875, "loss": 0.0208941756832702}
+{"arm": "global", "step": 11500, "dev_accuracy": 0.8994140625, "loss": 0.016908897780644874}
+{"arm": "global", "step": 12000, "dev_accuracy": 0.892578125, "loss": 0.03613973339305573}
+{"arm": "global", "step": 12500, "dev_accuracy": 0.8955078125, "loss": 0.017705686487785723}
+{"arm": "global", "step": 13000, "dev_accuracy": 0.88525390625, "loss": 0.16943038030268118}
+{"arm": "global", "step": 13500, "dev_accuracy": 0.90283203125, "loss": 0.02372299713277243}
+{"arm": "global", "step": 14000, "dev_accuracy": 0.8984375, "loss": 0.13904632752121038}
+{"arm": "global", "step": 14500, "dev_accuracy": 0.8974609375, "loss": 0.053604998055758385}
+{"arm": "global", "step": 15000, "dev_accuracy": 0.89453125, "loss": 0.2726812737620069}
+{"arm": "m2_number", "step": 1500, "dev_accuracy": 0.82958984375, "loss": 2.195348024368286}
+{"arm": "global", "step": 15500, "dev_accuracy": 0.90576171875, "loss": 0.26485780938636605}
+{"arm": "global", "step": 16000, "dev_accuracy": 0.89892578125, "loss": 0.15991507673871547}
+{"arm": "global", "step": 16500, "dev_accuracy": 0.89794921875, "loss": 0.07444570410404898}
+{"arm": "global", "step": 17000, "dev_accuracy": 0.89111328125, "loss": 0.020559823255360626}
+{
+ "arm": "global",
+ "gpu": "NVIDIA L40S",
+ "steps": 17000,
+ "every": 500,
+ "prepare_seconds": 78.1,
+ "train_seconds": 449.0,
+ "best_step": 15500,
+ "best_dev_accuracy": 0.90576171875,
+ "final_loss": 0.020559823255360626,
+ "nonfinite_losses": 0
+}
+{"arm": "m2_number", "step": 2000, "dev_accuracy": 0.8369140625, "loss": 5.576526641845703}
+{"arm": "m2_number", "step": 2500, "dev_accuracy": 0.86181640625, "loss": 1.3358502388000488}
+{"arm": "m2_number", "step": 3000, "dev_accuracy": 0.8564453125, "loss": 0.5576900839805603}
+{"arm": "m2_number", "step": 3500, "dev_accuracy": 0.87158203125, "loss": 0.40338170528411865}
+{"arm": "m2_number", "step": 4000, "dev_accuracy": 0.83642578125, "loss": 42.532108306884766}
+{"arm": "m2_number", "step": 4500, "dev_accuracy": 0.88525390625, "loss": 0.7007376551628113}
+{"arm": "m2_number", "step": 5000, "dev_accuracy": 0.86962890625, "loss": 0.8629972338676453}
+{"arm": "m2_number", "step": 5500, "dev_accuracy": 0.88134765625, "loss": 0.2767788767814636}
+{"arm": "m2_number", "step": 6000, "dev_accuracy": 0.87255859375, "loss": 2.5137336254119873}
+{"arm": "m2_number", "step": 6500, "dev_accuracy": 0.8837890625, "loss": 0.9183869361877441}
+{"arm": "m2_number", "step": 7000, "dev_accuracy": 0.87841796875, "loss": 0.23746874928474426}
+{"arm": "m2_number", "step": 7500, "dev_accuracy": 0.8876953125, "loss": 0.08555559068918228}
+{"arm": "m2_number", "step": 8000, "dev_accuracy": 0.87939453125, "loss": 1.5291262865066528}
+{"arm": "m2_number", "step": 8500, "dev_accuracy": 0.89599609375, "loss": 0.10421087592840195}
+{"arm": "m2_number", "step": 9000, "dev_accuracy": 0.8935546875, "loss": 0.7065668702125549}
+{"arm": "m2_number", "step": 9500, "dev_accuracy": 0.8935546875, "loss": 0.49180352687835693}
+{"arm": "m2_number", "step": 10000, "dev_accuracy": 0.89599609375, "loss": 0.6126722693443298}
+{"arm": "m2_number", "step": 10500, "dev_accuracy": 0.9091796875, "loss": 0.07689519226551056}
+{"arm": "m2_number", "step": 11000, "dev_accuracy": 0.91064453125, "loss": 0.10189238935709}
+{"arm": "m2_number", "step": 11500, "dev_accuracy": 0.908203125, "loss": 0.0381150022149086}
+{"arm": "m2_number", "step": 12000, "dev_accuracy": 0.9140625, "loss": 0.1118754968047142}
+{"arm": "m2_number", "step": 12500, "dev_accuracy": 0.89404296875, "loss": 1.318090796470642}
+{"arm": "m2_number", "step": 13000, "dev_accuracy": 0.9091796875, "loss": 0.4990982413291931}
+{"arm": "m2_number", "step": 13500, "dev_accuracy": 0.908203125, "loss": 0.03957727551460266}
+{"arm": "m2_number", "step": 14000, "dev_accuracy": 0.90283203125, "loss": 0.47563549876213074}
+{"arm": "m2_number", "step": 14500, "dev_accuracy": 0.91650390625, "loss": 0.04888775944709778}
+{"arm": "m2_number", "step": 15000, "dev_accuracy": 0.90283203125, "loss": 0.4618484675884247}
+{"arm": "m2_number", "step": 15500, "dev_accuracy": 0.9111328125, "loss": 0.36532092094421387}
+{"arm": "m2_number", "step": 16000, "dev_accuracy": 0.90673828125, "loss": 0.44555890560150146}
+{"arm": "m2_number", "step": 16500, "dev_accuracy": 0.89892578125, "loss": 0.10979288816452026}
+{"arm": "m2_number", "step": 17000, "dev_accuracy": 0.90625, "loss": 0.05087558180093765}
+{
+ "arm": "m2_number",
+ "gpu": "NVIDIA L40S",
+ "steps": 17000,
+ "every": 500,
+ "prepare_seconds": 78.7,
+ "train_seconds": 3433.2,
+ "best_step": 14500,
+ "best_dev_accuracy": 0.91650390625,
+ "final_loss": 0.05087558180093765,
+ "nonfinite_losses": 0
+}
+Stopping app - local entrypoint completed.
+✓ App completed. View run at
+https://modal.com/apps/fareszzz/main/ap-FlVzWi83PppQfHEw5NSOS3

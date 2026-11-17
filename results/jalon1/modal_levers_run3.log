@@ -1,0 +1,70 @@
+✓ Initialized. View run at
+https://modal.com/apps/fareszzz/main/ap-t4XOPn1ApN30rurvC6J24p
+✓ Created objects.
+├── ✓ Uploaded
+│   /Users/captain/Documents/Projects/constrained-trace-ebm/scripts/modal_jalon1
+│   .py
+├── ✓ Uploaded
+│   /Users/captain/Documents/Projects/constrained-trace-ebm/pyproject.toml
+├── ✓ Uploaded /Users/captain/Documents/Projects/constrained-trace-ebm/uv.lock
+├── ✓ Uploaded
+│   /Users/captain/Documents/Projects/constrained-trace-ebm/data/corpus_j1
+├── ✓ Uploaded /Users/captain/Documents/Projects/constrained-trace-ebm/src
+├── ✓ Created Function bench.
+├── ✓ Created Function curve.
+├── ✓ Created Function levers.
+├── ✓ Created Function train_full.
+└── ✓ Created Function evaluate_full.
+levers on L40S: M2-nombre, base / compile / batch 256 / batch 512, then 3 runs side by side
+{"wall_seconds": 302.9, "seconds_per_step_each": [0.311, 0.316, 0.318], "prepare_seconds_each": [190.4, 191.1, 196.7]}
+/app/.venv/lib/python3.12/site-packages/torch/_inductor/compile_fx.py:321: UserWarning: TensorFloat32 tensor cores for float32 matrix multiplication available but not enabled. Consider setting `torch.set_float32_matmul_precision('high')` for better performance.
+  warnings.warn(
+Task's current input(s) ["in-01M7MRP10P0WYG766FCNVBQDVV:1794919564311-0"] cancelled because: Task's current input in-01M7MRP10P0WYG766FCNVBQDVV:1794919564311-0 hit its timeout of 600s
+[modal-client] 2026-11-17T12:56:13+0000 Received a cancellation signal while processing input ('in-01M7MRP10P0WYG766FCNVBQDVV:1794919564311-0',)
+[modal-client] 2026-11-17T12:56:13+0000 Successfully canceled input ('in-01M7MRP10P0WYG766FCNVBQDVV:1794919564311-0',)
+Stopping app - uncaught exception raised locally: FunctionTimeoutError("Task's current input in-01M7MRP10P0WYG766FCNVBQDVV:1794919564311-0 hit its timeout of 600s").
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/captain/Documents/Projects/constrained-trace-ebm/scripts/modal_jalon1 │
+│ .py:248 in main                                                              │
+│                                                                              │
+│   247 │   │   │   return                                                     │
+│ ❱ 248 │   │   result = levers.remote(which=which)                            │
+│   249 │   │   out = ROOT / "results" / "jalon1" / "modal_bench"              │
+│                                                                              │
+│ /Users/captain/Documents/Projects/least-action-wm/.venv/lib/python3.12/site- │
+│ packages/modal/_object.py:49 in wrapped                                      │
+│                                                                              │
+│    48 │   │   await self.hydrate()                                           │
+│ ❱  49 │   │   return await method(self, *args, **kwargs)                     │
+│    50                                                                        │
+│                                                                              │
+│ /Users/captain/Documents/Projects/least-action-wm/.venv/lib/python3.12/site- │
+│ packages/modal/_functions.py:2115 in remote                                  │
+│                                                                              │
+│   2114 │   │                                                                 │
+│ ❱ 2115 │   │   return await self._call_function(args, kwargs)                │
+│   2116                                                                       │
+│                                                                              │
+│ /Users/captain/Documents/Projects/least-action-wm/.venv/lib/python3.12/site- │
+│ packages/modal/_functions.py:2050 in _call_function                          │
+│                                                                              │
+│   2049 │   │                                                                 │
+│ ❱ 2050 │   │   return await invocation.run_function()                        │
+│   2051                                                                       │
+│                                                                              │
+│ /Users/captain/Documents/Projects/least-action-wm/.venv/lib/python3.12/site- │
+│ packages/modal/_functions.py:527 in run_function                             │
+│                                                                              │
+│    526 │   │   │   # No more retries left.                                   │
+│ ❱  527 │   │   │   return await _process_result(                             │
+│    528 │   │   │   │   await_response.output.result, await_response.output.d │
+│                                                                              │
+│ /Users/captain/Documents/Projects/least-action-wm/.venv/lib/python3.12/site- │
+│ packages/modal/_utils/function_utils.py:534 in _process_result               │
+│                                                                              │
+│   533 │   if result.status == api_pb2.GenericResult.GENERIC_STATUS_TIMEOUT:  │
+│ ❱ 534 │   │   raise FunctionTimeoutError(result.exception)                   │
+│   535 │   elif result.status == api_pb2.GenericResult.GENERIC_STATUS_INTERNA │
+╰──────────────────────────────────────────────────────────────────────────────╯
+FunctionTimeoutError: Task's current input
+in-01M7MRP10P0WYG766FCNVBQDVV:1794919564311-0 hit its timeout of 600s

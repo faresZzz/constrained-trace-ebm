@@ -1,0 +1,12 @@
+{
+ "arm": "global",
+ "gpu": "NVIDIA L40S",
+ "steps": 17000,
+ "every": 500,
+ "prepare_seconds": 78.1,
+ "train_seconds": 449.0,
+ "best_step": 15500,
+ "best_dev_accuracy": 0.90576171875,
+ "final_loss": 0.020559823255360626,
+ "nonfinite_losses": 0
+}

@@ -71,6 +71,7 @@ def run(corpus_dir: Path, option_e_path: Path, arm: str, steps: int, out_dir: Pa
     started = time.time()
     fit, dev = examples(corpus, rows, FIT), dev_slice(examples(corpus, rows, DEV))
     cache = train.FeatureCache(corpus, option_e.extra_specs(corpus, rows))
+    cache.warm(fit + dev)
     prepared = time.time() - started
     point = 0  # grid point 0 (lr 3e-4, wd 0, margin 0.5) for the pilot; the full run chooses on dev
     result = train.train_one(

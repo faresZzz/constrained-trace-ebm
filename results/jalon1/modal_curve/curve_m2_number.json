@@ -1,0 +1,12 @@
+{
+ "arm": "m2_number",
+ "gpu": "NVIDIA L40S",
+ "steps": 17000,
+ "every": 500,
+ "prepare_seconds": 78.7,
+ "train_seconds": 3433.2,
+ "best_step": 14500,
+ "best_dev_accuracy": 0.91650390625,
+ "final_loss": 0.05087558180093765,
+ "nonfinite_losses": 0
+}

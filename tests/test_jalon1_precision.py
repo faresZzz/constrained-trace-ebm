@@ -125,3 +125,35 @@ def test_m2_runs_on_another_device(setup) -> None:
         cpu = model(**inputs).energy
         other = model.to("mps")(**train.on_device(model, inputs)).energy.cpu()
     assert torch.allclose(cpu, other, rtol=1e-3, atol=1e-2)
+
+
+# ---------------------------------------------------------------- the marginal cache, warmed in parallel
+
+
+def _check_warm(corpus, setup, warm) -> None:
+    _, registry = setup
+    examples = [p for p in pairs.build_training_pairs(corpus, FIT) if p.tier in ("t1", "t2")][:200] + registry
+    warmed, lazy = train.FeatureCache(corpus, setup[0]._extra), train.FeatureCache(corpus, setup[0]._extra)
+    warm(warmed, examples)
+    computed = len(warmed._marginals)
+    for e in examples:
+        for side in ("positive", "negative"):
+            events = e.positive if side == "positive" else e.negative
+            args = (e.spec_for(side), e.parent_pair_hash, side, events, e.length)
+            assert torch.equal(warmed.marginal(*args), lazy.marginal(*args))
+    assert len(warmed._marginals) == computed  # nothing was left for the lazy path
+
+
+def test_warm_cache_equals_lazy_cache(corpus, setup) -> None:
+    _check_warm(corpus, setup, lambda cache, examples: cache.warm(examples, processes=2))
+
+
+def test_warm_check_rejects_one_side_for_both(corpus, setup) -> None:
+    def one_side(cache, examples):  # defect: the positive trace's marginal stored for both sides
+        for e in examples:
+            parent = cache._parent_trace(e.parent_pair_hash, "positive") or e.positive
+            m = train.hard_state_marginal(cache.spec(e.spec_id).fsm, parent)
+            cache._marginals[(e.parent_pair_hash, "positive")] = cache._marginals[(e.parent_pair_hash, "negative")] = m
+
+    with pytest.raises(AssertionError):
+        _check_warm(corpus, setup, one_side)

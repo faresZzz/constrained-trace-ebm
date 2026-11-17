@@ -45,6 +45,7 @@ import random
 import subprocess
 import time
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -150,6 +151,10 @@ def declare_m4(run: dict, path: Path = MOMENTS_PATH) -> dict:
 # ---------------------------------------------------------------------------
 
 
+def _marginal_job(job: tuple) -> torch.Tensor:
+    return hard_state_marginal(*job)
+
+
 class FeatureCache:
     """Per-parent-trace state marginals and per-spec encodings.
 
@@ -179,6 +184,24 @@ class FeatureCache:
             # Option-E pairs have no corpus parent and are always full length: the trace is its own parent.
             self._marginals[key] = hard_state_marginal(self.spec(spec_id).fsm, events if parent is None else parent)
         return self._marginals[key][: length + 1]
+
+    def warm(self, examples: list[PrefixPair], processes: int | None = None) -> int:
+        """Compute every marginal the examples will ask for, in parallel, before training. Lazily, the first
+        epoch on a GPU waited for the CPU (M1: 0.2 s/step instead of 0.045, Modal, 17/11). Same function,
+        same inputs as `marginal`: the cache holds the same tensors either way. Returns how many it computed."""
+        jobs: dict[tuple[str, str], tuple] = {}
+        for e in examples:
+            for side in ("positive", "negative"):
+                key = (e.parent_pair_hash, side)
+                if key not in self._marginals and key not in jobs:
+                    parent = self._parent_trace(e.parent_pair_hash, side)
+                    events = (e.positive if side == "positive" else e.negative) if parent is None else parent
+                    jobs[key] = (self.spec(e.spec_for(side)).fsm, tuple(events))
+        if jobs:
+            with ProcessPoolExecutor(processes) as pool:
+                for key, marginal in zip(jobs, pool.map(_marginal_job, jobs.values(), chunksize=256)):
+                    self._marginals[key] = marginal
+        return len(jobs)
 
     def _parent_trace(self, parent_pair_hash: str, side: str) -> tuple[str, ...] | None:
         if not hasattr(self, "_by_hash"):
@@ -424,6 +447,8 @@ def train_one(
     declare_moment: bool = True,
     precision: str = "float64",
     device: str = "cpu",
+    log=None,
+    compile_model: bool = False,
 ) -> RunResult:
     """One (arm, grid point, model seed) run. Returns measured numbers only.
 
@@ -461,16 +486,19 @@ def train_one(
     try:
         return _train_loop(corpus, arm=arm, grid_index=grid_index, model_seed=model_seed, checkpoint_dir=checkpoint_dir,
                            frozen=frozen, steps=steps, point=point, rung_steps=rung_steps, cache=cache,
-                           training=training, dev=dev, declare_moment=declare_moment, precision=precision, device=device)
+                           training=training, dev=dev, declare_moment=declare_moment, precision=precision, device=device,
+                           log=log, compile_model=compile_model)
     finally:
         set_compute_dtype(torch.float64)  # evaluation, and any later run in this process, back in float64
 
 
 def _train_loop(corpus, *, arm, grid_index, model_seed, checkpoint_dir, frozen, steps, point, rung_steps, cache,
-                training, dev, declare_moment, precision, device) -> RunResult:
+                training, dev, declare_moment, precision, device, log, compile_model) -> RunResult:
     amp = torch.autocast(torch.device(device).type, dtype=torch.bfloat16, enabled=precision == "bf16")
     torch.manual_seed(model_seed)
     model = _build_model(arm).to(device)
+    # Training steps only: evaluation keeps the plain module (M2 halts on a data-dependent test there).
+    forward = torch.compile(model) if compile_model else model
     model.train()
     optimiser = torch.optim.Adam(
         model.parameters(), lr=point.learning_rate, weight_decay=point.weight_decay
@@ -501,7 +529,7 @@ def _train_loop(corpus, *, arm, grid_index, model_seed, checkpoint_dir, frozen, 
             if step >= steps:
                 break
             with amp:
-                pos, neg = energies(model, cache, batch, arm)
+                pos, neg = energies(forward, cache, batch, arm)
             if arm == "binary_classifier":
                 # `point.margin` is still read from the same 8-point grid
                 # every arm runs in full (PROTOCOL.md:801), but a BCE head
@@ -524,7 +552,9 @@ def _train_loop(corpus, *, arm, grid_index, model_seed, checkpoint_dir, frozen, 
                 if accuracy > best_accuracy:
                     best_accuracy, best_step = accuracy, step
                     best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
-                dev_curve.append({"step": step, "dev_accuracy": accuracy})
+                dev_curve.append({"step": step, "dev_accuracy": accuracy, "loss": last_loss})
+                if log is not None:  # a long run reports its curve as it goes (Modal logs)
+                    log(dev_curve[-1])
                 if step in rung_steps:
                     rung_path = checkpoint_dir / f"{arm}_g{grid_index}_s{model_seed}_rung{step}.pt"
                     _write_checkpoint(
