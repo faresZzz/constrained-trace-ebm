@@ -353,3 +353,24 @@ Levers on M2-nombre, 300 steps, dev check every 100 (included):
   corpus, BUNDLE_COMMIT and the checkpoints, for any Linux server.
   Test both ways: tests/test_jalon1_portable.py (rungs let through, done
   evaluations rerun).
+- Bundle checked end to end: packed the two smoke M1 checkpoints (commit
+  0e7cb7d), unpacked in a scratch folder, `uv sync --frozen`, ran the
+  runner on the Mac (158 s and 189 s). Against the Modal (Linux x86)
+  evaluation of the same checkpoints: same theta to 5e-15, same right rate
+  on the 3 registries, same AUROC per tier, energies within 7e-14. The
+  float64 measurement does not depend on the machine.
+- Full training done 19:28 UTC, 18/18 runs, 0 failed, none diverged, all
+  at 12 000 steps, commit 5dc671c clean. Card time: global 9 min, c0 11,
+  c1p 11, c2 8, m2_number 49, m2_marks 66 (154 L40S-minutes, about 6 $
+  with CPU and memory). Best dev (paired ranking, 3 seeds): global
+  0.902-0.904, c2 0.902-0.915, m2_number 0.914-0.917, m2_marks
+  0.909-0.914, c0 0.670-0.672, c1p 0.250 (delay-only control).
+- M2 loss shows transient spikes (window mean up to 305 after step 1000,
+  9-20 windows above 5 per run), each recovered within a few windows; the
+  guard (1e3, 3 windows) never fired. To read at the analysis (no gradient
+  clipping in the loop).
+- Fetched to `results/jalon1/full/` (132 files, 224 MB: 18 best
+  checkpoints, 54 rungs, 18 reports, 18 progress files, 18 logs, 6
+  manifests), every checkpoint checked (float32, commit 5dc671c), then the
+  `cte-train` Volume deleted; no Modal app left. Bundle for another server:
+  `results/jalon1/eval_bundle.tar.gz` (all 18 checkpoints).
