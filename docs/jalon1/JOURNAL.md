@@ -330,3 +330,12 @@ Levers on M2-nombre, 300 steps, dev check every 100 (included):
   of 2 080 / 1 248 / 2 280 traces, AUROC per tier.
 - Found: checkpoints carried git_commit = "" (no git in the container);
   `_write_checkpoint` now falls back on CTE_GIT_COMMIT (test added).
+- M2-nombre evaluations in float64 on Modal CPU (8 cores): 6 096 s and
+  7 215 s, not the ~40 min expected; about 1 $ each, so about 6 $ for the
+  six M2 evaluations of the full run (devis now 13-14 $, not 10 $). Smoke
+  scores are near 0 at 300 steps, as expected: the test checked the chain.
+  Nothing failed, no error in the logs; `smoke/` deleted from the Volume.
+- Budget (Captain, 17/11 17:47 UTC: 10 $ of credit left): training and
+  evaluation are split. `--eval-arms` names the arms evaluated right after
+  training (`global,c0,c1p,c2`, under 0.50 $); `--mode evaluate` runs the
+  M2 evaluations later from the checkpoints on the Volume (or the Mac).

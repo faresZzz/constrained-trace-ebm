@@ -5,6 +5,8 @@
     ../least-action-wm/.venv/bin/modal run scripts/modal_jalon1.py --mode curve --go   # learning curve, 2 x L40S
     ../least-action-wm/.venv/bin/modal run scripts/modal_jalon1.py --mode full --steps 300 --arms global,m2_number --seeds 0,1 --sub smoke --rung-every 250 --go
     ../least-action-wm/.venv/bin/modal run --detach scripts/modal_jalon1.py --mode full --steps 12000 --go   # 18 runs
+    ../least-action-wm/.venv/bin/modal run --detach scripts/modal_jalon1.py --mode full --steps 12000 --eval-arms global,c0,c1p,c2 --go
+    ../least-action-wm/.venv/bin/modal run --detach scripts/modal_jalon1.py --mode evaluate --arms m2_number,m2_marks --go   # later
 
 One container per card of CARDS, in parallel (the author, 17/11: compare total cost, not the price per hour).
 
@@ -216,9 +218,10 @@ TRAIN_TIMEOUT_H = 3  # M2: 12 000 steps x 0.32 s/step with three side by side (1
 
 
 @app.function(image=image, gpu="L40S", cpu=4.0, memory=16384, volumes={VOL: volume}, timeout=TRAIN_TIMEOUT_H * 3600)
-def train_arm(arm: str, steps: int, seeds: list[int], sub: str, rung_every: int = 3000) -> str:
+def train_arm(arm: str, steps: int, seeds: list[int], sub: str, rung_every: int = 3000, evaluate: bool = True) -> str:
     """The seeds of one arm side by side on one card (x1.9 throughput, 17/11), each its own process: every run
-    is exactly the run it would be alone. Seeds already trained are skipped; each evaluation is then spawned."""
+    is exactly the run it would be alone. Seeds already trained are skipped; each evaluation is then spawned, unless
+    `evaluate` is off (budget, 17/11): `--mode evaluate` runs it later from the checkpoint on the Volume."""
     import subprocess
     import time
 
@@ -243,6 +246,8 @@ def train_arm(arm: str, steps: int, seeds: list[int], sub: str, rung_every: int 
     manifest.update({"ended": time.time(), "failed": failed})
     (out / f"manifest_{arm}.json").write_text(json.dumps(manifest, indent=1))
     volume.commit()
+    if not evaluate:
+        return f"{arm}: trained {todo}, failed {failed}, evaluation left for later"
     for seed in seeds:
         if seed not in failed:
             evaluate_full.spawn(arm, seed, sub)  # on the CPU from here: the GPU is released
@@ -271,17 +276,18 @@ def evaluate_full(arm: str, seed: int, sub: str) -> str:
     return f"{arm} s{seed}: evaluated"
 
 
-def _full(steps: int, go: bool, arms: str, seeds: str, sub: str, rung_every: int) -> None:
+def _full(steps: int, go: bool, arms: str, seeds: str, sub: str, rung_every: int, eval_arms: str) -> None:
     arm_list, seed_list = arms.split(","), [int(x) for x in seeds.split(",")]
+    evaluated = set(arm_list) if eval_arms == "all" else set(eval_arms.split(",")) - {""}
     print(f"{sub} on L40S: {arm_list} x seeds {seed_list} x {steps} steps (float32, one card per arm), "
-          "then float64 evaluation on CPU")
+          f"then float64 evaluation on CPU of {sorted(evaluated) or 'none'} (the others: --mode evaluate, later)")
     print(f"code: commit {GIT_COMMIT[:7]}, src/scripts {'DIRTY' if GIT_DIRTY else 'clean'}")
     if not go:
         print("nothing launched (add --go, with the author's go-ahead)")
         return
     if GIT_DIRTY:
         raise SystemExit("commit src/ and scripts/ first: the results must name the code that made them")
-    calls = [train_arm.spawn(arm, steps, seed_list, sub, rung_every) for arm in arm_list]
+    calls = [train_arm.spawn(arm, steps, seed_list, sub, rung_every, arm in evaluated) for arm in arm_list]
     for call in calls:  # run with --detach: the evaluations spawned inside go on without this terminal
         try:
             print(call.get(), flush=True)
@@ -290,9 +296,25 @@ def _full(steps: int, go: bool, arms: str, seeds: str, sub: str, rung_every: int
     print(f"fetch: modal volume get cte-train {sub} results/jalon1/ ; then modal volume delete cte-train --yes")
 
 
+def _evaluate_later(go: bool, arms: str, seeds: str, sub: str) -> None:
+    """The evaluations left out of a full run, from the checkpoints on the Volume (one CPU container each)."""
+    pairs = [(arm, int(seed)) for arm in arms.split(",") for seed in seeds.split(",")]
+    print(f"{sub}: float64 evaluation on CPU of {pairs}")
+    if not go:
+        print("nothing launched (add --go, with the author's go-ahead)")
+        return
+    calls = [evaluate_full.spawn(arm, seed, sub) for arm, seed in pairs]
+    for call in calls:
+        try:
+            print(call.get(), flush=True)
+        except Exception as error:  # noqa: BLE001 -- a rerun skips what is already evaluated
+            print(repr(error), flush=True)
+
+
 @app.local_entrypoint()
 def main(go: bool = False, steps: int = BENCH_STEPS, mode: str = "bench", which: str = "base,batch,pack,compile",
-         arms: str = ",".join(FULL_ARMS), seeds: str = "0,1,2", sub: str = "full", rung_every: int = 3000) -> None:
+         arms: str = ",".join(FULL_ARMS), seeds: str = "0,1,2", sub: str = "full", rung_every: int = 3000,
+         eval_arms: str = "all") -> None:
     if mode == "levers":
         print("levers on L40S: M2-nombre, base / compile / batch 256 / batch 512, then 3 runs side by side")
         if not go:
@@ -305,7 +327,10 @@ def main(go: bool = False, steps: int = BENCH_STEPS, mode: str = "bench", which:
         print(json.dumps(result, indent=1))
         return
     if mode == "full":
-        _full(steps, go, arms, seeds, sub, rung_every)
+        _full(steps, go, arms, seeds, sub, rung_every, eval_arms)
+        return
+    if mode == "evaluate":
+        _evaluate_later(go, arms, seeds, sub)
         return
     if mode == "curve":
         print(f"curve on L40S: {CURVE_ARMS} x {CURVE_STEPS} steps, dev every {CURVE_EVERY}, timeout {CURVE_TIMEOUT_MIN} min")
