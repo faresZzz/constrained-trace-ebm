@@ -313,3 +313,8 @@ Levers on M2-nombre, 300 steps, dev check every 100 (included):
 - `tests/test_jalon1_progress.py`: guard stops divergence but not spikes
   (a guard blind to the loss and one that stops on one spike rejected); a
   run reports its progress with every field (a silent run rejected).
+
+- First smoke launch (13:36 UTC) failed at container start: the script ran
+  `git` at import inside the container (no git there); stopped within a
+  minute, nothing trained. `_git` now returns None there and the image env
+  carries the commit.

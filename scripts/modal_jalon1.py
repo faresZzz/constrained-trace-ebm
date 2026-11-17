@@ -33,14 +33,20 @@ TIMEOUT_MIN = 10
 ARMS = ("global", "m2_number", "m2_marks")
 PRECISIONS = ("float32", "bf16")
 
-def _git(*args: str) -> str:
+def _git(*args: str) -> str | None:
+    """None inside the container (no git there): this module is imported on both sides."""
     import subprocess
 
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip()
+    try:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip()
+    except FileNotFoundError:
+        return None
 
 
-GIT_COMMIT = _git("rev-parse", "HEAD")  # the container has no git: the image carries the commit it was built from
-GIT_DIRTY = bool(_git("status", "--porcelain", "--untracked-files=no", "src", "scripts"))
+# the image carries the commit it was built from; in the container these read back the image's values
+GIT_COMMIT = _git("rev-parse", "HEAD") or os.environ.get("CTE_GIT_COMMIT", "")
+_status = _git("status", "--porcelain", "--untracked-files=no", "src", "scripts")
+GIT_DIRTY = bool(_status) if _status is not None else os.environ.get("CTE_GIT_DIRTY") == "True"
 
 app = modal.App("cte-jalon1")
 image = (
