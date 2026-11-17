@@ -15,6 +15,7 @@ deadlines only (docs/jalon1/JOURNAL.md, step 3).
 from __future__ import annotations
 
 import json
+import os
 import random
 import resource
 import sys
@@ -64,11 +65,43 @@ def dev_slice(dev: list, size: int = DEV_PAIRS) -> list:
     return out
 
 
+PROGRESS_EVERY = 50  # steps between two progress lines (loss, energies, margin met, gradient norm)
+RUNG_EVERY = 3000  # best-so-far checkpoints kept along the run, for the analysis of the training dynamics
+
+
+class Diverged(RuntimeError):
+    """Raised by the progress guard: the run stops early instead of burning its budget."""
+
+
+def progress_guard(path: Path, limit: float = 1e3, patience: int = 3):
+    """Writes every progress and dev line to `path` (JSON lines, flushed) and to stdout; stops the run when
+    the mean loss stays above `limit` for `patience` windows in a row (the diverged pilot reached 46 107;
+    a healthy M2 spike on 17/11 was 42.5 for one step) or when any loss is not finite."""
+    state = {"high": 0}
+    out = path.open("a")
+
+    def log(point: dict) -> None:
+        line = json.dumps({"time": round(time.time(), 1), "kind": point.get("kind", "dev"), **point})
+        out.write(line + "\n")
+        out.flush()
+        print(line, flush=True)
+        if point.get("kind") != "progress":
+            return
+        state["high"] = state["high"] + 1 if point["loss_mean"] > limit else 0
+        if point["nonfinite_total"] > 0 or state["high"] >= patience:
+            out.write(json.dumps({**point, "kind": "diverged"}) + "\n")
+            out.flush()
+            raise Diverged(f"stopped at step {point['step']}: {point}")
+
+    return log
+
+
 def run(corpus_dir: Path, option_e_path: Path, arm: str, steps: int, out_dir: Path, seed: int = 0,
-        precision: str = "float64", device: str = "cpu") -> dict:
+        precision: str = "float64", device: str = "cpu", rung_every: int = RUNG_EVERY) -> dict:
     corpus = load_corpus(corpus_dir)
     rows = json.loads(option_e_path.read_text())["traces"]
     started = time.time()
+    out_dir.mkdir(parents=True, exist_ok=True)
     fit, dev = examples(corpus, rows, FIT), dev_slice(examples(corpus, rows, DEV))
     cache = train.FeatureCache(corpus, option_e.extra_specs(corpus, rows))
     cache.warm(fit + dev)
@@ -78,7 +111,9 @@ def run(corpus_dir: Path, option_e_path: Path, arm: str, steps: int, out_dir: Pa
         corpus, arm=arm, grid_index=point, model_seed=seed, checkpoint_dir=out_dir, budget=steps,
         frozen=config.FrozenConfig(dev_eval_every_steps=min(250, steps)),
         training_examples=fit, dev_examples=dev, cache=cache, declare_moment=False,
-        precision=precision, device=device,
+        precision=precision, device=device, progress_every=PROGRESS_EVERY,
+        log=progress_guard(out_dir / f"progress_{arm}_s{seed}.jsonl"),
+        rung_steps=tuple(range(rung_every, steps, rung_every)),
     )
     report = {
         "arm": arm, "steps": steps, "seed": seed, "precision": precision, "device": device, "n_train": len(fit), "n_dev": len(dev),
@@ -251,8 +286,9 @@ def main(argv: list[str]) -> None:
         seed = int(argv[6]) if len(argv) > 6 else 0
         precision = argv[7] if len(argv) > 7 else "float64"
         device = argv[8] if len(argv) > 8 else "cpu"
-        print(json.dumps(run(Path(argv[1]), Path(argv[2]), argv[3], int(argv[4]), Path(argv[5]), seed, precision, device),
-                         indent=1))
+        rung_every = int(os.environ.get("CTE_RUNG_EVERY", RUNG_EVERY))  # a short smoke run checks its rungs too
+        print(json.dumps(run(Path(argv[1]), Path(argv[2]), argv[3], int(argv[4]), Path(argv[5]), seed, precision, device,
+                             rung_every), indent=1))
     elif argv[0] == "evaluate":
         split = argv[5] if len(argv) > 5 else DEV
         result = evaluate(Path(argv[1]), Path(argv[2]), Path(argv[3]), Path(argv[4]), split)

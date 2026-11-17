@@ -3,7 +3,8 @@
     ../least-action-wm/.venv/bin/modal run scripts/modal_jalon1.py            # prints the plan, launches NOTHING
     ../least-action-wm/.venv/bin/modal run scripts/modal_jalon1.py --go       # paid GPU: only with the author's go-ahead
     ../least-action-wm/.venv/bin/modal run scripts/modal_jalon1.py --mode curve --go   # learning curve, 2 x L40S
-    ../least-action-wm/.venv/bin/modal run --detach scripts/modal_jalon1.py --mode full --steps N --go   # 18 runs
+    ../least-action-wm/.venv/bin/modal run scripts/modal_jalon1.py --mode full --steps 300 --arms global,m2_number --seeds 0,1 --sub smoke --rung-every 250 --go
+    ../least-action-wm/.venv/bin/modal run --detach scripts/modal_jalon1.py --mode full --steps 12000 --go   # 18 runs
 
 One container per card of CARDS, in parallel (the author, 17/11: compare total cost, not the price per hour).
 
@@ -32,6 +33,15 @@ TIMEOUT_MIN = 10
 ARMS = ("global", "m2_number", "m2_marks")
 PRECISIONS = ("float32", "bf16")
 
+def _git(*args: str) -> str:
+    import subprocess
+
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip()
+
+
+GIT_COMMIT = _git("rev-parse", "HEAD")  # the container has no git: the image carries the commit it was built from
+GIT_DIRTY = bool(_git("status", "--porcelain", "--untracked-files=no", "src", "scripts"))
+
 app = modal.App("cte-jalon1")
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -42,6 +52,7 @@ image = (
     .run_commands(f"cd {APP} && uv sync --frozen --no-install-project --compile-bytecode")
     .env({"PATH": f"{APP}/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"})
     .add_local_dir(ROOT / "data" / "corpus_j1", f"{APP}/data/corpus_j1", copy=True)
+    .env({"CTE_GIT_COMMIT": GIT_COMMIT, "CTE_GIT_DIRTY": str(GIT_DIRTY)})
     .add_local_dir(ROOT / "src", f"{APP}/src", copy=True, ignore=["**/__pycache__/**", "**/*.egg-info/**"])
     .run_commands(f"cd {APP} && uv pip install --no-deps -e .")
 )
@@ -195,51 +206,87 @@ VOL = "/vol"
 volume = modal.Volume.from_name("cte-train", create_if_missing=True, version=2)
 FULL_ARMS = ("global", "c0", "c1p", "c2", "m2_number", "m2_marks")
 SEEDS = (0, 1, 2)
-TRAIN_TIMEOUT_H = 3  # M2 at 17 000 steps: about 1 h measured on the L40S
+TRAIN_TIMEOUT_H = 3  # M2: 12 000 steps x 0.32 s/step with three side by side (17/11) = 64 min
 
 
 @app.function(image=image, gpu="L40S", cpu=4.0, memory=16384, volumes={VOL: volume}, timeout=TRAIN_TIMEOUT_H * 3600)
-def train_full(arm: str, seed: int, steps: int) -> str:
-    from constrained_trace_ebm import jalon1
+def train_arm(arm: str, steps: int, seeds: list[int], sub: str, rung_every: int = 3000) -> str:
+    """The seeds of one arm side by side on one card (x1.9 throughput, 17/11), each its own process: every run
+    is exactly the run it would be alone. Seeds already trained are skipped; each evaluation is then spawned."""
+    import subprocess
+    import time
 
     os.chdir(APP)
-    out = Path(VOL) / "full"
-    if not (out / f"{arm}_g0_s{seed}.pt").exists():
-        jalon1.run(Path("data/corpus_j1"), Path("data/corpus_j1/option_e.json"), arm, steps, out, seed,
-                   precision="float32", device="cuda")
-        volume.commit()
-    evaluate_full.spawn(arm, seed)  # from here, on the CPU: the GPU is released, the local terminal not needed
-    return f"{arm} s{seed}: trained, evaluation spawned"
+    out = Path(VOL) / sub
+    out.mkdir(parents=True, exist_ok=True)
+    todo = [seed for seed in seeds if not (out / f"{arm}_g0_s{seed}.pt").exists()]
+    manifest = {"arm": arm, "steps": steps, "seeds": todo, "git_commit": os.environ.get("CTE_GIT_COMMIT"),
+                "git_dirty": os.environ.get("CTE_GIT_DIRTY"), "started": time.time(), "precision": "float32",
+                "nvidia_smi": subprocess.run(["nvidia-smi"], capture_output=True, text=True, check=False).stdout,
+                "pip_freeze": subprocess.run(["uv", "pip", "freeze"], capture_output=True, text=True, check=False).stdout}
+    env = {**os.environ, "CTE_RUNG_EVERY": str(rung_every)}
+    procs = {seed: subprocess.Popen(
+        ["python", "-m", "constrained_trace_ebm.jalon1", "train", "data/corpus_j1", "data/corpus_j1/option_e.json",
+         arm, str(steps), str(out), str(seed), "float32", "cuda"], env=env,
+        stdout=open(out / f"train_{arm}_s{seed}.log", "w"),  # noqa: SIM115 -- open for the process lifetime
+        stderr=subprocess.STDOUT) for seed in todo}
+    while any(proc.poll() is None for proc in procs.values()):
+        time.sleep(60)
+        volume.commit()  # progress lines and rungs reach the Volume as they come, not only at the end
+    failed = [seed for seed, proc in procs.items() if proc.returncode != 0]
+    manifest.update({"ended": time.time(), "failed": failed})
+    (out / f"manifest_{arm}.json").write_text(json.dumps(manifest, indent=1))
+    volume.commit()
+    for seed in seeds:
+        if seed not in failed:
+            evaluate_full.spawn(arm, seed, sub)  # on the CPU from here: the GPU is released
+    return f"{arm}: trained {todo}, failed {failed}, evaluations spawned"
 
 
 @app.function(image=image, cpu=8.0, memory=16384, volumes={VOL: volume}, timeout=3 * 3600)
-def evaluate_full(arm: str, seed: int) -> str:
+def evaluate_full(arm: str, seed: int, sub: str) -> str:
     """float64 on the CPU, as on the Mac: the measurement contract (config.MODEL_DTYPE)."""
     from constrained_trace_ebm import jalon1
 
     os.chdir(APP)
-    out = Path(VOL) / "full"
+    out = Path(VOL) / sub
     volume.reload()
     if (out / f"eval_dev_{arm}_s{seed}.json").exists():
         return f"{arm} s{seed}: already evaluated"
-    jalon1.evaluate(Path("data/corpus_j1"), Path("data/corpus_j1/option_e.json"), out / f"{arm}_g0_s{seed}.pt", out)
+    try:
+        jalon1.evaluate(Path("data/corpus_j1"), Path("data/corpus_j1/option_e.json"), out / f"{arm}_g0_s{seed}.pt", out)
+    except Exception as error:  # noqa: BLE001 -- the error itself is kept with the results
+        import traceback
+
+        (out / f"eval_error_{arm}_s{seed}.txt").write_text(traceback.format_exc())
+        volume.commit()
+        return f"{arm} s{seed}: evaluation failed: {error!r}"
     volume.commit()
     return f"{arm} s{seed}: evaluated"
 
 
-def _full(steps: int, go: bool) -> None:
-    runs = [(arm, seed) for arm in FULL_ARMS for seed in SEEDS]
-    print(f"full on L40S: {len(runs)} runs x {steps} steps (float32), then float64 evaluation on CPU")
+def _full(steps: int, go: bool, arms: str, seeds: str, sub: str, rung_every: int) -> None:
+    arm_list, seed_list = arms.split(","), [int(x) for x in seeds.split(",")]
+    print(f"{sub} on L40S: {arm_list} x seeds {seed_list} x {steps} steps (float32, one card per arm), "
+          "then float64 evaluation on CPU")
+    print(f"code: commit {GIT_COMMIT[:7]}, src/scripts {'DIRTY' if GIT_DIRTY else 'clean'}")
     if not go:
         print("nothing launched (add --go, with the author's go-ahead)")
         return
-    for run in runs:  # with --detach the runs go on without this terminal; a rerun skips what is done
-        train_full.spawn(*run, steps)
-    print("spawned; follow with `modal app logs cte-jalon1`, fetch with `modal volume get cte-train full ...`")
+    if GIT_DIRTY:
+        raise SystemExit("commit src/ and scripts/ first: the results must name the code that made them")
+    calls = [train_arm.spawn(arm, steps, seed_list, sub, rung_every) for arm in arm_list]
+    for call in calls:  # run with --detach: the evaluations spawned inside go on without this terminal
+        try:
+            print(call.get(), flush=True)
+        except Exception as error:  # noqa: BLE001 -- the other arms go on; a rerun skips what is done
+            print(repr(error), flush=True)
+    print(f"fetch: modal volume get cte-train {sub} results/jalon1/ ; then modal volume delete cte-train --yes")
 
 
 @app.local_entrypoint()
-def main(go: bool = False, steps: int = BENCH_STEPS, mode: str = "bench", which: str = "base,batch,pack,compile") -> None:
+def main(go: bool = False, steps: int = BENCH_STEPS, mode: str = "bench", which: str = "base,batch,pack,compile",
+         arms: str = ",".join(FULL_ARMS), seeds: str = "0,1,2", sub: str = "full", rung_every: int = 3000) -> None:
     if mode == "levers":
         print("levers on L40S: M2-nombre, base / compile / batch 256 / batch 512, then 3 runs side by side")
         if not go:
@@ -252,7 +299,7 @@ def main(go: bool = False, steps: int = BENCH_STEPS, mode: str = "bench", which:
         print(json.dumps(result, indent=1))
         return
     if mode == "full":
-        _full(steps, go)
+        _full(steps, go, arms, seeds, sub, rung_every)
         return
     if mode == "curve":
         print(f"curve on L40S: {CURVE_ARMS} x {CURVE_STEPS} steps, dev every {CURVE_EVERY}, timeout {CURVE_TIMEOUT_MIN} min")

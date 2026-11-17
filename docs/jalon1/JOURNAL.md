@@ -294,3 +294,22 @@ Levers on M2-nombre, 300 steps, dev check every 100 (included):
   per length, compilation had not finished 300 steps within the 10 min cap.
   Dropped (also changes the random draws inside M2).
 - Modal: no app running after each run; no Volume used.
+
+## 2026-11-17 -- before the full run: progress, guard, everything kept (asked by the author, 13:19 UTC)
+
+- Every run writes `progress_<arm>_s<seed>.jsonl` (and stdout): every 50
+  steps the mean and max loss, non-finite count, mean E_pos and E_neg, the
+  share of pairs with the margin met, the gradient norm, the elapsed time;
+  every dev check its selection accuracy.
+- Guard (`jalon1.progress_guard`): stops the run when a loss is not finite
+  or the mean loss stays above 1 000 for three windows (the diverged pilot
+  reached 46 107; the healthy M2 spike of the curve was 42.5 for one step).
+- Kept on the Volume and fetched before deleting it: best checkpoint, rung
+  checkpoints every 3 000 steps, run report (dev curve, timing), progress
+  lines, process log, per-arm manifest (git commit baked into the image,
+  nvidia-smi, pip freeze, start and end), evaluation JSON and energy tables
+  (.npz, fit included), evaluation errors if any. The Volume is committed
+  every minute during training. A launch refuses uncommitted src/ or scripts/.
+- `tests/test_jalon1_progress.py`: guard stops divergence but not spikes
+  (a guard blind to the loss and one that stops on one spike rejected); a
+  run reports its progress with every field (a silent run rejected).

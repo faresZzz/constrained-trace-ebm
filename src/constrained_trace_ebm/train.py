@@ -449,6 +449,7 @@ def train_one(
     device: str = "cpu",
     log=None,
     compile_model: bool = False,
+    progress_every: int = 0,
 ) -> RunResult:
     """One (arm, grid point, model seed) run. Returns measured numbers only.
 
@@ -487,13 +488,13 @@ def train_one(
         return _train_loop(corpus, arm=arm, grid_index=grid_index, model_seed=model_seed, checkpoint_dir=checkpoint_dir,
                            frozen=frozen, steps=steps, point=point, rung_steps=rung_steps, cache=cache,
                            training=training, dev=dev, declare_moment=declare_moment, precision=precision, device=device,
-                           log=log, compile_model=compile_model)
+                           log=log, compile_model=compile_model, progress_every=progress_every)
     finally:
         set_compute_dtype(torch.float64)  # evaluation, and any later run in this process, back in float64
 
 
 def _train_loop(corpus, *, arm, grid_index, model_seed, checkpoint_dir, frozen, steps, point, rung_steps, cache,
-                training, dev, declare_moment, precision, device, log, compile_model) -> RunResult:
+                training, dev, declare_moment, precision, device, log, compile_model, progress_every) -> RunResult:
     amp = torch.autocast(torch.device(device).type, dtype=torch.bfloat16, enabled=precision == "bf16")
     torch.manual_seed(model_seed)
     model = _build_model(arm).to(device)
@@ -524,6 +525,7 @@ def _train_loop(corpus, *, arm, grid_index, model_seed, checkpoint_dir, frozen, 
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     started = time.time()
     step = 0
+    window: list[tuple[float, float, float, float]] = []  # loss, mean E_pos, mean E_neg, share with margin met
     while step < steps:
         for batch in batches(list(training), frozen.batch_size, data_rng):
             if step >= steps:
@@ -545,6 +547,20 @@ def _train_loop(corpus, *, arm, grid_index, model_seed, checkpoint_dir, frozen, 
             optimiser.step()
             last_loss = loss.item()
             step += 1
+            if progress_every and log is not None:
+                p_, n_ = pos.detach().float(), neg.detach().float()
+                window.append((last_loss, p_.mean().item(), n_.mean().item(),
+                               (n_ - p_ >= point.margin).float().mean().item()))
+                if step % progress_every == 0 or step == steps:
+                    losses = [w[0] for w in window]
+                    grads = [q.grad.detach().norm() for q in model.parameters() if q.grad is not None]
+                    log({"kind": "progress", "step": step, "loss_mean": sum(losses) / len(losses),
+                         "loss_max": max(losses), "nonfinite_total": nonfinite,
+                         "e_pos": sum(w[1] for w in window) / len(window), "e_neg": sum(w[2] for w in window) / len(window),
+                         "margin_met": sum(w[3] for w in window) / len(window),
+                         "grad_norm": float(torch.stack(grads).norm()) if grads else 0.0,
+                         "seconds": round(time.time() - started, 1)})
+                    window = []
             if step % frozen.dev_eval_every_steps == 0 or step == steps:
                 with amp:
                     accuracy = evaluate(model, cache, dev, arm)
