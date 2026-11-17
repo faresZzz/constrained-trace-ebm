@@ -33,6 +33,7 @@ from dataclasses import dataclass, field
 
 from constrained_trace_ebm.canonical import safety_hash
 from constrained_trace_ebm.corpus import MIN_HELDOUT_SPECS, Corpus, SpecRecord
+from constrained_trace_ebm.dataset import DEV, FIT, tuning_split
 from constrained_trace_ebm.fsm import Spec, Trace, derive_states
 from constrained_trace_ebm.oracle import all_transitions_legal, check
 from constrained_trace_ebm.properties import Never, RespondWithin
@@ -525,9 +526,15 @@ def audit_c3_decoy_balance_frozen(corpus, *, split: str | None = None) -> dict:
     Descriptive only. Nothing here raises on a tolerance breach: §4.5 already
     reports C3 as descriptive for an independent reason, and a breach was
     predicted in §4.5a before this ran.
+
+    DO-7 (2026-09-08): `"fit"`/`"dev"` are not `PairRecord.split` values --
+    they are `dataset.tuning_split`'s carve-out of `"train"` at the FSM root
+    (PROTOCOL.md §4.7), reused here rather than re-deriving the same formula.
     """
     pairs = [p for p in corpus.pairs if p.tier == "t3"]
-    if split is not None:
+    if split in (FIT, DEV):
+        pairs = [p for p in pairs if tuning_split(p.fsm_hash, p.split) == split]
+    elif split is not None:
         pairs = [p for p in pairs if p.split == split]
 
     def cohort_stats(cohort: list) -> dict:
@@ -543,8 +550,11 @@ def audit_c3_decoy_balance_frozen(corpus, *, split: str | None = None) -> dict:
             neg_tri += _state_event_next_triples(spec, neg)
             twin_tri += _state_event_next_triples(spec, twin)
 
-        count_mad = abs(sum(neg_counts) / len(neg_counts) - sum(twin_counts) / len(twin_counts))
-        signed = (sum(twin_counts) - sum(neg_counts)) / len(neg_counts)
+        if neg_counts:  # a real (fit/dev/test_structural/horizon) slice can be empty; 0/0 is "no evidence", not a crash
+            count_mad = abs(sum(neg_counts) / len(neg_counts) - sum(twin_counts) / len(twin_counts))
+            signed = (sum(twin_counts) - sum(neg_counts)) / len(neg_counts)
+        else:
+            count_mad, signed = 0.0, 0.0
         stats = {
             "n_pairs": len(cohort),
             "response_count_mad": count_mad,

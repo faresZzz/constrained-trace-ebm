@@ -124,7 +124,7 @@ from constrained_trace_ebm.fsm import (
     ATOMIC_PROPS,
     EVENTS,
     FSM,
-    K_MAX,
+    K_MAX_V2,
     M_MAX,
     MAX_STATES,
     P_MAX,
@@ -546,7 +546,7 @@ def build(
         "bounds": {
             "max_states": MAX_STATES,
             "t_max": T_MAX,
-            "k_max": K_MAX,
+            "k_max": K_MAX_V2,
             "m_max": M_MAX,
             "p_min": P_MIN,
             "p_max": P_MAX,

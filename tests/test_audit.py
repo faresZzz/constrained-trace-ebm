@@ -22,6 +22,7 @@ import pytest
 from constrained_trace_ebm import audit
 from constrained_trace_ebm.cli import main
 from constrained_trace_ebm.corpus import Corpus, SpecRecord, TierWitness, build_corpus
+from constrained_trace_ebm.dataset import DEV, FIT, tuning_split
 from constrained_trace_ebm.fsm import EVENTS, FSM, Spec, Trace, handshake
 from constrained_trace_ebm.oracle import check
 from constrained_trace_ebm.properties import Never, Reach
@@ -204,6 +205,140 @@ def test_c3_decoy_statistics_on_a_hand_built_fixture_with_a_known_answer() -> No
     assert stats["event_3gram_tv"] == pytest.approx(0.5)
     assert stats["state_event_next_tv"] == pytest.approx(0.25)
     assert not result.passed  # every tolerance breached -> C3 would be downgraded to descriptive
+
+
+# ---------------------------------------------------------------------------
+# Gate 4 (frozen) -- audit_c3_decoy_balance_frozen's `split` filter, including
+# the DO-7 (2026-09-08) `"fit"`/`"dev"` carve-out. `dataset.FrozenCorpus`
+# itself needs a materialized `data/corpus_v2/` on disk (out of scope for a
+# fast test); `audit_c3_decoy_balance_frozen` is duck-typed over `.pairs`/
+# `.specs`, so a lightweight fake corpus exercises the filter directly.
+# ---------------------------------------------------------------------------
+
+
+@dataclasses.dataclass(frozen=True)
+class _FakePairRecord:
+    tier: str
+    split: str
+    fsm_hash: str
+    spec_id: str
+    horizon: int
+    positive: tuple[str, ...]
+    negative: tuple[str, ...]
+
+
+@dataclasses.dataclass(frozen=True)
+class _FakeSpecEntry:
+    spec: Spec
+
+
+@dataclasses.dataclass(frozen=True)
+class _FakeFrozenCorpus:
+    pairs: list
+    specs: dict
+
+
+def test_audit_c3_decoy_balance_frozen_fit_dev_partitions_train_and_excludes_test_structural() -> None:
+    """DO-7 (2026-09-08): `"fit"`/`"dev"` are not `PairRecord.split` values --
+    `audit_c3_decoy_balance_frozen`'s `split` parameter must derive them via
+    `dataset.tuning_split(fsm_hash, split)` (PROTOCOL.md §4.7's own train
+    carve-out, reused rather than re-derived) rather than an exact `p.split`
+    match. Checked directly against ten `fsm_hash`es spanning every residue
+    `int(fsm_hash[:8], 16) % 5`: `fit` and `dev` select disjoint pair sets
+    whose union is exactly the `"train"`-split pairs, and a
+    `"test_structural"` pair is never selected by either, however its own
+    hash would residue."""
+    spec = handshake(k=4)
+    events = ("req0", "tick", "rel0", "tick")  # legal handshake trace; content is irrelevant to the split filter
+
+    train_pairs = [
+        _FakePairRecord(
+            tier="t3",
+            split="train",
+            fsm_hash=f"{i:08x}" + "0" * 24,
+            spec_id=f"strain{i}",
+            horizon=22,
+            positive=events,
+            negative=events,
+        )
+        for i in range(10)  # residues 0..4 each appear twice: int(f"{i:08x}", 16) % 5 == i % 5
+    ]
+    heldout_pair = _FakePairRecord(
+        tier="t3",
+        split="test_structural",
+        fsm_hash=f"{0:08x}" + "0" * 24,  # a dev-residue hash -- must still be excluded, split says otherwise
+        spec_id="sheld",
+        horizon=22,
+        positive=events,
+        negative=events,
+    )
+    specs = {p.spec_id: _FakeSpecEntry(spec) for p in (*train_pairs, heldout_pair)}
+    corpus = _FakeFrozenCorpus(pairs=[*train_pairs, heldout_pair], specs=specs)
+
+    expected_dev = {p for p in train_pairs if tuning_split(p.fsm_hash, p.split) == DEV}
+    expected_fit = {p for p in train_pairs if tuning_split(p.fsm_hash, p.split) == FIT}
+    assert expected_dev and expected_fit, "fixture must actually spread across both tuning splits"
+    assert expected_dev.isdisjoint(expected_fit)
+    assert expected_dev | expected_fit == set(train_pairs)
+
+    dev_result = audit.audit_c3_decoy_balance_frozen(corpus, split=DEV)
+    fit_result = audit.audit_c3_decoy_balance_frozen(corpus, split=FIT)
+
+    assert dev_result["pooled"]["n_pairs"] == len(expected_dev)
+    assert fit_result["pooled"]["n_pairs"] == len(expected_fit)
+    # disjoint + covers train exactly: an off-by-one here would mean the
+    # heldout (test_structural) pair, or a wrongly-classified train pair, leaked in.
+    assert dev_result["pooled"]["n_pairs"] + fit_result["pooled"]["n_pairs"] == len(train_pairs)
+
+
+def test_audit_c3_decoy_balance_frozen_plain_splits_are_unchanged() -> None:
+    """`split="train"`/`"test_structural"`/`None` must keep the pre-DO-7
+    exact-match behaviour -- the `fit`/`dev` branch must not shadow it."""
+    spec = handshake(k=4)
+    events = ("req0", "tick", "rel0", "tick")
+    pairs = [
+        _FakePairRecord(tier="t3", split="train", fsm_hash="a" * 32, spec_id="s1", horizon=22, positive=events, negative=events),
+        _FakePairRecord(
+            tier="t3", split="test_structural", fsm_hash="b" * 32, spec_id="s2", horizon=22, positive=events, negative=events
+        ),
+    ]
+    corpus = _FakeFrozenCorpus(pairs=pairs, specs={p.spec_id: _FakeSpecEntry(spec) for p in pairs})
+
+    assert audit.audit_c3_decoy_balance_frozen(corpus, split="train")["pooled"]["n_pairs"] == 1
+    assert audit.audit_c3_decoy_balance_frozen(corpus, split="test_structural")["pooled"]["n_pairs"] == 1
+    assert audit.audit_c3_decoy_balance_frozen(corpus, split=None)["pooled"]["n_pairs"] == 2
+
+
+def test_audit_c3_decoy_balance_frozen_empty_split_reports_zero_not_a_crash() -> None:
+    """Found while measuring DO-7's fit/dev split on a real T3 cohort:
+    `cohort_stats` divided `sum(neg_counts) / len(neg_counts)` unconditionally,
+    so a split with zero matching pairs (plausible for `dev`, which is only
+    `1/5` of `train` -- unlike the old `train`/`test_structural` split, which
+    was never empty on any corpus that cleared `MIN_HELDOUT_SPECS`) raised
+    `ZeroDivisionError` instead of reporting "no evidence". Fixed by treating
+    an empty slice as `0.0` for the two raw-count statistics, the same
+    convention `_tv_distance` already uses for its own three (`not a and not
+    b: return 0.0`) -- `n_pairs` in the same report still says the cohort was
+    empty, so this is not silently mistaken for "perfectly balanced"."""
+    spec = handshake(k=4)
+    events = ("req0", "tick", "rel0", "tick")
+    corpus = _FakeFrozenCorpus(
+        pairs=[
+            _FakePairRecord(
+                tier="t3", split="test_structural", fsm_hash="c" * 32, spec_id="s1", horizon=22, positive=events, negative=events
+            )
+        ],
+        specs={"s1": _FakeSpecEntry(spec)},
+    )
+    result = audit.audit_c3_decoy_balance_frozen(corpus, split=DEV)  # no train pairs at all -> dev is empty
+    pooled = result["pooled"]
+    assert pooled["n_pairs"] == 0
+    assert pooled["response_count_mad"] == 0.0
+    assert pooled["response_count_mean_signed_twin_minus_negative"] == 0.0
+    assert pooled["response_timing_tv"] == 0.0
+    assert pooled["event_3gram_tv"] == 0.0
+    assert pooled["state_event_next_tv"] == 0.0
+    assert pooled["breaches"] == []
 
 
 # ---------------------------------------------------------------------------

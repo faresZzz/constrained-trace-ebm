@@ -1,0 +1,36 @@
+build start Mon Nov 16 21:47:11 CET 2026
+/Users/captain/Documents/Projects/constrained-trace-ebm/.venv/lib/python3.13/site-packages/networkx/utils/backends.py:551: UserWarning: The hashes produced for directed graphs changed in v3.5 due to a bugfix (see documentation).
+  return self.orig_func(*args, **kwargs)
+build seconds 3411
+option E start Mon Nov 16 22:44:04 CET 2026
+{
+ "fit/fit": {
+  "cells": 269,
+  "excluded": 30
+ },
+ "test_structural/main": {
+  "cells": 169,
+  "excluded": 7
+ },
+ "test_structural/extra": {
+  "cells": 169,
+  "excluded": 7
+ },
+ "test_structural/end": {
+  "cells": 176,
+  "excluded": 0
+ },
+ "dev/main": {
+  "cells": 52,
+  "excluded": 5
+ },
+ "dev/extra": {
+  "cells": 52,
+  "excluded": 5
+ },
+ "dev/end": {
+  "cells": 57,
+  "excluded": 0
+ }
+} 55744 22.8
+corpus done Mon Nov 16 22:44:32 CET 2026

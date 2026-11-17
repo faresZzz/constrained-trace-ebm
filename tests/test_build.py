@@ -44,7 +44,7 @@ _SEED = 20260808
 # select-then-build-cohorts design (module docstring) keeps this file's wall-clock
 # bounded, while still large enough that the C1-int-eligible subset of certified
 # roots (~12% measured independently) can supply registry_target=5 registry rows.
-_N_CANDIDATES = 200
+_N_CANDIDATES = 800  # 200 before 1.a: non-private labels certify about 1 root in 3 (jalon 1 journal)
 _TRAIN_ROOTS = 20
 _HELDOUT_ROOTS = 10
 _REGISTRY_TARGET = 5
@@ -250,7 +250,7 @@ def test_tier_share_floor_fails_loudly(tmp_path: Path, monkeypatch: pytest.Monke
         build.build(
             _SEED,
             tmp_path,
-            n_candidate_roots=60,
+            n_candidate_roots=400,  # 60 before 1.a (jalon 1 journal)
             train_roots=4,
             heldout_roots=4,
             registry_target=2,

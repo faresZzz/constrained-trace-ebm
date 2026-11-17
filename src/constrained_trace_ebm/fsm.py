@@ -42,7 +42,10 @@ MAX_STATES = 10
 T_MAX = 30  # horizon
 P_MIN = 1  # properties per spec, minimum: a spec with none is trivially satisfied
 P_MAX = 3  # properties per spec
-K_MAX = 10  # deadline
+K_MAX = 12  # deadline accepted by the judge (jalon 1: raised from 10 so 11 and 12 can be held out)
+# Corpus v2 deadlines and M1's k / 10 input stay at 10: frozen when K_MAX rose to 12
+# (docs/jalon1/PROTOCOLE_JALON_1_2026-11-16.md, « Les données »).
+K_MAX_V2 = 10
 M_MAX = 128  # compiled product-monitor states
 SINK = -1  # rejecting sink sentinel -- never a tensor index (PROTOCOL.md §1)
 

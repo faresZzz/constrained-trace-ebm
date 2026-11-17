@@ -1,0 +1,136 @@
+{
+ "theta_hand": 0.5,
+ "dev/main": {
+  "hand": {
+   "n_traces": 2080,
+   "right": {
+    "mean": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "machines": 19
+   },
+   "single": {
+    "mean": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "machines": 19
+   },
+   "gap": {
+    "0": 2080
+   },
+   "pairs": {
+    "same_trace": 1.0,
+    "same_delay": 1.0
+   },
+   "delay_only_level": 0.2,
+   "by_k_star": {
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 1.0
+   },
+   "by_horizon": {
+    "22": 1.0,
+    "30": 1.0
+   },
+   "right_k_star_7_8": {
+    "mean": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "machines": 19
+   }
+  },
+  "blind_right": 0.0
+ },
+ "dev/extra": {
+  "hand": {
+   "n_traces": 1248,
+   "right": {
+    "mean": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "machines": 19
+   },
+   "single": {
+    "mean": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "machines": 19
+   },
+   "gap": {
+    "0": 1248
+   },
+   "pairs": {
+    "same_trace": 1.0,
+    "same_delay": 1.0
+   },
+   "delay_only_level": 0.3333333333333333,
+   "by_k_star": {
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0
+   },
+   "by_horizon": {
+    "22": 1.0,
+    "30": 1.0
+   }
+  },
+  "blind_right": 0.0
+ },
+ "dev/end": {
+  "hand": {
+   "n_traces": 2280,
+   "right": {
+    "mean": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "machines": 19
+   },
+   "single": {
+    "mean": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "machines": 19
+   },
+   "gap": {
+    "0": 2280
+   },
+   "pairs": {
+    "same_trace": 1.0,
+    "same_delay": 1.0
+   },
+   "delay_only_level": 0.2,
+   "by_k_star": {
+    "5": 1.0,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 1.0
+   },
+   "by_horizon": {
+    "22": 1.0,
+    "30": 1.0
+   },
+   "right_k_star_7_8": {
+    "mean": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "machines": 19
+   }
+  },
+  "blind_right": 0.0
+ },
+ "test_structural/main": {
+  "n_traces": 6760,
+  "machines": 60
+ },
+ "test_structural/extra": {
+  "n_traces": 4056,
+  "machines": 60
+ },
+ "test_structural/end": {
+  "n_traces": 7040,
+  "machines": 60
+ }
+}

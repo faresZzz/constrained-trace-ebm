@@ -180,7 +180,7 @@ import random
 from collections import deque
 from dataclasses import dataclass
 
-from constrained_trace_ebm.fsm import EVENTS, FSM, K_MAX, Spec
+from constrained_trace_ebm.fsm import EVENTS, FSM, K_MAX_V2, Spec
 from constrained_trace_ebm.generator import Root
 from constrained_trace_ebm.identity import fsm_hash
 from constrained_trace_ebm.properties import Never, Reach, RespondWithin
@@ -223,10 +223,10 @@ _MAX_RESPOND_TRIES_C = 20
 # change made it worse (`{1: 12, 2: 3}`), i.e. the corpus was already
 # skewing almost entirely into k in {1, 2, 3}, exactly the "purely immediate
 # obligations" collapse this bound exists to prevent. `RESPOND_K_MAX` is
-# `K_MAX` under a name that matches `RESPOND_K_MIN`'s citation, not a
-# different bound.
+# `K_MAX_V2` (the corpus v2 bound, 10) under a name that matches `RESPOND_K_MIN`'s
+# citation, not a different bound.
 RESPOND_K_MIN = 4
-RESPOND_K_MAX = K_MAX
+RESPOND_K_MAX = K_MAX_V2
 
 # `_respond_within_candidates` used to fire every trigger from only the
 # single reachable state closest to `fsm.initial` -- structurally anchoring
@@ -519,7 +519,7 @@ def _build_specs_for_root_with_reason(root: Root, rng: random.Random) -> tuple[R
     ):
         return None, "gadget_not_verified"
 
-    goal_k = min(max(detour_dist_a, detour_dist_b) + _GOAL_K_MARGIN, K_MAX)
+    goal_k = min(max(detour_dist_a, detour_dist_b) + _GOAL_K_MARGIN, K_MAX_V2)
     goal = Reach(props=fsm.labels[root.goal_state], k=goal_k)
 
     respond_candidates = _respond_within_candidates(fsm, dist)

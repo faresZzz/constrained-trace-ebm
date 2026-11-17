@@ -103,7 +103,7 @@ from constrained_trace_ebm.fsm import (
     ATOMIC_PROPS,
     EVENTS,
     FSM,
-    K_MAX,
+    K_MAX_V2,
     MAX_STATES,
     SINK,
     T_MAX,
@@ -138,7 +138,7 @@ _TYPE_INDEX = {name: i for i, name in enumerate(_PROPERTY_TYPES)}
 
 # Per-slot feature layout, fixed offsets into a `PROPERTY_SLOT_DIM`-wide row:
 # [ type one-hot (4) | role (1) | props multi-hot (6) | trigger one-hot (6) |
-#   response one-hot (6) | k / K_MAX (1) ]
+#   response one-hot (6) | k / K_MAX_V2 (1) ]   (k / 10, frozen; k may reach 12)
 _TYPE_OFFSET = 0
 _ROLE_OFFSET = _TYPE_OFFSET + len(_PROPERTY_TYPES)
 _PROPS_OFFSET = _ROLE_OFFSET + 1
@@ -224,7 +224,7 @@ def _encode_property_slot(prop: Property, *, is_goal: bool) -> torch.Tensor:
         vec[_TYPE_OFFSET + _TYPE_INDEX["reach"]] = 1.0
         for p in prop.props:
             vec[_PROPS_OFFSET + _PROP_INDEX[p]] = 1.0
-        vec[_K_OFFSET] = prop.k / K_MAX
+        vec[_K_OFFSET] = prop.k / K_MAX_V2
     elif isinstance(prop, RespondWithin):
         # trigger is an EVENT, response is an ATOMIC PROPOSITION -- see
         # module docstring; validate.py checks them against exactly these
@@ -232,7 +232,7 @@ def _encode_property_slot(prop: Property, *, is_goal: bool) -> torch.Tensor:
         vec[_TYPE_OFFSET + _TYPE_INDEX["respond_within"]] = 1.0
         vec[_TRIGGER_OFFSET + _EVENT_INDEX[prop.trigger]] = 1.0
         vec[_RESPONSE_OFFSET + _PROP_INDEX[prop.response]] = 1.0
-        vec[_K_OFFSET] = prop.k / K_MAX
+        vec[_K_OFFSET] = prop.k / K_MAX_V2
     elif isinstance(prop, NextImplies):
         raise NotImplementedError(
             "encode_spec: NextImplies has no property-slot encoding this cycle "

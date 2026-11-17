@@ -1,0 +1,12 @@
+levels done Mon Nov 16 22:44:40 CET 2026
+pilot global start Mon Nov 16 22:44:40 CET 2026
+pilot global done Mon Nov 16 22:51:37 CET 2026
+pilot m2_number start Mon Nov 16 22:51:37 CET 2026
+pilot m2_number done Tue Nov 17 00:47:00 CET 2026
+pilot m2_marks start Tue Nov 17 00:47:00 CET 2026
+pilot m2_marks stopped by hand Tue Nov 17 00:47:41 CET 2026: m2_number diverged (see journal)
+pilot m2_number start Tue Nov 17 01:02:55 CET 2026
+pilot m2_number done Tue Nov 17 02:49:27 CET 2026
+pilot m2_marks start Tue Nov 17 02:49:27 CET 2026
+pilot m2_marks done Tue Nov 17 05:38:56 CET 2026
+pilot all done Tue Nov 17 05:38:56 CET 2026

@@ -171,3 +171,15 @@ results/jalon0/carte/
 
 # Milestone 0: aggregated result tables are committed (protocol); shards stay ignored
 !results/jalon0/*/*.csv
+
+# Jalon 1: the corpus payload is reproducible from build seed 20260808 and option-E
+# seed 20261116 (docs/jalon1/JOURNAL.md); only the manifest is committed, as for v2.
+!data/corpus_j1/
+data/corpus_j1/*
+!data/corpus_j1/manifest.json
+# pilot checkpoints and smoke runs are scratch; the per-run JSON reports stay.
+results/jalon1/pilot/*.pt
+results/jalon1/smoke/
+results/jalon1/option_e_v2_smoke.json
+results/jalon1/pilot_div/*.pt
+results/jalon1/levels_v2_smoke.json

@@ -69,6 +69,12 @@ class PrefixPair:
     negative: tuple[str, ...]
     positive_violation_index: int | None
     negative_violation_index: int | None
+    # Jalon 1, option E: a pair may judge its negative under another rule
+    # (same trace, smaller deadline). None means the negative uses `spec_id`.
+    negative_spec_id: str | None = None
+
+    def spec_for(self, side: str) -> str:
+        return (self.negative_spec_id or self.spec_id) if side == "negative" else self.spec_id
 
 
 def prefixes(pair: PairRecord) -> tuple[PrefixPair, ...]:

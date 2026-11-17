@@ -82,7 +82,7 @@ from dataclasses import dataclass
 import igraph
 
 from constrained_trace_ebm.fsm import ATOMIC_PROPS, EVENTS, FSM, MAX_STATES
-from constrained_trace_ebm.identity import fsm_hash, minimal_fsm, minimal_state_count
+from constrained_trace_ebm.identity import fsm_hash, minimal_state_count
 from constrained_trace_ebm.properties import Never
 from constrained_trace_ebm.validate import ValidationError, validate_fsm
 from constrained_trace_ebm.witness import _never_forbidden_states
@@ -222,6 +222,20 @@ _CYCLE_BIAS_BY_TERTILE: tuple[float, float, float] = (0.05, 0.25, 0.55)
 # pool predicts -- report it, do not raise this constant to clear it.
 BIN_TOLERANCE = 0.10
 
+# D6 "non-private labels" pools (see `sample_root`'s docstring, step 0): the
+# 15 size-2 subsets of ATOMIC_PROPS, and the 22 subsets of size 0..2 built
+# from them (1 empty + 6 singletons + 15 pairs). Both are static -- no rng
+# involved in building them -- so defining them here adds no randomness and
+# does not reorder any of sample_root's existing draws.
+_ATOMIC_PROP_PAIRS: tuple[frozenset[str], ...] = tuple(
+    frozenset(pair) for pair in itertools.combinations(ATOMIC_PROPS, 2)
+)  # C(6, 2) == 15
+_SUBSETS_SIZE_0_TO_2: tuple[frozenset[str], ...] = (
+    (frozenset(),) + tuple(frozenset({p}) for p in ATOMIC_PROPS) + _ATOMIC_PROP_PAIRS
+)  # 1 + 6 + 15 == 22
+
+_LABEL_REDRAW_BUDGET = 50  # D6 step (5): re-draw step (3) at most this many times
+
 
 # ---------------------------------------------------------------------------
 # 1. Structural features -- deterministic, relabelling-invariant, igraph-based.
@@ -229,22 +243,30 @@ BIN_TOLERANCE = 0.10
 
 
 def structural_features(fsm: FSM) -> dict[str, float]:
-    """Seven structural features of `fsm`, computed on `identity.minimal_fsm(fsm)`.
+    """Seven structural features of `fsm`, computed on `fsm` **as drawn**.
+
+    **Never on `identity.minimal_fsm(fsm)`** (DO-18, 2026-09-08). Moore
+    minimisation partitions states on their labels, so routing the quota
+    features through it made bin occupancy depend on the label vocabulary:
+    corpus v3's non-private labels (rule 1) silently moved candidates between
+    bins, and `generate_roots` starved on `bin_full` without anything saying
+    why. The quotas measure topology; topology is what they now read. For any
+    root actually delivered the two computations agree anyway --
+    `generate_roots` rejects `minimal_state_count(fsm) != stratum` as
+    `wrong_stratum`, and a bijective Moore quotient leaves the graph
+    isomorphic, so every metric below is unchanged (asserted by a test).
 
     Renaming-invariant "for free": every feature below is a graph isomorphism
     invariant (vertex/edge counts, component structure, diameter) computed
     with igraph, which does not care how vertices happen to be numbered --
-    two differently-labelled FSMs over the same underlying automaton pass
-    through `minimal_fsm` to (possibly differently-numbered, but isomorphic)
-    minimal graphs, and every metric here returns the same value on either.
-    `minimal_fsm` itself is also deterministic (identity.py's own docstring),
-    and the edge list below is built by iterating `minimal.transitions`,
-    whose insertion order `minimal_fsm` fixes by construction (state-major,
-    `EVENTS`-tuple-minor) -- so nothing here depends on dict/set iteration
-    order or `PYTHONHASHSEED`.
+    isomorphic graphs return the same value on every metric here. The edge
+    list below is built by iterating `fsm.transitions`, whose insertion order
+    `sample_root` fixes by construction -- so nothing here depends on dict/set
+    iteration order or `PYTHONHASHSEED`.
 
-    - `minimal_states`: `minimal.n_states`.
-    - `transition_density`: `len(minimal.transitions) / (n_states * len(EVENTS))`.
+    - `minimal_states`: `fsm.n_states` (equal to the minimal count for every
+      delivered root, see above).
+    - `transition_density`: `len(fsm.transitions) / (n_states * len(EVENTS))`.
     - `n_scc` / `max_scc_size`: strongly-connected-component count and largest
       size, via `Graph.connected_components(mode="strong")`.
     - `reachable_diameter`: `Graph.diameter(directed=True, unconn=True)`.
@@ -269,9 +291,8 @@ def structural_features(fsm: FSM) -> dict[str, float]:
     docstring shows (not used here either -- no short-cycle count is computed
     by this function).
     """
-    minimal = minimal_fsm(fsm)
-    n = minimal.n_states
-    edges = [(state, target) for (state, _event), target in minimal.transitions.items()]
+    n = fsm.n_states
+    edges = [(state, target) for (state, _event), target in fsm.transitions.items()]
 
     graph = igraph.Graph(n=n, edges=edges, directed=True)
     ecount = len(edges)
@@ -303,11 +324,14 @@ def build_pilot_pool(seed: int, n_candidates: int) -> list[FSM]:
     its docstring) rather than real tertiles -- this pool is what produces
     those tertiles (`pilot_bin_edges`), so it cannot depend on them.
 
-    Unlike `generate_roots`, this function does not enforce exact stratum
-    membership: its only job is to gather a structurally varied sample for
-    computing tertile cut points, not to ship a balanced corpus, so a root
-    whose minimised size drifted from its requested stratum is still useful
-    pilot data and is kept.
+    Samples **the delivered population** (DO-20, 2026-09-08): same strata
+    `7..10` in cycle, gadget verified, exact stratum -- the same filters as
+    `generate_roots` minus the quotas themselves. It used to keep drifted and
+    gadget-less roots ("still useful pilot data"), so the tertiles and bin
+    shares were calibrated on a population that is not the one shipped; that
+    mismatch is what put 46% of v2's production attempts on `bin_full`, and
+    rule 1 widened it because gadget roots change labels and the rest do not.
+    Size rule and seed derivation are unchanged (R9).
 
     R9 (module docstring): `seed` must be one literal, fixed value, chosen
     once at the corpus-build call site and never re-picked after seeing a
@@ -326,9 +350,17 @@ def build_pilot_pool(seed: int, n_candidates: int) -> list[FSM]:
             )
         target = _STRATA[attempts % len(_STRATA)]
         attempts += 1
-        candidate = sample_root(rng, target, _NEUTRAL_BIN_EDGES)
-        if candidate is not None:
-            pool.append(candidate.fsm)
+        try:
+            candidate = sample_root(rng, target, _NEUTRAL_BIN_EDGES)
+        except NonPrivateLabelsExhausted:
+            continue  # D6 condition (4) unmet after its own retries -- same as a None candidate here
+        if candidate is None:
+            continue
+        if minimal_state_count(candidate.fsm) != target:
+            continue  # DO-20: exact stratum, as generate_roots requires
+        if not _gadget_verified(candidate):
+            continue  # DO-20: gadget verified, as generate_roots requires
+        pool.append(candidate.fsm)
     return pool
 
 
@@ -423,12 +455,32 @@ class Root:
     and two `Never` constraints that are certified, by construction and by
     `generate_roots`'s own BFS re-verification, to satisfy C6's strict cost
     inequality -- it does not need to re-derive them by search.
+
+    `label_retries` is D6's own bookkeeping: how many times step (3) (the
+    non-gadget label fill) was re-drawn before condition (4) held, `0` when
+    it held on the first draw. Only meaningful when `goal_state` is not
+    `None`; `generate_roots` folds it into `mean_label_retries_by_stratum`.
     """
 
     fsm: FSM
     goal_state: int | None
     p1: int | None
     p2: int | None
+    label_retries: int = 0
+
+
+class NonPrivateLabelsExhausted(Exception):
+    """Raised by `sample_root` when D6's certified condition (4) -- every
+    atom of `C_A`/`C_B`/`G` appears on some state outside `{p1, p2,
+    goal_state}` -- still fails after `_LABEL_REDRAW_BUDGET` re-draws of step
+    (3) alone (the leurre from step (2) is never re-drawn). `generate_roots`
+    counts this under its own rejection reason, `"non_private_labels"`, never
+    folded into `"invalid_construction"` (which is `ValidationError`, a
+    structurally different failure)."""
+
+    def __init__(self, retries: int) -> None:
+        super().__init__(f"D6 condition (4) still unmet after {retries} re-draws of step (3)")
+        self.retries = retries
 
 
 def _bfs_distance(
@@ -483,15 +535,29 @@ def sample_root(
        a real 3-state chain with no shortcut edge into `t` from any state
        but its last -- see `GADGET_MIN_STATES`'s comment for why a
        self-loop-padded 1-state detour does *not* work: BFS shortest
-       distance ignores self-loops whenever a direct edge exists). `p1` and
-       `p2` each get one atomic proposition reserved to them alone
-       (excluded from every other state's label pool below, including the
-       detour's), and `t` gets a third reserved proposition as the future
-       `Reach` target. By construction: `Never(labels[p1])` forbids exactly
-       `{p1}`, which lies on the *only* length-3 route to `t`, so `t` stays
-       reachable solely via the length-4 detour -- a strictly larger cost,
-       which is C6's whole requirement -- and `Never(labels[p2])` gives the
-       same guarantee independently, from the *other* main-path state, for
+       distance ignores self-loops whenever a direct edge exists). `p1`,
+       `p2`, and `t` each get a certified size-2 label (D6's "non-private
+       labels" construction, `_ATOMIC_PROP_PAIRS`/`_SUBSETS_SIZE_0_TO_2`):
+       three *distinct* size-2 subsets `C_A`, `C_B`, `G` of `ATOMIC_PROPS`
+       drawn uniformly without replacement (atom overlap between them is
+       explicitly allowed -- only the three *sets* differ), assigned
+       `labels[p1] = C_A`, `labels[p2] = C_B`, `labels[t] = G`. Unlike the
+       old reserved-singleton scheme this replaces, `C_A`/`C_B`/`G`'s
+       individual *atoms* are deliberately not excluded from every other
+       state's label pool -- D6's whole point is that privacy would leak
+       the certified conjunctions' identity to a learner, so a "leurre"
+       (decoy) state and every other non-gadget state instead draw from a
+       pool that only excludes the four *exact* conjunctions (`C_A`, `C_B`,
+       `G`, and the decoy's own), and condition (4) then requires every
+       individual atom of `C_A`/`C_B`/`G` to still surface on at least one
+       state outside `{p1, p2, t}` -- see the label-assignment code below
+       for the full construction and its bounded retry. By construction:
+       `Never(labels[p1])` forbids exactly the states whose label is a
+       superset of `C_A` (at construction time, just `{p1}` itself), which
+       lies on the *only* length-3 route to `t`, so `t` stays reachable
+       solely via the length-4 detour -- a strictly larger cost, which is
+       C6's whole requirement -- and `Never(labels[p2])` gives the same
+       guarantee independently, from the *other* main-path state, for
        whichever second constraint a spec needs it for.
 
        **This is "by construction", not "verified here".** Steps 1-4 below
@@ -539,11 +605,14 @@ def sample_root(
        `fsm.py`'s module docstring), and since `transitions` is a plain dict
        keyed on `(state, event)`, no slot is ever assigned twice.
     5. **Constructive proposition assignment for whatever the gadget didn't
-       already label.** When the gadget was built (step 0), `p1`/`p2`/`t`/`s0`
-       are already labelled; the detour states and every state outside the
-       gadget draw from the atomic propositions *not* reserved to `p1`/`p2`/`t`
-       (so nothing outside the gadget can accidentally satisfy `Never(labels[p1])`,
-       `Never(labels[p2])`, or the goal early). When no gadget was built, this
+       already label.** When the gadget was built (step 0), `p1`/`p2`/`t` are
+       already labelled with `C_A`/`C_B`/`G`; `s0` and the detour states draw
+       a leurre plus D6's non-private fill (see step 0's own paragraph above
+       for the full construction, including condition (4)'s bounded retry),
+       and any states beyond the base 7-state gadget (strata 8-10) draw from
+       the same 18-subset pool the fill used -- condition (4) is already
+       satisfied by the base gadget states alone, so these extra states never
+       participate in the retry. When no gadget was built, this
        falls back to the pre-gadget scheme: one atomic proposition is picked
        as the future `Reach` target and *excluded* from the initial state's
        label; a non-initial state is given that proposition explicitly; and,
@@ -578,6 +647,7 @@ def sample_root(
 
     goal_state = p1 = p2 = None
     reserved_order = [0]  # states the gadget (if any) wires directly, construction order
+    label_retries = 0  # D6 step (5)'s redraw count; stays 0 below GADGET_MIN_STATES
 
     # Step 0: certified-goal gadget, only if there is room for it.
     if n >= GADGET_MIN_STATES:
@@ -600,14 +670,49 @@ def sample_root(
         events_used[q2].add(e_q2)
         events_used[q3].add(e_q3)
 
-        prop_p1, prop_p2, prop_goal = rng.sample(ATOMIC_PROPS, 3)
-        safe_props = [p for p in ATOMIC_PROPS if p not in (prop_p1, prop_p2, prop_goal)]
-        labels[p1] = frozenset({prop_p1})
-        labels[p2] = frozenset({prop_p2})
-        labels[goal_state] = frozenset({prop_goal})
-        labels[0] = frozenset(rng.sample(safe_props, rng.randint(0, min(2, len(safe_props)))))
-        for q in (q1, q2, q3):
-            labels[q] = frozenset(rng.sample(safe_props, rng.randint(0, min(2, len(safe_props)))))
+        # D6 "non-private labels": C_A, C_B, G are three *distinct* size-2
+        # subsets of ATOMIC_PROPS drawn uniformly without replacement from
+        # the 15 possible pairs -- rng.sample already guarantees pairwise
+        # distinctness and a uniform ordered triple; atom overlap between
+        # them is explicitly allowed, only the three *sets* must differ.
+        pair_a, pair_b, pair_g = rng.sample(_ATOMIC_PROP_PAIRS, 3)
+        labels[p1] = pair_a
+        labels[p2] = pair_b
+        labels[goal_state] = pair_g
+        certified = (pair_a, pair_b, pair_g)
+        certified_atoms = pair_a | pair_b | pair_g
+
+        # Leurre (step 2): one state other than p1/p2/goal -- "tiré
+        # uniformément parmi tous les autres états de la racine (0 et les
+        # états du détour q1, q2, q3 inclus, puits exclu)", so at strata 8-10
+        # the states the gadget did not claim are candidates too, not only
+        # {0, q1, q2, q3}. It gets a size-2 label distinct from the three
+        # certified ones, uniform among the 12 remaining pairs.
+        non_certified_states = tuple(s for s in range(n) if s not in (p1, p2, goal_state))
+        decoy_state = rng.choice(non_certified_states)
+        decoy_pool = [pair for pair in _ATOMIC_PROP_PAIRS if pair not in certified]
+        decoy_label = rng.choice(decoy_pool)
+        labels[decoy_state] = decoy_label
+
+        # Step 3 (with step 5's bounded retry, step 4's certified condition):
+        # every other gadget state besides the leurre draws a subset of size
+        # 0-2 uniform among the 18 subsets that are none of C_A/C_B/G/leurre
+        # -- guaranteeing each of those four conjunctions is carried by
+        # exactly one state -- then condition (4) checks every atom of
+        # C_A/C_B/G surfaces on at least one of these non-certified states
+        # (leurre included). Re-draws step (3) alone, up to
+        # _LABEL_REDRAW_BUDGET times, on failure; `label_retries` records how
+        # many were needed (0 == held on the first draw).
+        fillable_states = [s for s in non_certified_states if s != decoy_state]
+        fill_pool = [subset for subset in _SUBSETS_SIZE_0_TO_2 if subset not in (*certified, decoy_label)]
+        for label_retries in range(_LABEL_REDRAW_BUDGET + 1):
+            for state in fillable_states:
+                labels[state] = rng.choice(fill_pool)
+            covered = frozenset().union(*(labels[s] for s in non_certified_states))
+            if certified_atoms <= covered:
+                break
+        else:
+            raise NonPrivateLabelsExhausted(_LABEL_REDRAW_BUDGET)
 
     # Step 1: reachable backbone for every state the gadget didn't claim --
     # reduces to the original full backbone when no gadget was built (n < 7).
@@ -652,8 +757,11 @@ def sample_root(
     # Step 5: constructive proposition assignment for whatever the gadget
     # (step 0) didn't already label.
     if goal_state is not None:
-        for state in remaining_states:
-            labels[state] = frozenset(rng.sample(safe_props, rng.randint(0, min(3, len(safe_props)))))
+        # Nothing to do: step 0 already labelled every state other than
+        # p1/p2/goal -- the leurre and step (3)'s fill both range over all of
+        # them, so strata 8-10's extra states take part in condition (4)'s
+        # coverage check and in step (5)'s retry, as the rule says.
+        pass
     else:
         reach_target = rng.choice(ATOMIC_PROPS)
         others = [p for p in ATOMIC_PROPS if p != reach_target]
@@ -677,7 +785,7 @@ def sample_root(
         validate_fsm(fsm)
     except ValidationError:
         return None
-    return Root(fsm=fsm, goal_state=goal_state, p1=p1, p2=p2)
+    return Root(fsm=fsm, goal_state=goal_state, p1=p1, p2=p2, label_retries=label_retries)
 
 
 def _sample_from_bin(rng: random.Random, edges: tuple[float, float], lo: float, hi: float) -> float:
@@ -737,6 +845,7 @@ class GenerationResult:
     rejection_counts: dict[str, int]
     acceptance_rate_by_stratum: dict[int, float]
     gadget_rate_by_stratum: dict[int, float]
+    mean_label_retries_by_stratum: dict[int, float]
     bin_counts: dict[str, tuple[int, int, int]]
     seed: int
     pilot_pool_hash: str
@@ -829,6 +938,16 @@ def generate_roots(
     module docstring's "Negative result" section for why it cannot be
     decided at this level.)
 
+    **D6's non-private-labels condition (4) is its own rejection reason,
+    never folded into `"invalid_construction"`.** `sample_root` raises
+    `NonPrivateLabelsExhausted` when 50 re-draws of step (3) still leave some
+    atom of `C_A`/`C_B`/`G` absent from every state outside `{p1, p2,
+    goal_state}`; caught here and counted `"non_private_labels"`. Every
+    gadget-eligible attempt's label-redraw count (`Root.label_retries`, or
+    the exhausted exception's own count) is also folded into
+    `mean_label_retries_by_stratum`, per requested stratum -- `sample_root`'s
+    own docstring (step 0) has the full D6 construction.
+
     **RULE DURE 2 -- marginal quotas, never a cartesian product.** Each
     feature in `FEATURE_NAMES` has its own 3 bins and its own cap -- read off
     `bin_shares` (`BIN_TOLERANCE`'s docstring explains why a uniform "1/3
@@ -881,6 +1000,7 @@ def generate_roots(
     got_by_stratum: dict[int, int] = {s: 0 for s in _STRATA}
     gadget_checked_by_stratum: dict[int, int] = {s: 0 for s in _STRATA}
     gadget_passed_by_stratum: dict[int, int] = {s: 0 for s in _STRATA}
+    label_retries_by_stratum: dict[int, list[int]] = {s: [] for s in _STRATA}
     attempts = 0
 
     # The abandon budget scales with the target, because it is a *termination*
@@ -923,27 +1043,35 @@ def generate_roots(
         s = remaining[pos % len(remaining)]
         attempts += 1
         attempts_by_stratum[s] += 1
-        candidate = sample_root(rng, s, bin_edges)
-        if candidate is None:
-            rejection_counts["invalid_construction"] = rejection_counts.get("invalid_construction", 0) + 1
-        elif minimal_state_count(candidate.fsm) != s:
-            rejection_counts["wrong_stratum"] = rejection_counts.get("wrong_stratum", 0) + 1
+        try:
+            candidate = sample_root(rng, s, bin_edges)
+        except NonPrivateLabelsExhausted as exc:
+            rejection_counts["non_private_labels"] = rejection_counts.get("non_private_labels", 0) + 1
+            label_retries_by_stratum[s].append(exc.retries)
         else:
-            gadget_checked_by_stratum[s] += 1
-            if not _gadget_verified(candidate):
-                rejection_counts["no_goal_gadget"] = rejection_counts.get("no_goal_gadget", 0) + 1
+            if candidate is None:
+                rejection_counts["invalid_construction"] = rejection_counts.get("invalid_construction", 0) + 1
             else:
-                gadget_passed_by_stratum[s] += 1
-                features = structural_features(candidate.fsm)
-                bin_idxs = {name: _bin_index(features[name], bin_edges[name]) for name in FEATURE_NAMES}
-                if any(bin_counts_acc[name][idx] >= bin_cap[name][idx] for name, idx in bin_idxs.items()):
-                    rejection_counts["bin_full"] = rejection_counts.get("bin_full", 0) + 1
+                if candidate.goal_state is not None:
+                    label_retries_by_stratum[s].append(candidate.label_retries)
+                if minimal_state_count(candidate.fsm) != s:
+                    rejection_counts["wrong_stratum"] = rejection_counts.get("wrong_stratum", 0) + 1
                 else:
-                    for name, idx in bin_idxs.items():
-                        bin_counts_acc[name][idx] += 1
-                    roots.append(candidate)
-                    got_by_stratum[s] += 1
-                    accepted_by_stratum[s] += 1
+                    gadget_checked_by_stratum[s] += 1
+                    if not _gadget_verified(candidate):
+                        rejection_counts["no_goal_gadget"] = rejection_counts.get("no_goal_gadget", 0) + 1
+                    else:
+                        gadget_passed_by_stratum[s] += 1
+                        features = structural_features(candidate.fsm)
+                        bin_idxs = {name: _bin_index(features[name], bin_edges[name]) for name in FEATURE_NAMES}
+                        if any(bin_counts_acc[name][idx] >= bin_cap[name][idx] for name, idx in bin_idxs.items()):
+                            rejection_counts["bin_full"] = rejection_counts.get("bin_full", 0) + 1
+                        else:
+                            for name, idx in bin_idxs.items():
+                                bin_counts_acc[name][idx] += 1
+                            roots.append(candidate)
+                            got_by_stratum[s] += 1
+                            accepted_by_stratum[s] += 1
 
         if got_by_stratum[s] >= quota_per_stratum[s]:
             remaining.pop(pos % len(remaining))  # satisfied -- drop out of rotation
@@ -958,6 +1086,9 @@ def generate_roots(
         s: (gadget_passed_by_stratum[s] / gadget_checked_by_stratum[s] if gadget_checked_by_stratum[s] else 0.0)
         for s in _STRATA
     }
+    mean_label_retries_by_stratum = {
+        s: (statistics.mean(label_retries_by_stratum[s]) if label_retries_by_stratum[s] else 0.0) for s in _STRATA
+    }
     bin_counts = {name: (counts[0], counts[1], counts[2]) for name, counts in bin_counts_acc.items()}
 
     return GenerationResult(
@@ -967,6 +1098,7 @@ def generate_roots(
         rejection_counts=rejection_counts,
         acceptance_rate_by_stratum=acceptance_rate_by_stratum,
         gadget_rate_by_stratum=gadget_rate_by_stratum,
+        mean_label_retries_by_stratum=mean_label_retries_by_stratum,
         bin_counts=bin_counts,
         seed=seed,
         pilot_pool_hash=pilot_pool_hash,

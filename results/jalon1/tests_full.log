@@ -1,0 +1,1215 @@
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 25%]
+........................................................................ [ 31%]
+.............................................................EEEEE..FE.. [ 37%]
+........................................................................ [ 43%]
+........................................................................ [ 50%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 68%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+.......................................................................  [100%]
+==================================== ERRORS ====================================
+_ ERROR at setup of test_two_builds_from_a_clean_directory_produce_identical_file_hashes _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x106a7aea0>, _basetemp=PosixPath...folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def two_builds(tmp_path_factory: pytest.TempPathFactory):
+        """Two independent `build()` calls, identical seed and parameters, into two
+        separate clean directories -- shared by the reproducibility test and every
+        content test below, so the (expensive) pipeline runs exactly twice for this whole
+        file rather than once per test.
+        """
+        dir_a = tmp_path_factory.mktemp("corpus_a")
+        dir_b = tmp_path_factory.mktemp("corpus_b")
+>       corpus_a = build.build(
+            _SEED,
+            dir_a,
+            n_candidate_roots=_N_CANDIDATES,
+            train_roots=_TRAIN_ROOTS,
+            heldout_roots=_HELDOUT_ROOTS,
+            registry_target=_REGISTRY_TARGET,
+        )
+
+tests/test_build.py:64:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+seed = 20260808
+out_dir = PosixPath('/private/var/folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93/corpus_a0')
+n_candidate_roots = 200, train_roots = 20, heldout_roots = 10
+registry_target = 5
+
+    def build(
+        seed: int,
+        out_dir: Path,
+        *,
+        n_candidate_roots: int = 600,
+        train_roots: int = TRAIN_ROOTS,
+        heldout_roots: int = HELDOUT_ROOTS,
+        registry_target: int = _DEFAULT_REGISTRY_TARGET,
+    ) -> Corpus:
+        """Assemble and materialize one frozen corpus under `out_dir`, or fail loudly.
+
+        Pipeline (see module docstring for why this exact order): calibrate a pilot pool
+        (`generator.build_pilot_pool` -> `pilot_bin_edges`/`pilot_bin_shares`,
+        `descriptors.fit_scalers`, `descriptors.nn_percentiles` for `D_NEAR`) -> generate
+        `n_candidate_roots` structurally-valid, gadget-verified roots
+        (`generator.generate_roots`) -> certify three specs per root
+        (`specs.build_specs_for_root`) -> compute descriptors/`near_cluster_id` and C1-int
+        eligibility (`intervention.build_quadruple`) for every *certified* root, still
+        without building a single cohort -> select three pools in a fixed order, each
+        ranked by diversity over whatever remains (`_rank_all`) and walked in that order
+        building real cohorts one candidate at a time until its target is met, discarding
+        (never re-ranking, never randomly substituting) any candidate that fails D5
+        (`_fill_pool`), and removing every touched candidate's *entire* `near_cluster_id`
+        from the pool the next step draws from (R6, `_remove_clusters`): `registry_target`
+        roots at `"eval"` shape from the C1-int-eligible subset of certified (registry),
+        `heldout_roots - registry_target` more at `"eval"` shape from whatever remains
+        (free held-out), `train_roots` at `"train"` shape from whatever remains after that
+        (train) -> build the C1-int registry from the held-out roots, registry-designated
+        ones first so `build_registry` can never substitute a free root for one of them
+        (`intervention.build_registry`) -> write everything (`write_corpus`).
+
+        **Loud failure, never a partial corpus.** None of the following are caught: (1)
+        `registry_target > heldout_roots` -- a request that can never be satisfiable, checked
+        before any generation happens; (2) any of the three `_fill_pool` walks (registry,
+        free held-out, train) exhausts its entire ranked candidate pool before reaching its
+        target -- reported by name, with exactly how many candidates were tried and how many
+        passed; (3) any tier's realized share of its 9-cohort ceiling falls under
+        `MIN_TIER_SHARE`. `intervention.build_registry` can also raise `RegistryTooSmallError`
+        on its own -- deliberately left unhandled, it is exactly as loud as this function's
+        own checks (and, given this function's own registry-eligibility selection above,
+        should only ever fire from a genuine bug, not from ordinary bad luck). None of these
+        conditions get a retry or a silently-reduced target (task contract) -- the caller
+        sees the real counts and decides whether to grow `n_candidate_roots` and try again.
+        """
+        if registry_target > heldout_roots:
+            raise ValueError(f"build: registry_target={registry_target} cannot exceed heldout_roots={heldout_roots}")
+        # A pilot pool sized to n_candidate_roots alone is unreliable at small scale: two
+        # of generate_roots's marginal features (n_scc, max_scc_size) are floored
+        # integers with heavy ties at their minimum (pilot_bin_shares's own docstring),
+        # so a too-small pilot pool can report a spuriously-zero bin share purely from
+        # sampling noise, and generate_roots's bin cap (ceil(n_target * share * (1 +
+        # BIN_TOLERANCE))) then locks that bin at capacity 0 forever -- measured directly
+        # by this module's own test suite hitting generate_roots's HARD_ABANDON path at
+        # n_candidate_roots as high as 200 with a matching-size pilot pool.
+        # `tests/test_generator.py` decouples the two for exactly this reason (its shared
+        # pilot pool is a fixed 100 regardless of the generate_roots target under test);
+        # this module follows the same convention with a larger floor (300, not 100 --
+        # still measurably tighter on `bin_full` deadlocks at n_candidate_roots in the low
+        # hundreds) rather than tying pilot-pool size to the caller's candidate count.
+        pilot_pool_size = max(300, n_candidate_roots)
+        pilot_pool = generator.build_pilot_pool(_derive_seed(seed, "pilot"), pilot_pool_size)
+        bin_edges = generator.pilot_bin_edges(pilot_pool)
+        bin_shares = generator.pilot_bin_shares(pilot_pool, bin_edges)
+        pilot_pool_hash = generator.pilot_pool_hash(pilot_pool)
+
+        scalers = descriptors.fit_scalers(pilot_pool)
+        pilot_descriptors = np.array([descriptors.descriptor(fsm, scalers) for fsm in pilot_pool], dtype=object)
+        # `compute_d_near` and `nn_percentiles` both scan the same pilot descriptors --
+        # `compute_d_near` literally returns `nn_percentiles(...)["p5"]` internally, so
+        # this pays for that scan twice. Called as two named, separately-documented
+        # functions anyway (rather than reusing one's numeric result under the other's
+        # name) because both are named explicitly in this module's brief and both values
+        # (D_NEAR itself, and the full p5/p50/p95 the manifest also publishes) matter --
+        # the pilot pool is small enough (see pilot_pool_size above) that the repeated
+        # O(n^2) scan costs milliseconds, not a real budget concern.
+        d_near = descriptors.compute_d_near(pilot_descriptors)
+        pilot_percentiles = descriptors.nn_percentiles(pilot_descriptors)
+
+        gen_result = generator.generate_roots(
+            _derive_seed(seed, "roots"), n_candidate_roots, bin_edges, bin_shares, pilot_pool_hash=pilot_pool_hash
+        )
+
+        # Dedup defensively by fsm_hash (generate_roots does not guarantee distinctness
+        # across strata a priori, though collisions are not expected in practice), then
+        # fix a canonical, content-derived processing order -- never generation order,
+        # which is an implementation detail of generate_roots's internal RNG walk.
+        roots_by_hash: dict[str, generator.Root] = {}
+        for root in gen_result.roots:
+            roots_by_hash.setdefault(identity.fsm_hash(root.fsm), root)
+
+        rejection_counts: Counter[str] = Counter()
+        certified: dict[str, RootSpecs] = {}
+        for fsm_hash in sorted(roots_by_hash):
+            rng = random.Random(_derive_seed(seed, "specs", fsm_hash))
+            root_specs, reason = specs_module._build_specs_for_root_with_reason(roots_by_hash[fsm_hash], rng)
+            if root_specs is None:
+                rejection_counts[f"specs:{reason}"] += 1
+                continue
+            certified[fsm_hash] = root_specs
+
+        # Descriptors, clustering, and C1-int eligibility over *certified* roots -- no
+        # cohort exists yet, and none of this touches census.build_cohort (module
+        # docstring: this is what makes selecting before cohort-building cheap).
+        certified_hashes = sorted(certified)
+        descriptor_by_hash = {h: descriptors.descriptor(certified[h].fsm, scalers) for h in certified_hashes}
+        certified_descriptors = np.array([descriptor_by_hash[h] for h in certified_hashes], dtype=object)
+        cluster_ids = descriptors.near_cluster_ids(certified_descriptors, certified_hashes, d_near)
+        cluster_id_by_hash = dict(zip(certified_hashes, cluster_ids, strict=True))
+        c1int_eligible_hashes = [h for h in certified_hashes if _c1int_eligible(certified[h])]
+
+        free_heldout_target = heldout_roots - registry_target
+
+        kept_root_specs: dict[str, RootSpecs] = {}
+        kept_cohorts: dict[str, dict[tuple[int, str], tuple[census.Pair, ...] | None]] = {}
+        splits: dict[str, str] = {}
+
+        def _fill_pool(candidate_hashes: list[str], target: int, split_label: str, shape: str, reason: str) -> tuple[list[str], list[str]]:
+            """Rank `candidate_hashes` by diversity (`_rank_all`) and walk that ranking in
+            order, building `shape`-shaped cohorts one candidate at a time, keeping every
+            one that clears `MIN_COHORTS_PER_ROOT` until `target` are kept or the ranking
+            is exhausted. Returns `(kept, tried)` -- `tried` is every candidate actually
+            cohort-tested (kept or not), which the caller removes (whole clusters) from
+            the pool the next selection step draws from, regardless of pass/fail (module
+            docstring: a candidate this module has already spent a cohort-build on is
+            never revisited at a different shape for a different split -- simpler, and
+            avoids double-charging the one expensive operation this redesign exists to
+            bound).
+            """
+            ranking = _rank_all(descriptor_by_hash, candidate_hashes)
+            kept: list[str] = []
+            tried: list[str] = []
+            for fsm_hash in ranking:
+                if len(kept) >= target:
+                    break
+                tried.append(fsm_hash)
+                root_specs = certified[fsm_hash]
+                cohort_map = _build_cohorts_for_split(seed, root_specs, shape)
+                if _count_ok(cohort_map) >= MIN_COHORTS_PER_ROOT:
+                    kept.append(fsm_hash)
+                    kept_root_specs[fsm_hash] = root_specs
+                    kept_cohorts[fsm_hash] = cohort_map
+                    splits[fsm_hash] = split_label
+                else:
+                    rejection_counts[f"cohorts:below_min_{reason}"] += 1
+            return kept, tried
+
+        def _sizing_context(pool_name: str, tried: int, kept: int, target: int) -> str:
+            return (
+                f"build: {pool_name} pool exhausted its ranked candidates after trying {tried} (kept {kept}/{target}); "
+                f"n_candidate_roots={n_candidate_roots}, generated={len(gen_result.roots)}, certified={len(certified)}, "
+                f"c1int_eligible={len(c1int_eligible_hashes)}. Raise n_candidate_roots and retry -- the target is "
+                "never silently reduced."
+            )
+
+        registry_kept, registry_tried = _fill_pool(c1int_eligible_hashes, registry_target, "test_structural", "eval", "registry")
+        if len(registry_kept) < registry_target:
+>           raise RuntimeError(_sizing_context("registry", len(registry_tried), len(registry_kept), registry_target))
+E           RuntimeError: build: registry pool exhausted its ranked candidates after trying 4 (kept 1/5); n_candidate_roots=200, generated=200, certified=67, c1int_eligible=4. Raise n_candidate_roots and retry -- the target is never silently reduced.
+
+src/constrained_trace_ebm/build.py:455: RuntimeError
+___________ ERROR at setup of test_role_never_appears_in_a_data_file ___________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x106a7aea0>, _basetemp=PosixPath...folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def two_builds(tmp_path_factory: pytest.TempPathFactory):
+        """Two independent `build()` calls, identical seed and parameters, into two
+        separate clean directories -- shared by the reproducibility test and every
+        content test below, so the (expensive) pipeline runs exactly twice for this whole
+        file rather than once per test.
+        """
+        dir_a = tmp_path_factory.mktemp("corpus_a")
+        dir_b = tmp_path_factory.mktemp("corpus_b")
+>       corpus_a = build.build(
+            _SEED,
+            dir_a,
+            n_candidate_roots=_N_CANDIDATES,
+            train_roots=_TRAIN_ROOTS,
+            heldout_roots=_HELDOUT_ROOTS,
+            registry_target=_REGISTRY_TARGET,
+        )
+
+tests/test_build.py:64:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+seed = 20260808
+out_dir = PosixPath('/private/var/folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93/corpus_a0')
+n_candidate_roots = 200, train_roots = 20, heldout_roots = 10
+registry_target = 5
+
+    def build(
+        seed: int,
+        out_dir: Path,
+        *,
+        n_candidate_roots: int = 600,
+        train_roots: int = TRAIN_ROOTS,
+        heldout_roots: int = HELDOUT_ROOTS,
+        registry_target: int = _DEFAULT_REGISTRY_TARGET,
+    ) -> Corpus:
+        """Assemble and materialize one frozen corpus under `out_dir`, or fail loudly.
+
+        Pipeline (see module docstring for why this exact order): calibrate a pilot pool
+        (`generator.build_pilot_pool` -> `pilot_bin_edges`/`pilot_bin_shares`,
+        `descriptors.fit_scalers`, `descriptors.nn_percentiles` for `D_NEAR`) -> generate
+        `n_candidate_roots` structurally-valid, gadget-verified roots
+        (`generator.generate_roots`) -> certify three specs per root
+        (`specs.build_specs_for_root`) -> compute descriptors/`near_cluster_id` and C1-int
+        eligibility (`intervention.build_quadruple`) for every *certified* root, still
+        without building a single cohort -> select three pools in a fixed order, each
+        ranked by diversity over whatever remains (`_rank_all`) and walked in that order
+        building real cohorts one candidate at a time until its target is met, discarding
+        (never re-ranking, never randomly substituting) any candidate that fails D5
+        (`_fill_pool`), and removing every touched candidate's *entire* `near_cluster_id`
+        from the pool the next step draws from (R6, `_remove_clusters`): `registry_target`
+        roots at `"eval"` shape from the C1-int-eligible subset of certified (registry),
+        `heldout_roots - registry_target` more at `"eval"` shape from whatever remains
+        (free held-out), `train_roots` at `"train"` shape from whatever remains after that
+        (train) -> build the C1-int registry from the held-out roots, registry-designated
+        ones first so `build_registry` can never substitute a free root for one of them
+        (`intervention.build_registry`) -> write everything (`write_corpus`).
+
+        **Loud failure, never a partial corpus.** None of the following are caught: (1)
+        `registry_target > heldout_roots` -- a request that can never be satisfiable, checked
+        before any generation happens; (2) any of the three `_fill_pool` walks (registry,
+        free held-out, train) exhausts its entire ranked candidate pool before reaching its
+        target -- reported by name, with exactly how many candidates were tried and how many
+        passed; (3) any tier's realized share of its 9-cohort ceiling falls under
+        `MIN_TIER_SHARE`. `intervention.build_registry` can also raise `RegistryTooSmallError`
+        on its own -- deliberately left unhandled, it is exactly as loud as this function's
+        own checks (and, given this function's own registry-eligibility selection above,
+        should only ever fire from a genuine bug, not from ordinary bad luck). None of these
+        conditions get a retry or a silently-reduced target (task contract) -- the caller
+        sees the real counts and decides whether to grow `n_candidate_roots` and try again.
+        """
+        if registry_target > heldout_roots:
+            raise ValueError(f"build: registry_target={registry_target} cannot exceed heldout_roots={heldout_roots}")
+        # A pilot pool sized to n_candidate_roots alone is unreliable at small scale: two
+        # of generate_roots's marginal features (n_scc, max_scc_size) are floored
+        # integers with heavy ties at their minimum (pilot_bin_shares's own docstring),
+        # so a too-small pilot pool can report a spuriously-zero bin share purely from
+        # sampling noise, and generate_roots's bin cap (ceil(n_target * share * (1 +
+        # BIN_TOLERANCE))) then locks that bin at capacity 0 forever -- measured directly
+        # by this module's own test suite hitting generate_roots's HARD_ABANDON path at
+        # n_candidate_roots as high as 200 with a matching-size pilot pool.
+        # `tests/test_generator.py` decouples the two for exactly this reason (its shared
+        # pilot pool is a fixed 100 regardless of the generate_roots target under test);
+        # this module follows the same convention with a larger floor (300, not 100 --
+        # still measurably tighter on `bin_full` deadlocks at n_candidate_roots in the low
+        # hundreds) rather than tying pilot-pool size to the caller's candidate count.
+        pilot_pool_size = max(300, n_candidate_roots)
+        pilot_pool = generator.build_pilot_pool(_derive_seed(seed, "pilot"), pilot_pool_size)
+        bin_edges = generator.pilot_bin_edges(pilot_pool)
+        bin_shares = generator.pilot_bin_shares(pilot_pool, bin_edges)
+        pilot_pool_hash = generator.pilot_pool_hash(pilot_pool)
+
+        scalers = descriptors.fit_scalers(pilot_pool)
+        pilot_descriptors = np.array([descriptors.descriptor(fsm, scalers) for fsm in pilot_pool], dtype=object)
+        # `compute_d_near` and `nn_percentiles` both scan the same pilot descriptors --
+        # `compute_d_near` literally returns `nn_percentiles(...)["p5"]` internally, so
+        # this pays for that scan twice. Called as two named, separately-documented
+        # functions anyway (rather than reusing one's numeric result under the other's
+        # name) because both are named explicitly in this module's brief and both values
+        # (D_NEAR itself, and the full p5/p50/p95 the manifest also publishes) matter --
+        # the pilot pool is small enough (see pilot_pool_size above) that the repeated
+        # O(n^2) scan costs milliseconds, not a real budget concern.
+        d_near = descriptors.compute_d_near(pilot_descriptors)
+        pilot_percentiles = descriptors.nn_percentiles(pilot_descriptors)
+
+        gen_result = generator.generate_roots(
+            _derive_seed(seed, "roots"), n_candidate_roots, bin_edges, bin_shares, pilot_pool_hash=pilot_pool_hash
+        )
+
+        # Dedup defensively by fsm_hash (generate_roots does not guarantee distinctness
+        # across strata a priori, though collisions are not expected in practice), then
+        # fix a canonical, content-derived processing order -- never generation order,
+        # which is an implementation detail of generate_roots's internal RNG walk.
+        roots_by_hash: dict[str, generator.Root] = {}
+        for root in gen_result.roots:
+            roots_by_hash.setdefault(identity.fsm_hash(root.fsm), root)
+
+        rejection_counts: Counter[str] = Counter()
+        certified: dict[str, RootSpecs] = {}
+        for fsm_hash in sorted(roots_by_hash):
+            rng = random.Random(_derive_seed(seed, "specs", fsm_hash))
+            root_specs, reason = specs_module._build_specs_for_root_with_reason(roots_by_hash[fsm_hash], rng)
+            if root_specs is None:
+                rejection_counts[f"specs:{reason}"] += 1
+                continue
+            certified[fsm_hash] = root_specs
+
+        # Descriptors, clustering, and C1-int eligibility over *certified* roots -- no
+        # cohort exists yet, and none of this touches census.build_cohort (module
+        # docstring: this is what makes selecting before cohort-building cheap).
+        certified_hashes = sorted(certified)
+        descriptor_by_hash = {h: descriptors.descriptor(certified[h].fsm, scalers) for h in certified_hashes}
+        certified_descriptors = np.array([descriptor_by_hash[h] for h in certified_hashes], dtype=object)
+        cluster_ids = descriptors.near_cluster_ids(certified_descriptors, certified_hashes, d_near)
+        cluster_id_by_hash = dict(zip(certified_hashes, cluster_ids, strict=True))
+        c1int_eligible_hashes = [h for h in certified_hashes if _c1int_eligible(certified[h])]
+
+        free_heldout_target = heldout_roots - registry_target
+
+        kept_root_specs: dict[str, RootSpecs] = {}
+        kept_cohorts: dict[str, dict[tuple[int, str], tuple[census.Pair, ...] | None]] = {}
+        splits: dict[str, str] = {}
+
+        def _fill_pool(candidate_hashes: list[str], target: int, split_label: str, shape: str, reason: str) -> tuple[list[str], list[str]]:
+            """Rank `candidate_hashes` by diversity (`_rank_all`) and walk that ranking in
+            order, building `shape`-shaped cohorts one candidate at a time, keeping every
+            one that clears `MIN_COHORTS_PER_ROOT` until `target` are kept or the ranking
+            is exhausted. Returns `(kept, tried)` -- `tried` is every candidate actually
+            cohort-tested (kept or not), which the caller removes (whole clusters) from
+            the pool the next selection step draws from, regardless of pass/fail (module
+            docstring: a candidate this module has already spent a cohort-build on is
+            never revisited at a different shape for a different split -- simpler, and
+            avoids double-charging the one expensive operation this redesign exists to
+            bound).
+            """
+            ranking = _rank_all(descriptor_by_hash, candidate_hashes)
+            kept: list[str] = []
+            tried: list[str] = []
+            for fsm_hash in ranking:
+                if len(kept) >= target:
+                    break
+                tried.append(fsm_hash)
+                root_specs = certified[fsm_hash]
+                cohort_map = _build_cohorts_for_split(seed, root_specs, shape)
+                if _count_ok(cohort_map) >= MIN_COHORTS_PER_ROOT:
+                    kept.append(fsm_hash)
+                    kept_root_specs[fsm_hash] = root_specs
+                    kept_cohorts[fsm_hash] = cohort_map
+                    splits[fsm_hash] = split_label
+                else:
+                    rejection_counts[f"cohorts:below_min_{reason}"] += 1
+            return kept, tried
+
+        def _sizing_context(pool_name: str, tried: int, kept: int, target: int) -> str:
+            return (
+                f"build: {pool_name} pool exhausted its ranked candidates after trying {tried} (kept {kept}/{target}); "
+                f"n_candidate_roots={n_candidate_roots}, generated={len(gen_result.roots)}, certified={len(certified)}, "
+                f"c1int_eligible={len(c1int_eligible_hashes)}. Raise n_candidate_roots and retry -- the target is "
+                "never silently reduced."
+            )
+
+        registry_kept, registry_tried = _fill_pool(c1int_eligible_hashes, registry_target, "test_structural", "eval", "registry")
+        if len(registry_kept) < registry_target:
+>           raise RuntimeError(_sizing_context("registry", len(registry_tried), len(registry_kept), registry_target))
+E           RuntimeError: build: registry pool exhausted its ranked candidates after trying 4 (kept 1/5); n_candidate_roots=200, generated=200, certified=67, c1int_eligible=4. Raise n_candidate_roots and retry -- the target is never silently reduced.
+
+src/constrained_trace_ebm/build.py:455: RuntimeError
+_ ERROR at setup of test_no_pair_crosses_train_and_heldout_from_the_same_root __
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x106a7aea0>, _basetemp=PosixPath...folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def two_builds(tmp_path_factory: pytest.TempPathFactory):
+        """Two independent `build()` calls, identical seed and parameters, into two
+        separate clean directories -- shared by the reproducibility test and every
+        content test below, so the (expensive) pipeline runs exactly twice for this whole
+        file rather than once per test.
+        """
+        dir_a = tmp_path_factory.mktemp("corpus_a")
+        dir_b = tmp_path_factory.mktemp("corpus_b")
+>       corpus_a = build.build(
+            _SEED,
+            dir_a,
+            n_candidate_roots=_N_CANDIDATES,
+            train_roots=_TRAIN_ROOTS,
+            heldout_roots=_HELDOUT_ROOTS,
+            registry_target=_REGISTRY_TARGET,
+        )
+
+tests/test_build.py:64:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+seed = 20260808
+out_dir = PosixPath('/private/var/folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93/corpus_a0')
+n_candidate_roots = 200, train_roots = 20, heldout_roots = 10
+registry_target = 5
+
+    def build(
+        seed: int,
+        out_dir: Path,
+        *,
+        n_candidate_roots: int = 600,
+        train_roots: int = TRAIN_ROOTS,
+        heldout_roots: int = HELDOUT_ROOTS,
+        registry_target: int = _DEFAULT_REGISTRY_TARGET,
+    ) -> Corpus:
+        """Assemble and materialize one frozen corpus under `out_dir`, or fail loudly.
+
+        Pipeline (see module docstring for why this exact order): calibrate a pilot pool
+        (`generator.build_pilot_pool` -> `pilot_bin_edges`/`pilot_bin_shares`,
+        `descriptors.fit_scalers`, `descriptors.nn_percentiles` for `D_NEAR`) -> generate
+        `n_candidate_roots` structurally-valid, gadget-verified roots
+        (`generator.generate_roots`) -> certify three specs per root
+        (`specs.build_specs_for_root`) -> compute descriptors/`near_cluster_id` and C1-int
+        eligibility (`intervention.build_quadruple`) for every *certified* root, still
+        without building a single cohort -> select three pools in a fixed order, each
+        ranked by diversity over whatever remains (`_rank_all`) and walked in that order
+        building real cohorts one candidate at a time until its target is met, discarding
+        (never re-ranking, never randomly substituting) any candidate that fails D5
+        (`_fill_pool`), and removing every touched candidate's *entire* `near_cluster_id`
+        from the pool the next step draws from (R6, `_remove_clusters`): `registry_target`
+        roots at `"eval"` shape from the C1-int-eligible subset of certified (registry),
+        `heldout_roots - registry_target` more at `"eval"` shape from whatever remains
+        (free held-out), `train_roots` at `"train"` shape from whatever remains after that
+        (train) -> build the C1-int registry from the held-out roots, registry-designated
+        ones first so `build_registry` can never substitute a free root for one of them
+        (`intervention.build_registry`) -> write everything (`write_corpus`).
+
+        **Loud failure, never a partial corpus.** None of the following are caught: (1)
+        `registry_target > heldout_roots` -- a request that can never be satisfiable, checked
+        before any generation happens; (2) any of the three `_fill_pool` walks (registry,
+        free held-out, train) exhausts its entire ranked candidate pool before reaching its
+        target -- reported by name, with exactly how many candidates were tried and how many
+        passed; (3) any tier's realized share of its 9-cohort ceiling falls under
+        `MIN_TIER_SHARE`. `intervention.build_registry` can also raise `RegistryTooSmallError`
+        on its own -- deliberately left unhandled, it is exactly as loud as this function's
+        own checks (and, given this function's own registry-eligibility selection above,
+        should only ever fire from a genuine bug, not from ordinary bad luck). None of these
+        conditions get a retry or a silently-reduced target (task contract) -- the caller
+        sees the real counts and decides whether to grow `n_candidate_roots` and try again.
+        """
+        if registry_target > heldout_roots:
+            raise ValueError(f"build: registry_target={registry_target} cannot exceed heldout_roots={heldout_roots}")
+        # A pilot pool sized to n_candidate_roots alone is unreliable at small scale: two
+        # of generate_roots's marginal features (n_scc, max_scc_size) are floored
+        # integers with heavy ties at their minimum (pilot_bin_shares's own docstring),
+        # so a too-small pilot pool can report a spuriously-zero bin share purely from
+        # sampling noise, and generate_roots's bin cap (ceil(n_target * share * (1 +
+        # BIN_TOLERANCE))) then locks that bin at capacity 0 forever -- measured directly
+        # by this module's own test suite hitting generate_roots's HARD_ABANDON path at
+        # n_candidate_roots as high as 200 with a matching-size pilot pool.
+        # `tests/test_generator.py` decouples the two for exactly this reason (its shared
+        # pilot pool is a fixed 100 regardless of the generate_roots target under test);
+        # this module follows the same convention with a larger floor (300, not 100 --
+        # still measurably tighter on `bin_full` deadlocks at n_candidate_roots in the low
+        # hundreds) rather than tying pilot-pool size to the caller's candidate count.
+        pilot_pool_size = max(300, n_candidate_roots)
+        pilot_pool = generator.build_pilot_pool(_derive_seed(seed, "pilot"), pilot_pool_size)
+        bin_edges = generator.pilot_bin_edges(pilot_pool)
+        bin_shares = generator.pilot_bin_shares(pilot_pool, bin_edges)
+        pilot_pool_hash = generator.pilot_pool_hash(pilot_pool)
+
+        scalers = descriptors.fit_scalers(pilot_pool)
+        pilot_descriptors = np.array([descriptors.descriptor(fsm, scalers) for fsm in pilot_pool], dtype=object)
+        # `compute_d_near` and `nn_percentiles` both scan the same pilot descriptors --
+        # `compute_d_near` literally returns `nn_percentiles(...)["p5"]` internally, so
+        # this pays for that scan twice. Called as two named, separately-documented
+        # functions anyway (rather than reusing one's numeric result under the other's
+        # name) because both are named explicitly in this module's brief and both values
+        # (D_NEAR itself, and the full p5/p50/p95 the manifest also publishes) matter --
+        # the pilot pool is small enough (see pilot_pool_size above) that the repeated
+        # O(n^2) scan costs milliseconds, not a real budget concern.
+        d_near = descriptors.compute_d_near(pilot_descriptors)
+        pilot_percentiles = descriptors.nn_percentiles(pilot_descriptors)
+
+        gen_result = generator.generate_roots(
+            _derive_seed(seed, "roots"), n_candidate_roots, bin_edges, bin_shares, pilot_pool_hash=pilot_pool_hash
+        )
+
+        # Dedup defensively by fsm_hash (generate_roots does not guarantee distinctness
+        # across strata a priori, though collisions are not expected in practice), then
+        # fix a canonical, content-derived processing order -- never generation order,
+        # which is an implementation detail of generate_roots's internal RNG walk.
+        roots_by_hash: dict[str, generator.Root] = {}
+        for root in gen_result.roots:
+            roots_by_hash.setdefault(identity.fsm_hash(root.fsm), root)
+
+        rejection_counts: Counter[str] = Counter()
+        certified: dict[str, RootSpecs] = {}
+        for fsm_hash in sorted(roots_by_hash):
+            rng = random.Random(_derive_seed(seed, "specs", fsm_hash))
+            root_specs, reason = specs_module._build_specs_for_root_with_reason(roots_by_hash[fsm_hash], rng)
+            if root_specs is None:
+                rejection_counts[f"specs:{reason}"] += 1
+                continue
+            certified[fsm_hash] = root_specs
+
+        # Descriptors, clustering, and C1-int eligibility over *certified* roots -- no
+        # cohort exists yet, and none of this touches census.build_cohort (module
+        # docstring: this is what makes selecting before cohort-building cheap).
+        certified_hashes = sorted(certified)
+        descriptor_by_hash = {h: descriptors.descriptor(certified[h].fsm, scalers) for h in certified_hashes}
+        certified_descriptors = np.array([descriptor_by_hash[h] for h in certified_hashes], dtype=object)
+        cluster_ids = descriptors.near_cluster_ids(certified_descriptors, certified_hashes, d_near)
+        cluster_id_by_hash = dict(zip(certified_hashes, cluster_ids, strict=True))
+        c1int_eligible_hashes = [h for h in certified_hashes if _c1int_eligible(certified[h])]
+
+        free_heldout_target = heldout_roots - registry_target
+
+        kept_root_specs: dict[str, RootSpecs] = {}
+        kept_cohorts: dict[str, dict[tuple[int, str], tuple[census.Pair, ...] | None]] = {}
+        splits: dict[str, str] = {}
+
+        def _fill_pool(candidate_hashes: list[str], target: int, split_label: str, shape: str, reason: str) -> tuple[list[str], list[str]]:
+            """Rank `candidate_hashes` by diversity (`_rank_all`) and walk that ranking in
+            order, building `shape`-shaped cohorts one candidate at a time, keeping every
+            one that clears `MIN_COHORTS_PER_ROOT` until `target` are kept or the ranking
+            is exhausted. Returns `(kept, tried)` -- `tried` is every candidate actually
+            cohort-tested (kept or not), which the caller removes (whole clusters) from
+            the pool the next selection step draws from, regardless of pass/fail (module
+            docstring: a candidate this module has already spent a cohort-build on is
+            never revisited at a different shape for a different split -- simpler, and
+            avoids double-charging the one expensive operation this redesign exists to
+            bound).
+            """
+            ranking = _rank_all(descriptor_by_hash, candidate_hashes)
+            kept: list[str] = []
+            tried: list[str] = []
+            for fsm_hash in ranking:
+                if len(kept) >= target:
+                    break
+                tried.append(fsm_hash)
+                root_specs = certified[fsm_hash]
+                cohort_map = _build_cohorts_for_split(seed, root_specs, shape)
+                if _count_ok(cohort_map) >= MIN_COHORTS_PER_ROOT:
+                    kept.append(fsm_hash)
+                    kept_root_specs[fsm_hash] = root_specs
+                    kept_cohorts[fsm_hash] = cohort_map
+                    splits[fsm_hash] = split_label
+                else:
+                    rejection_counts[f"cohorts:below_min_{reason}"] += 1
+            return kept, tried
+
+        def _sizing_context(pool_name: str, tried: int, kept: int, target: int) -> str:
+            return (
+                f"build: {pool_name} pool exhausted its ranked candidates after trying {tried} (kept {kept}/{target}); "
+                f"n_candidate_roots={n_candidate_roots}, generated={len(gen_result.roots)}, certified={len(certified)}, "
+                f"c1int_eligible={len(c1int_eligible_hashes)}. Raise n_candidate_roots and retry -- the target is "
+                "never silently reduced."
+            )
+
+        registry_kept, registry_tried = _fill_pool(c1int_eligible_hashes, registry_target, "test_structural", "eval", "registry")
+        if len(registry_kept) < registry_target:
+>           raise RuntimeError(_sizing_context("registry", len(registry_tried), len(registry_kept), registry_target))
+E           RuntimeError: build: registry pool exhausted its ranked candidates after trying 4 (kept 1/5); n_candidate_roots=200, generated=200, certified=67, c1int_eligible=4. Raise n_candidate_roots and retry -- the target is never silently reduced.
+
+src/constrained_trace_ebm/build.py:455: RuntimeError
+__ ERROR at setup of test_manifest_has_every_required_key_and_no_empty_values __
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x106a7aea0>, _basetemp=PosixPath...folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def two_builds(tmp_path_factory: pytest.TempPathFactory):
+        """Two independent `build()` calls, identical seed and parameters, into two
+        separate clean directories -- shared by the reproducibility test and every
+        content test below, so the (expensive) pipeline runs exactly twice for this whole
+        file rather than once per test.
+        """
+        dir_a = tmp_path_factory.mktemp("corpus_a")
+        dir_b = tmp_path_factory.mktemp("corpus_b")
+>       corpus_a = build.build(
+            _SEED,
+            dir_a,
+            n_candidate_roots=_N_CANDIDATES,
+            train_roots=_TRAIN_ROOTS,
+            heldout_roots=_HELDOUT_ROOTS,
+            registry_target=_REGISTRY_TARGET,
+        )
+
+tests/test_build.py:64:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+seed = 20260808
+out_dir = PosixPath('/private/var/folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93/corpus_a0')
+n_candidate_roots = 200, train_roots = 20, heldout_roots = 10
+registry_target = 5
+
+    def build(
+        seed: int,
+        out_dir: Path,
+        *,
+        n_candidate_roots: int = 600,
+        train_roots: int = TRAIN_ROOTS,
+        heldout_roots: int = HELDOUT_ROOTS,
+        registry_target: int = _DEFAULT_REGISTRY_TARGET,
+    ) -> Corpus:
+        """Assemble and materialize one frozen corpus under `out_dir`, or fail loudly.
+
+        Pipeline (see module docstring for why this exact order): calibrate a pilot pool
+        (`generator.build_pilot_pool` -> `pilot_bin_edges`/`pilot_bin_shares`,
+        `descriptors.fit_scalers`, `descriptors.nn_percentiles` for `D_NEAR`) -> generate
+        `n_candidate_roots` structurally-valid, gadget-verified roots
+        (`generator.generate_roots`) -> certify three specs per root
+        (`specs.build_specs_for_root`) -> compute descriptors/`near_cluster_id` and C1-int
+        eligibility (`intervention.build_quadruple`) for every *certified* root, still
+        without building a single cohort -> select three pools in a fixed order, each
+        ranked by diversity over whatever remains (`_rank_all`) and walked in that order
+        building real cohorts one candidate at a time until its target is met, discarding
+        (never re-ranking, never randomly substituting) any candidate that fails D5
+        (`_fill_pool`), and removing every touched candidate's *entire* `near_cluster_id`
+        from the pool the next step draws from (R6, `_remove_clusters`): `registry_target`
+        roots at `"eval"` shape from the C1-int-eligible subset of certified (registry),
+        `heldout_roots - registry_target` more at `"eval"` shape from whatever remains
+        (free held-out), `train_roots` at `"train"` shape from whatever remains after that
+        (train) -> build the C1-int registry from the held-out roots, registry-designated
+        ones first so `build_registry` can never substitute a free root for one of them
+        (`intervention.build_registry`) -> write everything (`write_corpus`).
+
+        **Loud failure, never a partial corpus.** None of the following are caught: (1)
+        `registry_target > heldout_roots` -- a request that can never be satisfiable, checked
+        before any generation happens; (2) any of the three `_fill_pool` walks (registry,
+        free held-out, train) exhausts its entire ranked candidate pool before reaching its
+        target -- reported by name, with exactly how many candidates were tried and how many
+        passed; (3) any tier's realized share of its 9-cohort ceiling falls under
+        `MIN_TIER_SHARE`. `intervention.build_registry` can also raise `RegistryTooSmallError`
+        on its own -- deliberately left unhandled, it is exactly as loud as this function's
+        own checks (and, given this function's own registry-eligibility selection above,
+        should only ever fire from a genuine bug, not from ordinary bad luck). None of these
+        conditions get a retry or a silently-reduced target (task contract) -- the caller
+        sees the real counts and decides whether to grow `n_candidate_roots` and try again.
+        """
+        if registry_target > heldout_roots:
+            raise ValueError(f"build: registry_target={registry_target} cannot exceed heldout_roots={heldout_roots}")
+        # A pilot pool sized to n_candidate_roots alone is unreliable at small scale: two
+        # of generate_roots's marginal features (n_scc, max_scc_size) are floored
+        # integers with heavy ties at their minimum (pilot_bin_shares's own docstring),
+        # so a too-small pilot pool can report a spuriously-zero bin share purely from
+        # sampling noise, and generate_roots's bin cap (ceil(n_target * share * (1 +
+        # BIN_TOLERANCE))) then locks that bin at capacity 0 forever -- measured directly
+        # by this module's own test suite hitting generate_roots's HARD_ABANDON path at
+        # n_candidate_roots as high as 200 with a matching-size pilot pool.
+        # `tests/test_generator.py` decouples the two for exactly this reason (its shared
+        # pilot pool is a fixed 100 regardless of the generate_roots target under test);
+        # this module follows the same convention with a larger floor (300, not 100 --
+        # still measurably tighter on `bin_full` deadlocks at n_candidate_roots in the low
+        # hundreds) rather than tying pilot-pool size to the caller's candidate count.
+        pilot_pool_size = max(300, n_candidate_roots)
+        pilot_pool = generator.build_pilot_pool(_derive_seed(seed, "pilot"), pilot_pool_size)
+        bin_edges = generator.pilot_bin_edges(pilot_pool)
+        bin_shares = generator.pilot_bin_shares(pilot_pool, bin_edges)
+        pilot_pool_hash = generator.pilot_pool_hash(pilot_pool)
+
+        scalers = descriptors.fit_scalers(pilot_pool)
+        pilot_descriptors = np.array([descriptors.descriptor(fsm, scalers) for fsm in pilot_pool], dtype=object)
+        # `compute_d_near` and `nn_percentiles` both scan the same pilot descriptors --
+        # `compute_d_near` literally returns `nn_percentiles(...)["p5"]` internally, so
+        # this pays for that scan twice. Called as two named, separately-documented
+        # functions anyway (rather than reusing one's numeric result under the other's
+        # name) because both are named explicitly in this module's brief and both values
+        # (D_NEAR itself, and the full p5/p50/p95 the manifest also publishes) matter --
+        # the pilot pool is small enough (see pilot_pool_size above) that the repeated
+        # O(n^2) scan costs milliseconds, not a real budget concern.
+        d_near = descriptors.compute_d_near(pilot_descriptors)
+        pilot_percentiles = descriptors.nn_percentiles(pilot_descriptors)
+
+        gen_result = generator.generate_roots(
+            _derive_seed(seed, "roots"), n_candidate_roots, bin_edges, bin_shares, pilot_pool_hash=pilot_pool_hash
+        )
+
+        # Dedup defensively by fsm_hash (generate_roots does not guarantee distinctness
+        # across strata a priori, though collisions are not expected in practice), then
+        # fix a canonical, content-derived processing order -- never generation order,
+        # which is an implementation detail of generate_roots's internal RNG walk.
+        roots_by_hash: dict[str, generator.Root] = {}
+        for root in gen_result.roots:
+            roots_by_hash.setdefault(identity.fsm_hash(root.fsm), root)
+
+        rejection_counts: Counter[str] = Counter()
+        certified: dict[str, RootSpecs] = {}
+        for fsm_hash in sorted(roots_by_hash):
+            rng = random.Random(_derive_seed(seed, "specs", fsm_hash))
+            root_specs, reason = specs_module._build_specs_for_root_with_reason(roots_by_hash[fsm_hash], rng)
+            if root_specs is None:
+                rejection_counts[f"specs:{reason}"] += 1
+                continue
+            certified[fsm_hash] = root_specs
+
+        # Descriptors, clustering, and C1-int eligibility over *certified* roots -- no
+        # cohort exists yet, and none of this touches census.build_cohort (module
+        # docstring: this is what makes selecting before cohort-building cheap).
+        certified_hashes = sorted(certified)
+        descriptor_by_hash = {h: descriptors.descriptor(certified[h].fsm, scalers) for h in certified_hashes}
+        certified_descriptors = np.array([descriptor_by_hash[h] for h in certified_hashes], dtype=object)
+        cluster_ids = descriptors.near_cluster_ids(certified_descriptors, certified_hashes, d_near)
+        cluster_id_by_hash = dict(zip(certified_hashes, cluster_ids, strict=True))
+        c1int_eligible_hashes = [h for h in certified_hashes if _c1int_eligible(certified[h])]
+
+        free_heldout_target = heldout_roots - registry_target
+
+        kept_root_specs: dict[str, RootSpecs] = {}
+        kept_cohorts: dict[str, dict[tuple[int, str], tuple[census.Pair, ...] | None]] = {}
+        splits: dict[str, str] = {}
+
+        def _fill_pool(candidate_hashes: list[str], target: int, split_label: str, shape: str, reason: str) -> tuple[list[str], list[str]]:
+            """Rank `candidate_hashes` by diversity (`_rank_all`) and walk that ranking in
+            order, building `shape`-shaped cohorts one candidate at a time, keeping every
+            one that clears `MIN_COHORTS_PER_ROOT` until `target` are kept or the ranking
+            is exhausted. Returns `(kept, tried)` -- `tried` is every candidate actually
+            cohort-tested (kept or not), which the caller removes (whole clusters) from
+            the pool the next selection step draws from, regardless of pass/fail (module
+            docstring: a candidate this module has already spent a cohort-build on is
+            never revisited at a different shape for a different split -- simpler, and
+            avoids double-charging the one expensive operation this redesign exists to
+            bound).
+            """
+            ranking = _rank_all(descriptor_by_hash, candidate_hashes)
+            kept: list[str] = []
+            tried: list[str] = []
+            for fsm_hash in ranking:
+                if len(kept) >= target:
+                    break
+                tried.append(fsm_hash)
+                root_specs = certified[fsm_hash]
+                cohort_map = _build_cohorts_for_split(seed, root_specs, shape)
+                if _count_ok(cohort_map) >= MIN_COHORTS_PER_ROOT:
+                    kept.append(fsm_hash)
+                    kept_root_specs[fsm_hash] = root_specs
+                    kept_cohorts[fsm_hash] = cohort_map
+                    splits[fsm_hash] = split_label
+                else:
+                    rejection_counts[f"cohorts:below_min_{reason}"] += 1
+            return kept, tried
+
+        def _sizing_context(pool_name: str, tried: int, kept: int, target: int) -> str:
+            return (
+                f"build: {pool_name} pool exhausted its ranked candidates after trying {tried} (kept {kept}/{target}); "
+                f"n_candidate_roots={n_candidate_roots}, generated={len(gen_result.roots)}, certified={len(certified)}, "
+                f"c1int_eligible={len(c1int_eligible_hashes)}. Raise n_candidate_roots and retry -- the target is "
+                "never silently reduced."
+            )
+
+        registry_kept, registry_tried = _fill_pool(c1int_eligible_hashes, registry_target, "test_structural", "eval", "registry")
+        if len(registry_kept) < registry_target:
+>           raise RuntimeError(_sizing_context("registry", len(registry_tried), len(registry_kept), registry_target))
+E           RuntimeError: build: registry pool exhausted its ranked candidates after trying 4 (kept 1/5); n_candidate_roots=200, generated=200, certified=67, c1int_eligible=4. Raise n_candidate_roots and retry -- the target is never silently reduced.
+
+src/constrained_trace_ebm/build.py:455: RuntimeError
+__ ERROR at setup of test_registry_rows_share_fsm_and_differ_only_in_spec_id ___
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x106a7aea0>, _basetemp=PosixPath...folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def two_builds(tmp_path_factory: pytest.TempPathFactory):
+        """Two independent `build()` calls, identical seed and parameters, into two
+        separate clean directories -- shared by the reproducibility test and every
+        content test below, so the (expensive) pipeline runs exactly twice for this whole
+        file rather than once per test.
+        """
+        dir_a = tmp_path_factory.mktemp("corpus_a")
+        dir_b = tmp_path_factory.mktemp("corpus_b")
+>       corpus_a = build.build(
+            _SEED,
+            dir_a,
+            n_candidate_roots=_N_CANDIDATES,
+            train_roots=_TRAIN_ROOTS,
+            heldout_roots=_HELDOUT_ROOTS,
+            registry_target=_REGISTRY_TARGET,
+        )
+
+tests/test_build.py:64:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+seed = 20260808
+out_dir = PosixPath('/private/var/folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93/corpus_a0')
+n_candidate_roots = 200, train_roots = 20, heldout_roots = 10
+registry_target = 5
+
+    def build(
+        seed: int,
+        out_dir: Path,
+        *,
+        n_candidate_roots: int = 600,
+        train_roots: int = TRAIN_ROOTS,
+        heldout_roots: int = HELDOUT_ROOTS,
+        registry_target: int = _DEFAULT_REGISTRY_TARGET,
+    ) -> Corpus:
+        """Assemble and materialize one frozen corpus under `out_dir`, or fail loudly.
+
+        Pipeline (see module docstring for why this exact order): calibrate a pilot pool
+        (`generator.build_pilot_pool` -> `pilot_bin_edges`/`pilot_bin_shares`,
+        `descriptors.fit_scalers`, `descriptors.nn_percentiles` for `D_NEAR`) -> generate
+        `n_candidate_roots` structurally-valid, gadget-verified roots
+        (`generator.generate_roots`) -> certify three specs per root
+        (`specs.build_specs_for_root`) -> compute descriptors/`near_cluster_id` and C1-int
+        eligibility (`intervention.build_quadruple`) for every *certified* root, still
+        without building a single cohort -> select three pools in a fixed order, each
+        ranked by diversity over whatever remains (`_rank_all`) and walked in that order
+        building real cohorts one candidate at a time until its target is met, discarding
+        (never re-ranking, never randomly substituting) any candidate that fails D5
+        (`_fill_pool`), and removing every touched candidate's *entire* `near_cluster_id`
+        from the pool the next step draws from (R6, `_remove_clusters`): `registry_target`
+        roots at `"eval"` shape from the C1-int-eligible subset of certified (registry),
+        `heldout_roots - registry_target` more at `"eval"` shape from whatever remains
+        (free held-out), `train_roots` at `"train"` shape from whatever remains after that
+        (train) -> build the C1-int registry from the held-out roots, registry-designated
+        ones first so `build_registry` can never substitute a free root for one of them
+        (`intervention.build_registry`) -> write everything (`write_corpus`).
+
+        **Loud failure, never a partial corpus.** None of the following are caught: (1)
+        `registry_target > heldout_roots` -- a request that can never be satisfiable, checked
+        before any generation happens; (2) any of the three `_fill_pool` walks (registry,
+        free held-out, train) exhausts its entire ranked candidate pool before reaching its
+        target -- reported by name, with exactly how many candidates were tried and how many
+        passed; (3) any tier's realized share of its 9-cohort ceiling falls under
+        `MIN_TIER_SHARE`. `intervention.build_registry` can also raise `RegistryTooSmallError`
+        on its own -- deliberately left unhandled, it is exactly as loud as this function's
+        own checks (and, given this function's own registry-eligibility selection above,
+        should only ever fire from a genuine bug, not from ordinary bad luck). None of these
+        conditions get a retry or a silently-reduced target (task contract) -- the caller
+        sees the real counts and decides whether to grow `n_candidate_roots` and try again.
+        """
+        if registry_target > heldout_roots:
+            raise ValueError(f"build: registry_target={registry_target} cannot exceed heldout_roots={heldout_roots}")
+        # A pilot pool sized to n_candidate_roots alone is unreliable at small scale: two
+        # of generate_roots's marginal features (n_scc, max_scc_size) are floored
+        # integers with heavy ties at their minimum (pilot_bin_shares's own docstring),
+        # so a too-small pilot pool can report a spuriously-zero bin share purely from
+        # sampling noise, and generate_roots's bin cap (ceil(n_target * share * (1 +
+        # BIN_TOLERANCE))) then locks that bin at capacity 0 forever -- measured directly
+        # by this module's own test suite hitting generate_roots's HARD_ABANDON path at
+        # n_candidate_roots as high as 200 with a matching-size pilot pool.
+        # `tests/test_generator.py` decouples the two for exactly this reason (its shared
+        # pilot pool is a fixed 100 regardless of the generate_roots target under test);
+        # this module follows the same convention with a larger floor (300, not 100 --
+        # still measurably tighter on `bin_full` deadlocks at n_candidate_roots in the low
+        # hundreds) rather than tying pilot-pool size to the caller's candidate count.
+        pilot_pool_size = max(300, n_candidate_roots)
+        pilot_pool = generator.build_pilot_pool(_derive_seed(seed, "pilot"), pilot_pool_size)
+        bin_edges = generator.pilot_bin_edges(pilot_pool)
+        bin_shares = generator.pilot_bin_shares(pilot_pool, bin_edges)
+        pilot_pool_hash = generator.pilot_pool_hash(pilot_pool)
+
+        scalers = descriptors.fit_scalers(pilot_pool)
+        pilot_descriptors = np.array([descriptors.descriptor(fsm, scalers) for fsm in pilot_pool], dtype=object)
+        # `compute_d_near` and `nn_percentiles` both scan the same pilot descriptors --
+        # `compute_d_near` literally returns `nn_percentiles(...)["p5"]` internally, so
+        # this pays for that scan twice. Called as two named, separately-documented
+        # functions anyway (rather than reusing one's numeric result under the other's
+        # name) because both are named explicitly in this module's brief and both values
+        # (D_NEAR itself, and the full p5/p50/p95 the manifest also publishes) matter --
+        # the pilot pool is small enough (see pilot_pool_size above) that the repeated
+        # O(n^2) scan costs milliseconds, not a real budget concern.
+        d_near = descriptors.compute_d_near(pilot_descriptors)
+        pilot_percentiles = descriptors.nn_percentiles(pilot_descriptors)
+
+        gen_result = generator.generate_roots(
+            _derive_seed(seed, "roots"), n_candidate_roots, bin_edges, bin_shares, pilot_pool_hash=pilot_pool_hash
+        )
+
+        # Dedup defensively by fsm_hash (generate_roots does not guarantee distinctness
+        # across strata a priori, though collisions are not expected in practice), then
+        # fix a canonical, content-derived processing order -- never generation order,
+        # which is an implementation detail of generate_roots's internal RNG walk.
+        roots_by_hash: dict[str, generator.Root] = {}
+        for root in gen_result.roots:
+            roots_by_hash.setdefault(identity.fsm_hash(root.fsm), root)
+
+        rejection_counts: Counter[str] = Counter()
+        certified: dict[str, RootSpecs] = {}
+        for fsm_hash in sorted(roots_by_hash):
+            rng = random.Random(_derive_seed(seed, "specs", fsm_hash))
+            root_specs, reason = specs_module._build_specs_for_root_with_reason(roots_by_hash[fsm_hash], rng)
+            if root_specs is None:
+                rejection_counts[f"specs:{reason}"] += 1
+                continue
+            certified[fsm_hash] = root_specs
+
+        # Descriptors, clustering, and C1-int eligibility over *certified* roots -- no
+        # cohort exists yet, and none of this touches census.build_cohort (module
+        # docstring: this is what makes selecting before cohort-building cheap).
+        certified_hashes = sorted(certified)
+        descriptor_by_hash = {h: descriptors.descriptor(certified[h].fsm, scalers) for h in certified_hashes}
+        certified_descriptors = np.array([descriptor_by_hash[h] for h in certified_hashes], dtype=object)
+        cluster_ids = descriptors.near_cluster_ids(certified_descriptors, certified_hashes, d_near)
+        cluster_id_by_hash = dict(zip(certified_hashes, cluster_ids, strict=True))
+        c1int_eligible_hashes = [h for h in certified_hashes if _c1int_eligible(certified[h])]
+
+        free_heldout_target = heldout_roots - registry_target
+
+        kept_root_specs: dict[str, RootSpecs] = {}
+        kept_cohorts: dict[str, dict[tuple[int, str], tuple[census.Pair, ...] | None]] = {}
+        splits: dict[str, str] = {}
+
+        def _fill_pool(candidate_hashes: list[str], target: int, split_label: str, shape: str, reason: str) -> tuple[list[str], list[str]]:
+            """Rank `candidate_hashes` by diversity (`_rank_all`) and walk that ranking in
+            order, building `shape`-shaped cohorts one candidate at a time, keeping every
+            one that clears `MIN_COHORTS_PER_ROOT` until `target` are kept or the ranking
+            is exhausted. Returns `(kept, tried)` -- `tried` is every candidate actually
+            cohort-tested (kept or not), which the caller removes (whole clusters) from
+            the pool the next selection step draws from, regardless of pass/fail (module
+            docstring: a candidate this module has already spent a cohort-build on is
+            never revisited at a different shape for a different split -- simpler, and
+            avoids double-charging the one expensive operation this redesign exists to
+            bound).
+            """
+            ranking = _rank_all(descriptor_by_hash, candidate_hashes)
+            kept: list[str] = []
+            tried: list[str] = []
+            for fsm_hash in ranking:
+                if len(kept) >= target:
+                    break
+                tried.append(fsm_hash)
+                root_specs = certified[fsm_hash]
+                cohort_map = _build_cohorts_for_split(seed, root_specs, shape)
+                if _count_ok(cohort_map) >= MIN_COHORTS_PER_ROOT:
+                    kept.append(fsm_hash)
+                    kept_root_specs[fsm_hash] = root_specs
+                    kept_cohorts[fsm_hash] = cohort_map
+                    splits[fsm_hash] = split_label
+                else:
+                    rejection_counts[f"cohorts:below_min_{reason}"] += 1
+            return kept, tried
+
+        def _sizing_context(pool_name: str, tried: int, kept: int, target: int) -> str:
+            return (
+                f"build: {pool_name} pool exhausted its ranked candidates after trying {tried} (kept {kept}/{target}); "
+                f"n_candidate_roots={n_candidate_roots}, generated={len(gen_result.roots)}, certified={len(certified)}, "
+                f"c1int_eligible={len(c1int_eligible_hashes)}. Raise n_candidate_roots and retry -- the target is "
+                "never silently reduced."
+            )
+
+        registry_kept, registry_tried = _fill_pool(c1int_eligible_hashes, registry_target, "test_structural", "eval", "registry")
+        if len(registry_kept) < registry_target:
+>           raise RuntimeError(_sizing_context("registry", len(registry_tried), len(registry_kept), registry_target))
+E           RuntimeError: build: registry pool exhausted its ranked candidates after trying 4 (kept 1/5); n_candidate_roots=200, generated=200, certified=67, c1int_eligible=4. Raise n_candidate_roots and retry -- the target is never silently reduced.
+
+src/constrained_trace_ebm/build.py:455: RuntimeError
+__ ERROR at setup of test_write_corpus_returns_one_hash_per_materialized_file __
+
+tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=<pluggy._tracing.TagTracerSub object at 0x106a7aea0>, _basetemp=PosixPath...folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def two_builds(tmp_path_factory: pytest.TempPathFactory):
+        """Two independent `build()` calls, identical seed and parameters, into two
+        separate clean directories -- shared by the reproducibility test and every
+        content test below, so the (expensive) pipeline runs exactly twice for this whole
+        file rather than once per test.
+        """
+        dir_a = tmp_path_factory.mktemp("corpus_a")
+        dir_b = tmp_path_factory.mktemp("corpus_b")
+>       corpus_a = build.build(
+            _SEED,
+            dir_a,
+            n_candidate_roots=_N_CANDIDATES,
+            train_roots=_TRAIN_ROOTS,
+            heldout_roots=_HELDOUT_ROOTS,
+            registry_target=_REGISTRY_TARGET,
+        )
+
+tests/test_build.py:64:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+seed = 20260808
+out_dir = PosixPath('/private/var/folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93/corpus_a0')
+n_candidate_roots = 200, train_roots = 20, heldout_roots = 10
+registry_target = 5
+
+    def build(
+        seed: int,
+        out_dir: Path,
+        *,
+        n_candidate_roots: int = 600,
+        train_roots: int = TRAIN_ROOTS,
+        heldout_roots: int = HELDOUT_ROOTS,
+        registry_target: int = _DEFAULT_REGISTRY_TARGET,
+    ) -> Corpus:
+        """Assemble and materialize one frozen corpus under `out_dir`, or fail loudly.
+
+        Pipeline (see module docstring for why this exact order): calibrate a pilot pool
+        (`generator.build_pilot_pool` -> `pilot_bin_edges`/`pilot_bin_shares`,
+        `descriptors.fit_scalers`, `descriptors.nn_percentiles` for `D_NEAR`) -> generate
+        `n_candidate_roots` structurally-valid, gadget-verified roots
+        (`generator.generate_roots`) -> certify three specs per root
+        (`specs.build_specs_for_root`) -> compute descriptors/`near_cluster_id` and C1-int
+        eligibility (`intervention.build_quadruple`) for every *certified* root, still
+        without building a single cohort -> select three pools in a fixed order, each
+        ranked by diversity over whatever remains (`_rank_all`) and walked in that order
+        building real cohorts one candidate at a time until its target is met, discarding
+        (never re-ranking, never randomly substituting) any candidate that fails D5
+        (`_fill_pool`), and removing every touched candidate's *entire* `near_cluster_id`
+        from the pool the next step draws from (R6, `_remove_clusters`): `registry_target`
+        roots at `"eval"` shape from the C1-int-eligible subset of certified (registry),
+        `heldout_roots - registry_target` more at `"eval"` shape from whatever remains
+        (free held-out), `train_roots` at `"train"` shape from whatever remains after that
+        (train) -> build the C1-int registry from the held-out roots, registry-designated
+        ones first so `build_registry` can never substitute a free root for one of them
+        (`intervention.build_registry`) -> write everything (`write_corpus`).
+
+        **Loud failure, never a partial corpus.** None of the following are caught: (1)
+        `registry_target > heldout_roots` -- a request that can never be satisfiable, checked
+        before any generation happens; (2) any of the three `_fill_pool` walks (registry,
+        free held-out, train) exhausts its entire ranked candidate pool before reaching its
+        target -- reported by name, with exactly how many candidates were tried and how many
+        passed; (3) any tier's realized share of its 9-cohort ceiling falls under
+        `MIN_TIER_SHARE`. `intervention.build_registry` can also raise `RegistryTooSmallError`
+        on its own -- deliberately left unhandled, it is exactly as loud as this function's
+        own checks (and, given this function's own registry-eligibility selection above,
+        should only ever fire from a genuine bug, not from ordinary bad luck). None of these
+        conditions get a retry or a silently-reduced target (task contract) -- the caller
+        sees the real counts and decides whether to grow `n_candidate_roots` and try again.
+        """
+        if registry_target > heldout_roots:
+            raise ValueError(f"build: registry_target={registry_target} cannot exceed heldout_roots={heldout_roots}")
+        # A pilot pool sized to n_candidate_roots alone is unreliable at small scale: two
+        # of generate_roots's marginal features (n_scc, max_scc_size) are floored
+        # integers with heavy ties at their minimum (pilot_bin_shares's own docstring),
+        # so a too-small pilot pool can report a spuriously-zero bin share purely from
+        # sampling noise, and generate_roots's bin cap (ceil(n_target * share * (1 +
+        # BIN_TOLERANCE))) then locks that bin at capacity 0 forever -- measured directly
+        # by this module's own test suite hitting generate_roots's HARD_ABANDON path at
+        # n_candidate_roots as high as 200 with a matching-size pilot pool.
+        # `tests/test_generator.py` decouples the two for exactly this reason (its shared
+        # pilot pool is a fixed 100 regardless of the generate_roots target under test);
+        # this module follows the same convention with a larger floor (300, not 100 --
+        # still measurably tighter on `bin_full` deadlocks at n_candidate_roots in the low
+        # hundreds) rather than tying pilot-pool size to the caller's candidate count.
+        pilot_pool_size = max(300, n_candidate_roots)
+        pilot_pool = generator.build_pilot_pool(_derive_seed(seed, "pilot"), pilot_pool_size)
+        bin_edges = generator.pilot_bin_edges(pilot_pool)
+        bin_shares = generator.pilot_bin_shares(pilot_pool, bin_edges)
+        pilot_pool_hash = generator.pilot_pool_hash(pilot_pool)
+
+        scalers = descriptors.fit_scalers(pilot_pool)
+        pilot_descriptors = np.array([descriptors.descriptor(fsm, scalers) for fsm in pilot_pool], dtype=object)
+        # `compute_d_near` and `nn_percentiles` both scan the same pilot descriptors --
+        # `compute_d_near` literally returns `nn_percentiles(...)["p5"]` internally, so
+        # this pays for that scan twice. Called as two named, separately-documented
+        # functions anyway (rather than reusing one's numeric result under the other's
+        # name) because both are named explicitly in this module's brief and both values
+        # (D_NEAR itself, and the full p5/p50/p95 the manifest also publishes) matter --
+        # the pilot pool is small enough (see pilot_pool_size above) that the repeated
+        # O(n^2) scan costs milliseconds, not a real budget concern.
+        d_near = descriptors.compute_d_near(pilot_descriptors)
+        pilot_percentiles = descriptors.nn_percentiles(pilot_descriptors)
+
+        gen_result = generator.generate_roots(
+            _derive_seed(seed, "roots"), n_candidate_roots, bin_edges, bin_shares, pilot_pool_hash=pilot_pool_hash
+        )
+
+        # Dedup defensively by fsm_hash (generate_roots does not guarantee distinctness
+        # across strata a priori, though collisions are not expected in practice), then
+        # fix a canonical, content-derived processing order -- never generation order,
+        # which is an implementation detail of generate_roots's internal RNG walk.
+        roots_by_hash: dict[str, generator.Root] = {}
+        for root in gen_result.roots:
+            roots_by_hash.setdefault(identity.fsm_hash(root.fsm), root)
+
+        rejection_counts: Counter[str] = Counter()
+        certified: dict[str, RootSpecs] = {}
+        for fsm_hash in sorted(roots_by_hash):
+            rng = random.Random(_derive_seed(seed, "specs", fsm_hash))
+            root_specs, reason = specs_module._build_specs_for_root_with_reason(roots_by_hash[fsm_hash], rng)
+            if root_specs is None:
+                rejection_counts[f"specs:{reason}"] += 1
+                continue
+            certified[fsm_hash] = root_specs
+
+        # Descriptors, clustering, and C1-int eligibility over *certified* roots -- no
+        # cohort exists yet, and none of this touches census.build_cohort (module
+        # docstring: this is what makes selecting before cohort-building cheap).
+        certified_hashes = sorted(certified)
+        descriptor_by_hash = {h: descriptors.descriptor(certified[h].fsm, scalers) for h in certified_hashes}
+        certified_descriptors = np.array([descriptor_by_hash[h] for h in certified_hashes], dtype=object)
+        cluster_ids = descriptors.near_cluster_ids(certified_descriptors, certified_hashes, d_near)
+        cluster_id_by_hash = dict(zip(certified_hashes, cluster_ids, strict=True))
+        c1int_eligible_hashes = [h for h in certified_hashes if _c1int_eligible(certified[h])]
+
+        free_heldout_target = heldout_roots - registry_target
+
+        kept_root_specs: dict[str, RootSpecs] = {}
+        kept_cohorts: dict[str, dict[tuple[int, str], tuple[census.Pair, ...] | None]] = {}
+        splits: dict[str, str] = {}
+
+        def _fill_pool(candidate_hashes: list[str], target: int, split_label: str, shape: str, reason: str) -> tuple[list[str], list[str]]:
+            """Rank `candidate_hashes` by diversity (`_rank_all`) and walk that ranking in
+            order, building `shape`-shaped cohorts one candidate at a time, keeping every
+            one that clears `MIN_COHORTS_PER_ROOT` until `target` are kept or the ranking
+            is exhausted. Returns `(kept, tried)` -- `tried` is every candidate actually
+            cohort-tested (kept or not), which the caller removes (whole clusters) from
+            the pool the next selection step draws from, regardless of pass/fail (module
+            docstring: a candidate this module has already spent a cohort-build on is
+            never revisited at a different shape for a different split -- simpler, and
+            avoids double-charging the one expensive operation this redesign exists to
+            bound).
+            """
+            ranking = _rank_all(descriptor_by_hash, candidate_hashes)
+            kept: list[str] = []
+            tried: list[str] = []
+            for fsm_hash in ranking:
+                if len(kept) >= target:
+                    break
+                tried.append(fsm_hash)
+                root_specs = certified[fsm_hash]
+                cohort_map = _build_cohorts_for_split(seed, root_specs, shape)
+                if _count_ok(cohort_map) >= MIN_COHORTS_PER_ROOT:
+                    kept.append(fsm_hash)
+                    kept_root_specs[fsm_hash] = root_specs
+                    kept_cohorts[fsm_hash] = cohort_map
+                    splits[fsm_hash] = split_label
+                else:
+                    rejection_counts[f"cohorts:below_min_{reason}"] += 1
+            return kept, tried
+
+        def _sizing_context(pool_name: str, tried: int, kept: int, target: int) -> str:
+            return (
+                f"build: {pool_name} pool exhausted its ranked candidates after trying {tried} (kept {kept}/{target}); "
+                f"n_candidate_roots={n_candidate_roots}, generated={len(gen_result.roots)}, certified={len(certified)}, "
+                f"c1int_eligible={len(c1int_eligible_hashes)}. Raise n_candidate_roots and retry -- the target is "
+                "never silently reduced."
+            )
+
+        registry_kept, registry_tried = _fill_pool(c1int_eligible_hashes, registry_target, "test_structural", "eval", "registry")
+        if len(registry_kept) < registry_target:
+>           raise RuntimeError(_sizing_context("registry", len(registry_tried), len(registry_kept), registry_target))
+E           RuntimeError: build: registry pool exhausted its ranked candidates after trying 4 (kept 1/5); n_candidate_roots=200, generated=200, certified=67, c1int_eligible=4. Raise n_candidate_roots and retry -- the target is never silently reduced.
+
+src/constrained_trace_ebm/build.py:455: RuntimeError
+=================================== FAILURES ===================================
+______________________ test_tier_share_floor_fails_loudly ______________________
+
+tmp_path = PosixPath('/private/var/folders/q0/t0rszn4j4lj2h8p868fzf6wm0000gn/T/pytest-of-captain/pytest-93/test_tier_share_floor_fails_lo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x14bd0d050>
+
+    def test_tier_share_floor_fails_loudly(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        """`MIN_TIER_SHARE` raised to a level no real corpus tier realistically clears
+        (99%, against a measured real T3 rate of ~21%) -- a deterministic trigger of the
+        anti-bias floor that does not depend on which tier a small, luck-sensitive run
+        happens to under-fill. Small `train_roots`/`heldout_roots` (4/4) are enough: the
+        tier check fires regardless of scale once `MIN_TIER_SHARE` is unreachable.
+        """
+        monkeypatch.setattr(build, "MIN_TIER_SHARE", 0.99)
+>       with pytest.raises(RuntimeError, match="MIN_TIER_SHARE"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'MIN_TIER_SHARE'
+E         Actual message: 'build: registry pool exhausted its ranked candidates after trying 2 (kept 0/2); n_candidate_roots=60, generated=60, certified=21, c1int_eligible=2. Raise n_candidate_roots and retry -- the target is never silently reduced.'
+
+tests/test_build.py:249: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.13/site-packages/networkx/utils/backends.py:551
+tests/test_build.py::test_two_builds_from_a_clean_directory_produce_identical_file_hashes
+tests/test_build.py::test_fewer_candidate_roots_than_requested_fails_loudly
+tests/test_build.py::test_registry_target_unreachable_fails_loudly
+tests/test_build.py::test_tier_share_floor_fails_loudly
+tests/test_descriptors.py::test_descriptor_invariant_under_relabelling
+tests/test_descriptors.py::test_near_duplicate_fsm_closer_than_random
+tests/test_descriptors.py::test_wl_not_an_identity_oracle
+  /Users/captain/Documents/Projects/constrained-trace-ebm/.venv/lib/python3.13/site-packages/networkx/utils/backends.py:551: UserWarning: The hashes produced for directed graphs changed in v3.5 due to a bugfix (see documentation).
+    return self.orig_func(*args, **kwargs)
+
+tests/exact/test_analysis.py::test_mutant_fails[T16_stratified_weights-strata_unweighted]
+  /Users/captain/Documents/Projects/constrained-trace-ebm/tests/exact/reference.py:434: RuntimeWarning: invalid value encountered in divide
+    total = total + boot.count([s == d for s in stratum]) / n_all * (g - o)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+831.29s call     tests/test_audit.py::test_ctebm_data_audit_exits_zero_at_full_corpus_scale
+359.65s call     tests/test_generator.py::test_generate_roots_hard_abandon_raises
+300.01s call     tests/test_corpus.py::test_build_corpus_is_deterministic_in_its_seed
+125.21s call     tests/test_audit.py::test_ctebm_data_audit_exits_nonzero_on_a_small_corpus
+99.17s setup    tests/test_audit.py::test_audit_split_completeness_reports_the_min_heldout_shortfall
+69.20s setup    tests/test_corpus.py::test_every_spec_passes_validate_and_compiles_under_m_max
+59.69s call     tests/exact/test_registry.py::test_real[T12_counts]
+58.97s call     tests/test_generator.py::test_generate_roots_hard_abandon_names_starved_bin
+51.75s call     tests/test_dataset.py::test_every_pair_is_a_genuine_hamming1_witness
+49.60s call     tests/test_pairs.py::test_prefix_pairs_stay_inside_one_spec_horizon_and_regime
+=========================== short test summary info ============================
+FAILED tests/test_build.py::test_tier_share_floor_fails_loudly - AssertionErr...
+ERROR tests/test_build.py::test_two_builds_from_a_clean_directory_produce_identical_file_hashes
+ERROR tests/test_build.py::test_role_never_appears_in_a_data_file - RuntimeEr...
+ERROR tests/test_build.py::test_no_pair_crosses_train_and_heldout_from_the_same_root
+ERROR tests/test_build.py::test_manifest_has_every_required_key_and_no_empty_values
+ERROR tests/test_build.py::test_registry_rows_share_fsm_and_differ_only_in_spec_id
+ERROR tests/test_build.py::test_write_corpus_returns_one_hash_per_materialized_file
+1 failed, 1144 passed, 9 warnings, 6 errors in 2722.56s (0:45:22)

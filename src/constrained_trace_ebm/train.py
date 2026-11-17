@@ -54,10 +54,13 @@ import torch
 from constrained_trace_ebm import config, dataset, pairs
 from constrained_trace_ebm.dataset import DEV, FIT, FrozenCorpus
 from constrained_trace_ebm.features import (
+    _K_OFFSET,
+    _TRIGGER_OFFSET,
     encode_events,
     encode_spec,
     hard_state_marginal,
 )
+from constrained_trace_ebm.fsm import Spec
 from constrained_trace_ebm.losses import (
     classifier_bce_loss,
     classifier_energy_equivalent,
@@ -65,6 +68,7 @@ from constrained_trace_ebm.losses import (
     paired_ranking_accuracy,
 )
 from constrained_trace_ebm.model import BinaryClassifier, EnergyModel
+from constrained_trace_ebm.model_v2 import RecursiveEnergy
 from constrained_trace_ebm.pairs import PrefixPair
 from constrained_trace_ebm.validate import ValidationError
 
@@ -154,28 +158,34 @@ class FeatureCache:
     therefore identical to recomputing, not an approximation of it.
     """
 
-    def __init__(self, corpus: FrozenCorpus) -> None:
+    def __init__(self, corpus: FrozenCorpus, extra_specs: dict[str, Spec] | None = None) -> None:
         self._corpus = corpus
+        self._extra = extra_specs or {}  # jalon 1: option-E rules, not in the frozen corpus
         self._marginals: dict[tuple[str, str], torch.Tensor] = {}
         self._specs: dict[str, object] = {}
 
+    def spec(self, spec_id: str) -> Spec:
+        return self._extra[spec_id] if spec_id in self._extra else self._corpus.specs[spec_id].spec
+
     def spec_features(self, spec_id: str):
         if spec_id not in self._specs:
-            self._specs[spec_id] = encode_spec(self._corpus.specs[spec_id].spec)
+            self._specs[spec_id] = encode_spec(self.spec(spec_id))
         return self._specs[spec_id]
 
     def marginal(self, spec_id: str, parent_pair_hash: str, side: str, events: tuple[str, ...], length: int):
         key = (parent_pair_hash, side)
         if key not in self._marginals:
             parent = self._parent_trace(parent_pair_hash, side)
-            fsm = self._corpus.specs[spec_id].spec.fsm
-            self._marginals[key] = hard_state_marginal(fsm, parent)
+            # Option-E pairs have no corpus parent and are always full length: the trace is its own parent.
+            self._marginals[key] = hard_state_marginal(self.spec(spec_id).fsm, events if parent is None else parent)
         return self._marginals[key][: length + 1]
 
-    def _parent_trace(self, parent_pair_hash: str, side: str) -> tuple[str, ...]:
+    def _parent_trace(self, parent_pair_hash: str, side: str) -> tuple[str, ...] | None:
         if not hasattr(self, "_by_hash"):
             self._by_hash = {p.pair_hash: p for p in self._corpus.pairs}
-        parent = self._by_hash[parent_pair_hash]
+        parent = self._by_hash.get(parent_pair_hash)
+        if parent is None:
+            return None
         return parent.positive if side == "positive" else parent.negative
 
 
@@ -213,15 +223,40 @@ def _stack(cache: FeatureCache, batch: list[PrefixPair], side: str, arm: str) ->
     if arm == "event_only":
         return inputs
 
-    features = [cache.spec_features(e.spec_id) for e in batch]
+    features = [cache.spec_features(e.spec_for(side)) for e in batch]
     inputs["state_marginal"] = torch.stack(
-        [cache.marginal(e.spec_id, e.parent_pair_hash, side, ev, length) for e, ev in zip(batch, events)]
+        [cache.marginal(e.spec_for(side), e.parent_pair_hash, side, ev, length) for e, ev in zip(batch, events)]
     )
     inputs["spec_transitions"] = torch.stack([f.transitions for f in features])
     inputs["spec_labels"] = torch.stack([f.labels for f in features])
     inputs["spec_properties"] = torch.stack([f.properties for f in features])
     inputs["slot_mask"] = torch.stack([f.slot_mask for f in features])
+    if arm in CONTROL_ARMS:
+        _mask_control(inputs, arm)
     return inputs
+
+
+# Jalon 1 learned controls (protocol, « Les modèles et les contrôles »): M1 with part of its input hidden.
+CONTROL_ARMS = ("c0", "c1p", "c2")
+M2_ARMS = ("m2_number", "m2_marks")
+
+
+def _mask_control(inputs: dict, arm: str) -> None:
+    """c0: the rule entirely hidden (properties and machine; one constant slot left so the energy
+    still sums over steps). c1p: the trace hidden, the whole rule visible. c2: in every slot the
+    trigger and the response hidden, the deadline left (only RespondWithin fills those fields)."""
+    if arm == "c0":
+        for key in ("spec_properties", "spec_transitions", "spec_labels"):
+            inputs[key] = torch.zeros_like(inputs[key])
+        inputs["slot_mask"] = torch.zeros_like(inputs["slot_mask"])
+        inputs["slot_mask"][:, 0] = 1.0
+    elif arm == "c1p":
+        inputs["event_dist"] = torch.zeros_like(inputs["event_dist"])
+        inputs["state_marginal"] = torch.zeros_like(inputs["state_marginal"])
+    else:
+        props = inputs["spec_properties"].clone()
+        props[:, :, _TRIGGER_OFFSET:_K_OFFSET] = 0.0
+        inputs["spec_properties"] = props
 
 
 def _build_model(arm: str) -> EnergyModel | BinaryClassifier:
@@ -230,7 +265,9 @@ def _build_model(arm: str) -> EnergyModel | BinaryClassifier:
     trainable arm still goes through `EnergyModel`."""
     if arm == "binary_classifier":
         return BinaryClassifier()
-    return EnergyModel(arm=arm)
+    if arm in M2_ARMS:
+        return RecursiveEnergy(marks=arm == "m2_marks")
+    return EnergyModel(arm="global" if arm in CONTROL_ARMS else arm)
 
 
 def energies(model: EnergyModel | BinaryClassifier, cache: FeatureCache, batch: list[PrefixPair], arm: str):
@@ -248,7 +285,9 @@ def energies(model: EnergyModel | BinaryClassifier, cache: FeatureCache, batch: 
     neg_out = model(**_stack(cache, batch, "negative", arm))
     if arm == "binary_classifier":
         return classifier_energy_equivalent(pos_out.logit_valid), classifier_energy_equivalent(neg_out.logit_valid)
-    return pos_out.energy, neg_out.energy
+    # M2 in training returns one energy per outer loop, [n_outer, B]: flattened, the
+    # margin loss averages over the loops, which is the deep supervision of §11.8.
+    return pos_out.energy.reshape(-1), neg_out.energy.reshape(-1)
 
 
 # ---------------------------------------------------------------------------

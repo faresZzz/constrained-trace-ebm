@@ -2,14 +2,19 @@
 
 Covers, in order: `structural_features`'s determinism and relabelling
 invariance; `sample_root`'s per-call contract (validity, reachability, exact
-stratum match, reserved-proposition non-vacuity); the certified-goal
-gadget's BFS helpers on a hand-built example and its all-or-nothing presence
+stratum match, reach-target non-vacuity); D6 "non-private labels" (the
+certified-goal gadget's label construction -- C_A/C_B/G's size and
+distinctness, the leurre, non-privacy condition (4), and its own
+`NonPrivateLabelsExhausted` rejection reason); the certified-goal gadget's
+BFS helpers on a hand-built example and its all-or-nothing presence
 below/above `GADGET_MIN_STATES`; `generate_roots`'s hard rules (no silent
 reassignment, every accepted root's gadget re-verified, pilot-derived
 marginal quotas never a cartesian product) and its hard abandon (including
 that it names the starved `(feature, bin)`); cross-process reproducibility;
-and the published acceptance rate against the old rejection-sampling
-pipeline's measured 0.236%.
+and the acceptance rate against the old rejection-sampling pipeline's
+measured 0.236% (measured directly against `sample_root`, not through
+`generate_roots` -- see that test's own docstring for why, and for D6's
+measured effect on `generate_roots`'s corpus-level throughput).
 
 A T2 witness-position spread guard was tried here too and removed as a
 measured negative result -- see `generator.py`'s module docstring for the
@@ -182,7 +187,10 @@ def test_sample_root_reach_target_not_in_initial_label() -> None:
     checked = 0
     for _ in range(20):
         for target_size in range(4, 11):
-            root = generator.sample_root(rng, target_size, _BIN_EDGES)
+            try:
+                root = generator.sample_root(rng, target_size, _BIN_EDGES)
+            except generator.NonPrivateLabelsExhausted:
+                continue  # D6's own bounded-retry rejection, not this test's concern
             if root is None or root.fsm.n_states < 2:
                 continue
             checked += 1
@@ -197,6 +205,153 @@ def test_sample_root_reach_target_not_in_initial_label() -> None:
                 f"initial state's label {initial_label!r} -- no possible Reach target is non-vacuous"
             )
     assert checked > 0
+
+
+# ---------------------------------------------------------------------------
+# D6 "non-private labels" (2026-09-08): the certified-goal gadget's label
+# construction (sample_root step 0), replacing the old reserved-singleton
+# scheme. C_A/C_B/G are labels[p1]/labels[p2]/labels[goal_state]; the leurre
+# is found structurally below, since sample_root does not expose which state
+# it picked. Two properties from the D6 contract are already covered
+# end-to-end, unaffected by this label change, by existing tests further
+# down and are not duplicated here: the gadget's topology
+# (test_generate_roots_accepted_roots_all_carry_a_verified_gadget) and
+# returned-root minimality (test_generate_roots_returns_only_minimal_roots).
+# ---------------------------------------------------------------------------
+
+
+def _gadget_root(rng: random.Random, target_size: int) -> generator.Root:
+    """One gadget-bearing Root for `target_size` (>= GADGET_MIN_STATES),
+    re-drawing on `NonPrivateLabelsExhausted` -- D6's own bounded-retry
+    rejection (measured ~1% of attempts at this stratum, see
+    `test_sample_root_acceptance_rate_beats_old_pipeline`), not a
+    construction bug, so tests that need *a* root don't fail on it."""
+    while True:
+        try:
+            root = generator.sample_root(rng, target_size, _BIN_EDGES)
+        except generator.NonPrivateLabelsExhausted:
+            continue
+        if root is not None:
+            return root
+
+
+def test_d6_certified_conjunctions_size_two_and_distinct() -> None:
+    """C_A = labels[p1], C_B = labels[p2], G = labels[goal_state]: each is a
+    size-2 subset of ATOMIC_PROPS, and the three are pairwise distinct as
+    *sets* -- atom overlap between them is explicitly permitted by D6, only
+    the three conjunctions themselves must differ."""
+    rng = random.Random(_SEED + 10)
+    for _ in range(15):
+        for target_size in _FEASIBLE_STRATA:
+            root = _gadget_root(rng, target_size)
+            c_a = root.fsm.labels[root.p1]
+            c_b = root.fsm.labels[root.p2]
+            g_ = root.fsm.labels[root.goal_state]
+            assert len(c_a) == 2 and len(c_b) == 2 and len(g_) == 2
+            assert len({c_a, c_b, g_}) == 3, f"C_A={c_a}, C_B={c_b}, G={g_} not pairwise distinct"
+
+
+def test_d6_decoy_state_exists_outside_gadget() -> None:
+    """At least one state outside {p1, p2, goal_state} carries a size-2
+    label distinct from C_A/C_B/G -- the leurre from step (2). `sample_root`
+    does not expose which state was picked, so it is found structurally."""
+    rng = random.Random(_SEED + 11)
+    for _ in range(15):
+        for target_size in _FEASIBLE_STRATA:
+            root = _gadget_root(rng, target_size)
+            fsm = root.fsm
+            certified = {fsm.labels[root.p1], fsm.labels[root.p2], fsm.labels[root.goal_state]}
+            other_states = [s for s in range(fsm.n_states) if s not in (root.p1, root.p2, root.goal_state)]
+            decoys = [
+                s for s in other_states if len(fsm.labels.get(s, frozenset())) == 2 and fsm.labels[s] not in certified
+            ]
+            assert decoys, f"target_size={target_size}: no size-2, non-certified label among {other_states}"
+
+
+def test_d6_other_states_never_carry_a_certified_conjunction() -> None:
+    """Every state outside {p1, p2, goal_state} -- state 0 included -- draws
+    from a pool that excludes C_A, C_B, G, and the leurre's own conjunction,
+    so none of them can equal any of the four reserved labels, and none
+    exceeds size 2, by construction."""
+    rng = random.Random(_SEED + 12)
+    for _ in range(15):
+        for target_size in _FEASIBLE_STRATA:
+            root = _gadget_root(rng, target_size)
+            fsm = root.fsm
+            certified = {fsm.labels[root.p1], fsm.labels[root.p2], fsm.labels[root.goal_state]}
+            other_states = [s for s in range(fsm.n_states) if s not in (root.p1, root.p2, root.goal_state)]
+            for s in other_states:
+                label = fsm.labels.get(s, frozenset())
+                assert len(label) <= 2, f"target_size={target_size}: state {s} label {label!r} exceeds size 2"
+                assert label not in certified, f"target_size={target_size}: state {s} carries a certified conjunction"
+
+
+def test_d6_each_certified_conjunction_carried_by_exactly_one_state() -> None:
+    """C_A, C_B, and G are each carried by exactly one state in the whole
+    FSM, and the leurre's own conjunction is uniquely carried too --
+    guaranteed by step (3)'s fill pool excluding all four exact sets from
+    every *other* state's draw. The leurre's identity is not exposed by
+    `sample_root`, and two *ordinary* filler states coincidentally drawing
+    the same (non-reserved) value from the 18-subset pool is allowed by D6
+    and not itself a violation -- so the leurre is found here as *a*
+    size-2, non-certified conjunction that is uniquely carried, rather than
+    assumed to be whichever one is found first."""
+    rng = random.Random(_SEED + 13)
+    for _ in range(15):
+        for target_size in _FEASIBLE_STRATA:
+            root = _gadget_root(rng, target_size)
+            fsm = root.fsm
+            c_a, c_b, g_ = fsm.labels[root.p1], fsm.labels[root.p2], fsm.labels[root.goal_state]
+            for conjunction in (c_a, c_b, g_):
+                carriers = [s for s in range(fsm.n_states) if fsm.labels.get(s, frozenset()) == conjunction]
+                assert len(carriers) == 1, (
+                    f"target_size={target_size}: {conjunction!r} carried by {carriers}, not exactly one state"
+                )
+            certified = {c_a, c_b, g_}
+            other_states = [s for s in range(fsm.n_states) if s not in (root.p1, root.p2, root.goal_state)]
+            size_two_others = Counter(
+                fsm.labels[s]
+                for s in other_states
+                if len(fsm.labels.get(s, frozenset())) == 2 and fsm.labels[s] not in certified
+            )
+            assert any(count == 1 for count in size_two_others.values()), (
+                f"target_size={target_size}: no uniquely-carried size-2 label outside the gadget trio "
+                f"(candidates: {dict(size_two_others)}) -- the leurre must be unique"
+            )
+
+
+def test_d6_condition_four_every_certified_atom_surfaces_outside_gadget() -> None:
+    """Every atom of C_A/C_B/G appears on at least one state outside {p1,
+    p2, goal_state} -- D6's non-privacy condition (4), the whole point of
+    this construction: the leurre and state 0 count."""
+    rng = random.Random(_SEED + 14)
+    for _ in range(15):
+        for target_size in _FEASIBLE_STRATA:
+            root = _gadget_root(rng, target_size)
+            fsm = root.fsm
+            certified_atoms = fsm.labels[root.p1] | fsm.labels[root.p2] | fsm.labels[root.goal_state]
+            other_states = [s for s in range(fsm.n_states) if s not in (root.p1, root.p2, root.goal_state)]
+            covered = frozenset().union(*(fsm.labels.get(s, frozenset()) for s in other_states))
+            assert certified_atoms <= covered, (
+                f"target_size={target_size}: atoms {certified_atoms - covered} never surface "
+                f"outside {{p1, p2, goal_state}}"
+            )
+
+
+def test_non_private_labels_exhausted_is_its_own_rejection_reason(monkeypatch) -> None:
+    """D6 condition (4) failing after `_LABEL_REDRAW_BUDGET` re-draws must be
+    its own `generate_roots` rejection cause (`"non_private_labels"`), never
+    folded into `"invalid_construction"` (reserved for `ValidationError`).
+    Forces it deterministically by shrinking `_LABEL_REDRAW_BUDGET` to 0 (no
+    retries at all -- measured: this alone makes condition (4) fail on
+    ~85-90% of gadget-eligible attempts, instead of relying on the unforced
+    ~1% rate), and keeps `n_target` small (4, one per feasible stratum) so
+    the run finishes well inside the unmodified `HARD_ABANDON_CANDIDATES`
+    budget despite the much higher rejection rate this induces."""
+    monkeypatch.setattr(generator, "_LABEL_REDRAW_BUDGET", 0)
+    edges, shares = _feasible_bin_setup(monkeypatch)
+    result = generator.generate_roots(_SEED, 4, edges, shares)
+    assert result.rejection_counts.get("non_private_labels", 0) > 0
 
 
 # ---------------------------------------------------------------------------
@@ -534,6 +689,32 @@ def test_generate_roots_reproducible_across_processes() -> None:
 # Acceptance rate: still the point of this module, even with the gadget's
 # real cost (RULE DURE 2 is a much smaller margin now -- see the assertion).
 # ---------------------------------------------------------------------------
+
+
+def test_structural_features_agree_on_raw_and_minimal_for_delivered_roots() -> None:
+    """DO-18: the quota features read the FSM **as drawn**, never
+    `identity.minimal_fsm`, so bin occupancy cannot depend on the label
+    vocabulary (rule 1 moves labels; it must not move bins). That is only
+    safe because for every root `generate_roots` actually delivers the two
+    computations agree: `wrong_stratum` rejects any candidate whose minimal
+    state count differs from its stratum, and a bijective Moore quotient
+    leaves the graph isomorphic, so all seven metrics are unchanged."""
+    pool = generator.build_pilot_pool(_SEED, 60)
+    edges = generator.pilot_bin_edges(pool)
+    rng = random.Random(_SEED)
+    checked = 0
+    for _ in range(300):
+        try:
+            root = generator.sample_root(rng, 9, edges)
+        except generator.NonPrivateLabelsExhausted:
+            continue
+        if root is None or identity.minimal_state_count(root.fsm) != 9:
+            continue  # not a deliverable root: generate_roots would reject it as wrong_stratum
+        checked += 1
+        assert generator.structural_features(root.fsm) == generator.structural_features(
+            identity.minimal_fsm(root.fsm)
+        )
+    assert checked > 0, "no deliverable root drawn -- the assertion checked nothing"
 
 
 def test_generate_roots_acceptance_rate_beats_old_pipeline(monkeypatch) -> None:
