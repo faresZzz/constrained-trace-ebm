@@ -430,3 +430,64 @@ Levers on M2-nombre, 300 steps, dev check every 100 (included):
 - `tests/test_jalon1_parts.py`: merge and plan, each check also rejected
   on broken copies (merge without coverage check, duplicates accepted;
   plan blind to memory, one part per evaluation).
+- To evaluate (author, 18/11 09:09 UTC): on Vast (Ryzen 9 5900XT, 16
+  cores / 32 threads) `--parts auto` started 30 single-thread processes
+  and no part was done after 35 min, slower than the 30-45 min estimated
+  for the whole. The processes do not communicate; the estimate counted
+  32 threads as 32 cores. After the run: compare the part durations of
+  the manifest with the Mac single-core measure, then default
+  `usable_cores` to physical cores (threads as an option if the measure
+  says they pay) and read the cgroup v1 CPU quota too. Not changed during
+  the run.
+  Machine readings at 40 min (09:11 UTC): 30 processes at 99.9 % of a
+  logical CPU, 1 thread each, 0.94 GB each, 38 GB free, no swap, cgroup v2
+  quota 30.7 CPU read correctly; top 72.7 % user, 21.6 % system. Likely
+  cause of the system time: glibc returns large float64 buffers to the
+  kernel on every free (mmap threshold), so pages are faulted and zeroed
+  again; to test with MALLOC_MMAP_THRESHOLD_ or jemalloc, with physical
+  cores only.
+  Confirmed (09:12 UTC): 23 270 to 24 000 minor page faults per second
+  per process over 10 s. Watcher cap 6 h (15:10 UTC), fetch then destroy.
+
+## 2026-11-18 -- step 7, the gate on dev: no model passes
+
+- M2 evaluations on Vast (Ryzen 9 5900XT, 16 cores / 32 threads, 30
+  single-thread processes, 15 parts per evaluation), 2 h 47 wall, 0.69 $,
+  6/6 merged, returncode 0. Unpacked into `results/jalon1/full/`
+  (Vast logs in `results/jalon1/vast_m2/`). `combine` ->
+  `results/jalon1/combined_dev.json`.
+- Main registry of dev, right switch (mean of 3 seeds per trace, machine
+  bootstrap, 19 machines), mean [low, high], then k* 7-8 low:
+  m2_number 0.200 [0.182, 0.218], 0.228; c2 0.188 [0.168, 0.207], 0.214;
+  m2_marks 0.187 [0.165, 0.207], 0.177; global 0.146 [0.129, 0.162],
+  0.144; c1p 0.050 [0.038, 0.064], 0.032; c0 0 [0, 0], 0.
+  Gate (low > 0.2 and k* 7-8 low > 0.5): **no arm passes**. Paired
+  differences: m2_number - C1 0.000 [-0.018, 0.018], m2_marks - C1
+  -0.013 [-0.035, 0.007]; m2_number - m2_marks 0.014 [-0.006, 0.035];
+  M2 above M1 (global - m2_number -0.055 [-0.081, -0.033]).
+  Extrapolation registry (k* 10-12, not required): every arm 0.02-0.06.
+- Every learned arm sits on the delay-only level (0.2). C2, which hides
+  trigger and response and keeps only the deadline, is level with M2.
+- **The same-delay pairs are not fitted, even on the training machines.**
+  Threshold-free same-delay test (measure 4) on the fit registry, whose
+  pairs are the ones trained as e_traces: global 0.607-0.639, c2
+  0.617-0.628, m2_number 0.572-0.583, m2_marks 0.574-0.588, and c0 (no
+  rule) 0.591-0.606; on dev main 0.55-0.58 for all. The failure is not
+  generalisation to new machines: the models do not learn to order "responds
+  in d steps" against "in d + 1 steps" at all; their 0.6 comes from trace
+  features that do not depend on the rule (c0 has it too).
+- Detection AUROC is fine (t1 0.83-0.95, t2 0.81-0.89; M2 best), as is
+  the same-trace test (1.0): the models learn "a larger deadline is more
+  permissive" and fault detection, not the timing.
+- No model chosen, so `test_structural` is not read and stays sealed for
+  a later model. H3 on this setup: B (a delay-only shortcut).
+- Next step proposed to the author (not done): a fit test on a few
+  machines with same-delay pairs only (can M1 / M2 even fit them?), on
+  the Mac, before any change of loss, data or model (which would need a
+  dated protocol revision, R1).
+- Speed reading for later: process time per evaluation on Vast, M2-nombre
+  31.1 h / 3, M2-marques 47.9 h / 3, against 3.7 h and 5.9 h on one Mac
+  core: 8.2x per process, 2x from two processes per core, the rest from
+  the system time (page faults) and x86 float64 against Apple's matrix
+  units. The whole job was worth about 3.4 Mac cores: the Mac (4 + 4
+  cores) would likely have been as fast, for free (estimate, not run).

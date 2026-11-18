@@ -32,9 +32,9 @@ Every box needs evidence (a measured number or a file:line). Rule 31: every test
   CHECK: cd ~/Documents/Projects/constrained-trace-ebm && .venv/bin/python -m pytest -q tests/test_jalon1_precision.py 2>&1 | tail -1
   EXPECT: 5 passed
   EVIDENCE: 5 passed (17/11); float64 energies and gradients of M1, C2, both M2 identical to the old code (12/12 tensors), a float32 run differs on 12/12; affected test files 166 passed + test_model 31 passed
-- [ ] G9 trained runs: 3 seeds of M1, C0, C1', C2, M2-nombre, M2-marques, 2 000 steps, grid point 0, each evaluated on dev
-  EVIDENCE: pending (budget decision)
-- [ ] G10 gate read on dev (combined_dev.json), smallest passing model chosen, test_structural read once for it
-  EVIDENCE: pending
+- [x] G9 trained runs: 3 seeds of M1, C0, C1', C2, M2-nombre, M2-marques, 2 000 steps, grid point 0, each evaluated on dev
+  EVIDENCE: 18/18 trained on Modal L40S float32, 12 000 steps (not 2 000: learning curve, journal 17/11), none diverged, about 6 $; 18/18 evaluated in float64 on CPU (12 on the Mac 17/11, 6 M2 on Vast 18/11 in 15 parts each, 0.69 $), returncode 0
+- [x] G10 gate read on dev (combined_dev.json), smallest passing model chosen, test_structural read once for it
+  EVIDENCE: results/jalon1/combined_dev.json (18/11): no arm passes. Lower bounds (all traces > 0.2, k* 7-8 > 0.5): m2_number 0.182 / 0.228, c2 0.168 / 0.214, m2_marks 0.165 / 0.177, global 0.129 / 0.144, c1p 0.038 / 0.032, c0 0 / 0. No model chosen, so test_structural NOT read (left sealed). Answer to H3 on this setup: B
 - [ ] G11 report, page CTE, cursor demonstration, local commit
   EVIDENCE: pending
