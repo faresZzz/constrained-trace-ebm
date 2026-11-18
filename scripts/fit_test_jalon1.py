@@ -22,6 +22,7 @@ from pathlib import Path
 import torch
 
 from constrained_trace_ebm import config, option_e, train
+from constrained_trace_ebm import features as F
 from constrained_trace_ebm.dataset import FIT, load_corpus
 from constrained_trace_ebm.losses import paired_ranking_accuracy
 
@@ -46,6 +47,39 @@ def _fit_only(examples, corpus, allowed):
 
 
 train.assert_no_heldout = _fit_only
+
+
+# Canonical names (FIT_CANON=1, 18/11): every example is renamed so that its rule's trigger is event 0 and its
+# response is atomic proposition 0, the same swap applied to the trace, the machine and every property slot.
+# The automaton and the verdict are unchanged (a renaming); only the symbols the model must link change. If the
+# models then generalise to other machines, what blocked them is linking the rule's symbols to the trace's.
+CANON = os.environ.get("FIT_CANON") == "1"
+_stack = train._stack
+
+
+def _swap(n: int, i: int) -> list[int]:
+    perm = list(range(n))
+    perm[0], perm[i] = perm[i], perm[0]
+    return perm
+
+
+def _canonical_stack(cache, batch, side, arm):
+    inputs = _stack(cache, batch, side, arm)
+    for b, example in enumerate(batch):
+        respond, _ = option_e.split_rule(cache.spec(example.spec_for(side)))
+        pe = _swap(F.N_EVENTS, F._EVENT_INDEX[respond.trigger])
+        pp = _swap(F.N_ATOMIC_PROPS, F._PROP_INDEX[respond.response])
+        inputs["event_dist"][b] = inputs["event_dist"][b][:, pe]
+        inputs["spec_transitions"][b] = inputs["spec_transitions"][b][:, pe, :]
+        inputs["spec_labels"][b] = inputs["spec_labels"][b][:, pp]
+        props = inputs["spec_properties"][b]
+        for offset, perm in ((F._PROPS_OFFSET, pp), (F._TRIGGER_OFFSET, pe), (F._RESPONSE_OFFSET, pp)):
+            props[:, offset:offset + len(perm)] = props[:, offset:offset + len(perm)][:, perm]
+    return inputs
+
+
+if CANON:
+    train._stack = _canonical_stack
 
 
 def pairs_of(corpus, rows: list[dict], machines: list[str]):
@@ -76,7 +110,8 @@ def main(arm: str, steps: int = 1500, n_machines: int = 4) -> dict:
     unseen = pairs_of(corpus, fit, other)
     cache = train.FeatureCache(corpus, option_e.extra_specs(corpus, rows))
     cache.warm(train_pairs + held_out + unseen, processes=2)
-    out_dir = OUT / f"{arm}_m{n_machines}_{steps}"
+    tag = f"{arm}{'_canon' if CANON else ''}_m{n_machines}_{steps}"
+    out_dir = OUT / tag
     started = time.time()
     result = train.train_one(
         corpus, arm=arm, grid_index=0, model_seed=0, checkpoint_dir=out_dir, budget=steps,
@@ -95,7 +130,8 @@ def main(arm: str, steps: int = 1500, n_machines: int = 4) -> dict:
         "held_out_same_machines": accuracy(model, cache, held_out, arm),
         "other_machines": accuracy(model, cache, unseen, arm) if unseen else None,
     }
-    (OUT / f"{arm}_m{n_machines}_{steps}.json").write_text(json.dumps(report, indent=1))
+    report["canonical_names"] = CANON
+    (OUT / f"{tag}.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1))
     return report
 

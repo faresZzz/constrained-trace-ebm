@@ -543,3 +543,19 @@ another project's test suite (times not comparable).
   the attention); on the shared Mac it takes more than 1 h for 250 steps.
   The same test at 32 machines for M2-nombre, M2-marques and C0 proposed
   on a rented card (under 1 $), waiting for the author's go.
+- Same test on a rented RTX 5070 Ti (Vast, 2 000 steps, 32 machines, 4
+  arms side by side; a first try failed in 6 min on torch's file-descriptor
+  tensor sharing, fixed with the file_system strategy): train / held-out
+  same machines / other machines: C0 0.842 / 0.786 / 0.616; M1 0.855 /
+  0.802 / 0.553; M2-nombre 0.728 / 0.713 / 0.571; M2-marques 0.716 /
+  0.713 / 0.580. On the Mac at 2 machines, 250 steps: M2-nombre 0.846 /
+  0.750 / 0.333, M2-marques 0.848 / 0.775 / 0.346. M2 learns more slowly
+  and no arm beats the rule-blind C0 on other machines.
+- Hypothesis: the block is linking the rule's symbols (trigger event,
+  response proposition) to the same symbols in the trace and the machine.
+  Test: `FIT_CANON=1` renames every example so that its trigger is event
+  0 and its response proposition 0 (the same swap on trace, transitions,
+  labels and every property slot: a renaming, same automaton, same
+  verdict). `scripts/check_fit_canon.py` checks it both ways (trigger and
+  response at index 0, trigger count in the trace preserved; a renaming
+  that forgets the trace is caught).
