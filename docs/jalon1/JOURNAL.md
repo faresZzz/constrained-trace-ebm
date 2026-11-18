@@ -374,3 +374,59 @@ Levers on M2-nombre, 300 steps, dev check every 100 (included):
   manifests), every checkpoint checked (float32, commit 5dc671c), then the
   `cte-train` Volume deleted; no Modal app left. Bundle for another server:
   `results/jalon1/eval_bundle.tar.gz` (all 18 checkpoints).
+
+## 2026-11-17 -- step 7, two readings that do not wait for M2
+
+- **C1' at 0.250 is its exact ceiling, not a fault.** The dev slice holds
+  512 pairs of each tier (t1, t2, e_rules, e_traces; `jalon1.dev_slice`).
+  C1' sees the rule and not the trace. In t1, t2 and e_traces both sides
+  share the rule and differ only by the trace, so C1' gives them the same
+  energy, and a tie is a failure (`losses.paired_ranking_accuracy`). In
+  e_rules the trace is the same and only the deadline moves, which C1'
+  sees. 512 / 2048 = 0.250, at every point of the three curves after step
+  1500. The "about 0.5" expected earlier counted a tie as half a success.
+- **M2 loss spikes.** Median gradient norm after step 1000: M2 195-275
+  against 11-18 for M1 and its controls (C0 about 2). A spike window has
+  one example far above the rest (`loss_max` 397-4 103 against a window
+  mean of 41-305). Dev drops that follow (more than 0.03 between two
+  evaluations): 1 to 4 per M2 run, the largest 0.185 (m2_marks s2, step
+  6 500), each recovered; global has 0 to 1 such drop. The selected
+  checkpoints are late (steps 10 250 to 12 000) and above every global
+  seed, so the spikes do not touch the gate. Gradient clipping would change
+  the frozen recipe: noted "to evaluate" for jalon 2, not adopted.
+- **Does the loss score the switch point? Yes, and M1 still misses it.**
+  (Question from the author, 18/11.) Of the 218 253 fit pairs, 32 280 are
+  e_rules (same trace, deadlines k* - 1 and k*) and 32 280 are e_traces
+  (same deadline d, a trace with k* = d against one with k* = d + 1): the
+  switch point is trained directly, nothing has to emerge. The gate adds
+  one thing the pairwise hinge does not train, a single threshold for all
+  traces; the threshold-free tests of measure 4 on the main dev registry
+  separate the two causes. Same trace: 1.000 for global, C2 and C1' (C1'
+  does not see the trace, so this is the delay alone). Same delay, the
+  test that needs the trace: global 0.549-0.562, C2 0.550-0.575, C0 (no
+  rule at all) 0.573-0.581. M1 does not order "responds in d steps"
+  against "in d + 1 steps" on unseen machines, without any threshold:
+  the failure is not calibration. Loss changes to evaluate later (not
+  adopted): pairs at more than the two neighbours of k*, a pointwise term
+  that fixes the threshold.
+
+## 2026-11-18 -- step 7, the evaluation on every core
+
+- One evaluation cut into parts (`jalon1 evaluate-part`, `jalon1 merge`,
+  `scripts/evaluate_jalon1.py --parts auto`): part i computes the batches
+  whose number is i modulo the count, for the four tables and the
+  detection pairs; the batches are cut exactly as in one piece, so the
+  energies are the same. `bascule.merge_parts` refuses a cell missing or
+  filled twice. The runner reads the cores and memory the container
+  really gives (CPU affinity, cgroup), runs one single-thread process per
+  core within 1.5 GB each, and three parts per process.
+- Checked on the Mac: C2 seed 0 in 4 parts against its one-piece
+  evaluation of 17/11: every table identical to the bit (largest
+  difference 0.0), same theta, same right per trace on the three
+  registries, same AUROC. Wall time 146 s on 4 single-thread processes
+  against 436 s for one piece on 4 threads.
+- Measured on one Mac core: 1/32 of M2-nombre 138 s, 1/32 of M2-marques
+  220 s; the six M2 evaluations are about 9.6 core-hours.
+- `tests/test_jalon1_parts.py`: merge and plan, each check also rejected
+  on broken copies (merge without coverage check, duplicates accepted;
+  plan blind to memory, one part per evaluation).

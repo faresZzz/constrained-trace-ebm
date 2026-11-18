@@ -254,7 +254,7 @@ def train_arm(arm: str, steps: int, seeds: list[int], sub: str, rung_every: int 
     return f"{arm}: trained {todo}, failed {failed}, evaluations spawned"
 
 
-@app.function(image=image, cpu=8.0, memory=16384, volumes={VOL: volume}, timeout=3 * 3600)
+@app.function(image=image, cpu=8.0, memory=16384, volumes={VOL: volume}, timeout=5 * 3600)
 def evaluate_full(arm: str, seed: int, sub: str) -> str:
     """float64 on the CPU, as on the Mac: the measurement contract (config.MODEL_DTYPE)."""
     from constrained_trace_ebm import jalon1

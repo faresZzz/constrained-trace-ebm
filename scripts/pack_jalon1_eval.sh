@@ -4,7 +4,7 @@
 # The bundle: the committed code (src, pyproject.toml, uv.lock, the runner), the corpus, BUNDLE_COMMIT, and the best
 # checkpoint of each run (the rungs stay here). On the server:
 #   tar xzf eval_bundle.tar.gz && cd cte && uv sync --frozen && uv pip install -e .
-#   uv run python scripts/evaluate_jalon1.py results/jalon1/full --go --jobs <n> --threads <t>
+#   uv run python scripts/evaluate_jalon1.py results/jalon1/full --go --parts auto   (every core; see its docstring)
 # then bring back results/jalon1/full/eval_* (json, npz, logs, manifest) next to the checkpoints here.
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -171,8 +171,13 @@ def registry_key(row: dict) -> str:
     return "registry:" + hashlib.sha256("|".join([row["fsm_hash"], *row["events"]]).encode()).hexdigest()[:16]
 
 
-def model_table(model, cache, corpus, rows: Sequence[dict], grid: Sequence[int], arm: str, batch_size: int = 64) -> np.ndarray:
-    """Energies of a trained model on every (trace, deadline) of a registry."""
+def model_table(model, cache, corpus, rows: Sequence[dict], grid: Sequence[int], arm: str, batch_size: int = 64,
+                part: tuple[int, int] = (0, 1)) -> np.ndarray:
+    """Energies of a trained model on every (trace, deadline) of a registry.
+
+    `part = (index, count)` computes only the batches whose number is `index` modulo `count` and leaves NaN
+    elsewhere: the batches are cut exactly as in one piece, so the parts hold the same energies, and
+    `merge_parts` puts them back together (several processes share one evaluation)."""
     from constrained_trace_ebm import (
         train,  # train imports torch models; kept out of the pure measures
     )
@@ -186,19 +191,29 @@ def model_table(model, cache, corpus, rows: Sequence[dict], grid: Sequence[int],
                 parent_pair_hash=registry_key(r), spec_id=spec_id, fsm_hash=r["fsm_hash"], tier="registry",
                 horizon=r["horizon"], regime="matched", length=len(events), positive=events, negative=events,
                 positive_violation_index=None, negative_violation_index=None)))
-    out = np.zeros((len(rows), len(grid)))
+    index, count = part
+    out = np.full((len(rows), len(grid)), np.nan)
     model.eval()
     with torch.no_grad():
         by_length: dict[int, list] = {}
         for item in items:
             by_length.setdefault(item[1].length, []).append(item)
-        for group in by_length.values():
-            for start in range(0, len(group), batch_size):
-                chunk = group[start:start + batch_size]
-                energy = model(**train.on_device(model, train._stack(cache, [p for _, p in chunk], "positive", arm))).energy
-                for ((i, j), _), e in zip(chunk, energy.tolist()):
-                    out[i, j] = e
+        chunks = [group[start:start + batch_size] for group in by_length.values()
+                  for start in range(0, len(group), batch_size)]
+        for chunk in chunks[index::count]:
+            energy = model(**train.on_device(model, train._stack(cache, [p for _, p in chunk], "positive", arm))).energy
+            for ((i, j), _), e in zip(chunk, energy.tolist()):
+                out[i, j] = e
     return out
+
+
+def merge_parts(parts: Sequence[np.ndarray]) -> np.ndarray:
+    """The tables of `model_table`'s parts as one: every cell filled by exactly one part."""
+    filled = np.stack([~np.isnan(p) for p in parts])
+    if not (filled.sum(axis=0) == 1).all():
+        raise ValueError(f"merge_parts: {int((filled.sum(axis=0) == 0).sum())} cells missing, "
+                         f"{int((filled.sum(axis=0) > 1).sum())} filled twice")
+    return np.nansum(np.stack(parts), axis=0)
 
 
 def report(energy: np.ndarray, theta: float, rows: Sequence[dict], grid: Sequence[int]) -> dict:
