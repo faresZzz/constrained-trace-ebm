@@ -559,3 +559,34 @@ another project's test suite (times not comparable).
   verdict). `scripts/check_fit_canon.py` checks it both ways (trigger and
   response at index 0, trigger count in the trace preserved; a renaming
   that forgets the trace is caught).
+- Canonical names on the card (same 4 arms, 32 machines, 2 000 steps),
+  train / held-out / other machines: C0 0.858 / 0.805 / 0.665; M1 0.844 /
+  0.796 / 0.588; M2-nombre 0.776 / 0.757 / 0.660; M2-marques 0.777 /
+  0.769 / 0.668. A small gain for every arm, C0 included (the renaming
+  tells the trace which event is the trigger), and still no arm above C0.
+- `scripts/fit_test_gru.py`: small models on the same pairs, split and
+  loss, 32 machines, 2 000 steps, CPU (seconds to minutes). "bits" = two
+  bits per step written relative to the rule (the rule's trigger just
+  happened; the state reached carries the rule's response) and k / 10;
+  "raw" = event one-hot, labels of the state reached, the rule's trigger
+  and response one-hots and k (the link is left to learn); "canon" = raw
+  with canonical names. Other machines:
+
+| model | bits | raw, canonical names | raw |
+| --- | ---: | ---: | ---: |
+| GRU (hidden 32) | 0.999 (0.998 without k) | 0.997 | 0.657 |
+| transformer (d 64, 2 layers, learned positions, energy summed) | 0.936 | 0.816 | 0.634 |
+
+- Reading. (1) The signal is in the data: a 32-unit GRU learns the
+  ranking on unseen machines in 24 s. (2) What blocks is linking the
+  rule's symbols to the trace's: the same GRU on raw inputs falls from
+  0.997 to 0.657 when the names differ from machine to machine. (3) The
+  way of computing matters second: attention with learned positions
+  counts elapsed steps less well than a recurrence (0.936 against 0.999
+  on bits). (4) M1 and M2 do not even profit from canonical names: their
+  rich input (machine, marginals, other properties) offers per-machine
+  shortcuts, which C0 shows are worth 0.6-0.67, and they take those
+  (M2 is also still underfitted at 2 000 steps: train 0.78).
+- Caveat: same-delay pairs only need k*(tau), not k (the GRU without k
+  gets 0.998); the gate needs k. Not yet measured on the gate.
+- Cost of the three card runs: about 0.25 $ (estimate; bill to read).
