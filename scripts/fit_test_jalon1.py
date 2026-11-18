@@ -31,6 +31,10 @@ SEED = 20261118
 DEVICE = os.environ.get("FIT_DEVICE", "cpu")  # "cuda" on a rented card
 
 
+# Four runs side by side on one card each warm their cache with a process pool: the default way torch passes
+# tensors between processes (file descriptors) ran out on Vast (18/11, "received 0 items of ancdata").
+torch.multiprocessing.set_sharing_strategy("file_system")
+
 _guard = train.assert_no_heldout
 
 
@@ -71,7 +75,7 @@ def main(arm: str, steps: int = 1500, n_machines: int = 4) -> dict:
     train_pairs, held_out = pairs[:cut], pairs[cut:]
     unseen = pairs_of(corpus, fit, other)
     cache = train.FeatureCache(corpus, option_e.extra_specs(corpus, rows))
-    cache.warm(train_pairs + held_out + unseen)
+    cache.warm(train_pairs + held_out + unseen, processes=2)
     out_dir = OUT / f"{arm}_m{n_machines}_{steps}"
     started = time.time()
     result = train.train_one(
