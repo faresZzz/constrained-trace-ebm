@@ -590,3 +590,55 @@ another project's test suite (times not comparable).
 - Caveat: same-delay pairs only need k*(tau), not k (the GRU without k
   gets 0.998); the gate needs k. Not yet measured on the gate.
 - Cost of the three card runs: about 0.25 $ (estimate; bill to read).
+
+## 2026-11-18 -- diagnosis: the small recurrent network on the real gate (exploratory, outside the protocol)
+
+- Go-ahead of the author (15:56 UTC, "oui verifie sur le mac"). `scripts/gate_test_gru.py`, Mac CPU, free.
+  Training: the option-E pairs of the fit registry only (two rules on one trace, and same delay; seen
+  deadlines 4, 5, 6, 8, 9: no rule of delay 7 or 10 and more), 64 560 pairs, 4 000 steps, margin loss as in
+  the fit test. The corpus t1/t2 pairs are left out (their faults may come from the rule's other properties,
+  which the two bits do not see). Measured exactly as the arms: threshold on the fit registry at the seen
+  deadlines, frozen; dev main / extra / end; 3 seeds averaged per trace; machine bootstrap; `bascule.gate`.
+- **The link between rule and trace is given by hand** in "bits" (the trigger and response bits are computed
+  from the rule's own symbols) and in "raw, canonical names" (the renaming puts the rule's trigger and response
+  on index 0). Only "raw" and "match" leave it to learn.
+- Check in both directions before training (rule 31): k* recomputed from the bits alone equals the registry's
+  k* on 32 280 / 32 280 fit traces; the same bits read one step late (the state before the event) give the
+  right k* on 1.4 % only.
+- Gate on dev main (lower bounds, 3 seeds; gate: > 0.2 on every trace, > 0.5 on k* 7-8):
+
+| model, inputs | all traces | k* 7-8 | passes | extra (k* 10-12) | end |
+| --- | ---: | ---: | :---: | ---: | ---: |
+| GRU, bits + k | 0.898 | 0.932 | yes | 0.429 | 0.330 |
+| GRU, raw, canonical names + k | 0.889 | 0.888 | yes | 0.397 | 0.248 |
+| GRU, raw + k | 0.178 | 0.224 | no | 0.004 | 0.165 |
+| raw bound to the rule by a learned product, then GRU ("match") | 0.254 | 0.342 | no | 0.012 | 0.191 |
+| transformer (as in the fit test), bits + k | 0.386 | 0.419 | no | 0.107 | 0.169 |
+| control: GRU, bits, k hidden | 0 | 0 | no | 0 | 0 |
+| control: GRU, bits, k shuffled between examples at training | 0.004 | 0 | no | 0 | 0.002 |
+
+- Main registry, GRU on bits, by k* (seeds 0/1/2): k* 5: 0.90/0.92/1.00, 6: 0.99/1.00/0.98, 7: 0.99/0.99/0.94,
+  8: 0.97/0.96/0.86, 9: 0.81/0.70/0.73. The held-out delay 7 is placed as well as its neighbours: k read as
+  a number (k / 10) interpolates. One switch on 99-100 % of traces; misses are one step off (gap -1 or +1).
+- Reading. (1) With the link given, a 32-unit recurrent network passes the gate far above both bars, in
+  40 s per seed, and the two controls fall to 0, the level of a k-blind energy (Statement 3): the gate
+  measures the reading of k. (2) Without the link, the same network lands at 0.178 / 0.224, the level of the
+  learned arms of the full run (M2-nombre 0.182 / 0.228): the full run's failure is reproduced by the link
+  alone. (3) A generic product layer (query-key style, learned projections of the step and of the rule) does
+  not learn the link from these data (0.254 / 0.342). (4) The way of computing matters too: the transformer
+  on the same bits fails (0.386 / 0.419).
+- What does not work yet, reported (not required by the gate): extra (k* 10-12, deadlines never trained)
+  0.40-0.43, against a delay-only level of 1/3: the switch comes 1-2 steps early. End (k* set by an
+  obligation still open at the end of the trace) 0.25-0.33, and 0.04-0.08 on k* 7-8: the switch comes one
+  step early. The fit registry has no trace of this kind (`REGISTRIES["fit"]`: from_end False), so the
+  "+1 for the final state" of the open obligation is never taught.
+- Not a result of the protocol: the frozen arms are M1 and M2. A model of this kind (M3) enters only through
+  a dated revision (R1); the link must then be learned, not given (next entry).
+
+## 2026-11-18 -- decisions for the next training (the author, 16:12 UTC, through the project chat)
+
+- During training, follow the score of each kind of pair apart (t1, t2, e_rules, e_traces), not only the
+  mixed accuracy: a mixed score hid that the same-delay pairs stayed at C0's level.
+- Later, not now: a learned link by renaming at random (one permutation of event and proposition names per
+  example, the same for the rule, the trace and the machine), with invariance tests, a mismatched-rule
+  control, and the single reading of test_structural.

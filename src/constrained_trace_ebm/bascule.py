@@ -171,6 +171,21 @@ def registry_key(row: dict) -> str:
     return "registry:" + hashlib.sha256("|".join([row["fsm_hash"], *row["events"]]).encode()).hexdigest()[:16]
 
 
+def registry_items(corpus, rows: Sequence[dict], grid: Sequence[int]) -> list[tuple[tuple[int, int], PrefixPair]]:
+    """Every (trace, deadline) cell of a registry as a one-sided pair (the trace under its rule at deadline k),
+    keyed by its place (i, j) in the energy table."""
+    items = []
+    for i, r in enumerate(rows):
+        events = tuple(r["events"])
+        for j, k in enumerate(grid):
+            spec_id = E.rule_at(corpus, r["spec_id"], k)[1]
+            items.append(((i, j), PrefixPair(
+                parent_pair_hash=registry_key(r), spec_id=spec_id, fsm_hash=r["fsm_hash"], tier="registry",
+                horizon=r["horizon"], regime="matched", length=len(events), positive=events, negative=events,
+                positive_violation_index=None, negative_violation_index=None)))
+    return items
+
+
 def model_table(model, cache, corpus, rows: Sequence[dict], grid: Sequence[int], arm: str, batch_size: int = 64,
                 part: tuple[int, int] = (0, 1)) -> np.ndarray:
     """Energies of a trained model on every (trace, deadline) of a registry.
@@ -182,15 +197,7 @@ def model_table(model, cache, corpus, rows: Sequence[dict], grid: Sequence[int],
         train,  # train imports torch models; kept out of the pure measures
     )
 
-    items = []
-    for i, r in enumerate(rows):
-        events = tuple(r["events"])
-        for j, k in enumerate(grid):
-            spec_id = E.rule_at(corpus, r["spec_id"], k)[1]
-            items.append(((i, j), PrefixPair(
-                parent_pair_hash=registry_key(r), spec_id=spec_id, fsm_hash=r["fsm_hash"], tier="registry",
-                horizon=r["horizon"], regime="matched", length=len(events), positive=events, negative=events,
-                positive_violation_index=None, negative_violation_index=None)))
+    items = registry_items(corpus, rows, grid)
     index, count = part
     out = np.full((len(rows), len(grid)), np.nan)
     model.eval()

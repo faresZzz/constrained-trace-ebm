@@ -1,0 +1,498 @@
+{
+ "model": "gru",
+ "inputs": "bits",
+ "k_mode": "hidden",
+ "canonical_names": false,
+ "steps": 4000,
+ "n_pairs": 64560,
+ "check_bits": {
+  "true_reading": 1.0,
+  "one_step_late": 0.014157372986369269,
+  "n_traces": 32280
+ },
+ "prepare_seconds": 97.0,
+ "runs": [
+  {
+   "seed": 0,
+   "loss_curve": [
+    [
+     1000,
+     0.1036
+    ],
+    [
+     2000,
+     0.0908
+    ],
+    [
+     3000,
+     0.5117
+    ],
+    [
+     4000,
+     0.0296
+    ]
+   ],
+   "train_pair_accuracy": 0.5069893373882691,
+   "seconds": 68.4,
+   "theta": -0.15017643570899963,
+   "fit_balanced_accuracy": 0.6744550884885457,
+   "split": "dev",
+   "registries": {
+    "main": {
+     "n_traces": 2080,
+     "right": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "single": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "gap": {
+      "99.0": 2080
+     },
+     "pairs": {
+      "same_trace": 0.0,
+      "same_delay": 0.9971454326923077
+     },
+     "delay_only_level": 0.2,
+     "by_k_star": {
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0,
+      "8": 0.0,
+      "9": 0.0
+     },
+     "by_horizon": {
+      "22": 0.0,
+      "30": 0.0
+     },
+     "right_k_star_7_8": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     }
+    },
+    "extra": {
+     "n_traces": 1248,
+     "right": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "single": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "gap": {
+      "99.0": 1248
+     },
+     "pairs": {
+      "same_trace": 0.0,
+      "same_delay": 0.98046875
+     },
+     "delay_only_level": 0.3333333333333333,
+     "by_k_star": {
+      "10": 0.0,
+      "11": 0.0,
+      "12": 0.0
+     },
+     "by_horizon": {
+      "22": 0.0,
+      "30": 0.0
+     }
+    },
+    "end": {
+     "n_traces": 2280,
+     "right": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "single": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "gap": {
+      "99.0": 2280
+     },
+     "pairs": {
+      "same_trace": 0.0,
+      "same_delay": 0.9776589912280702
+     },
+     "delay_only_level": 0.2,
+     "by_k_star": {
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0,
+      "8": 0.0,
+      "9": 0.0
+     },
+     "by_horizon": {
+      "22": 0.0,
+      "30": 0.0
+     },
+     "right_k_star_7_8": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     }
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "loss_curve": [
+    [
+     1000,
+     0.0795
+    ],
+    [
+     2000,
+     0.5145
+    ],
+    [
+     3000,
+     0.515
+    ],
+    [
+     4000,
+     0.511
+    ]
+   ],
+   "train_pair_accuracy": 0.5069678871171701,
+   "seconds": 72.4,
+   "theta": -0.04994964972138405,
+   "fit_balanced_accuracy": 0.6750955183808344,
+   "split": "dev",
+   "registries": {
+    "main": {
+     "n_traces": 2080,
+     "right": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "single": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "gap": {
+      "99.0": 2080
+     },
+     "pairs": {
+      "same_trace": 0.0,
+      "same_delay": 0.9965444711538461
+     },
+     "delay_only_level": 0.2,
+     "by_k_star": {
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0,
+      "8": 0.0,
+      "9": 0.0
+     },
+     "by_horizon": {
+      "22": 0.0,
+      "30": 0.0
+     },
+     "right_k_star_7_8": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     }
+    },
+    "extra": {
+     "n_traces": 1248,
+     "right": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "single": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "gap": {
+      "99.0": 1248
+     },
+     "pairs": {
+      "same_trace": 0.0,
+      "same_delay": 0.8137019230769231
+     },
+     "delay_only_level": 0.3333333333333333,
+     "by_k_star": {
+      "10": 0.0,
+      "11": 0.0,
+      "12": 0.0
+     },
+     "by_horizon": {
+      "22": 0.0,
+      "30": 0.0
+     }
+    },
+    "end": {
+     "n_traces": 2280,
+     "right": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "single": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "gap": {
+      "99.0": 2280
+     },
+     "pairs": {
+      "same_trace": 0.0,
+      "same_delay": 0.9602521929824561
+     },
+     "delay_only_level": 0.2,
+     "by_k_star": {
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0,
+      "8": 0.0,
+      "9": 0.0
+     },
+     "by_horizon": {
+      "22": 0.0,
+      "30": 0.0
+     },
+     "right_k_star_7_8": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     }
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "loss_curve": [
+    [
+     1000,
+     0.5073
+    ],
+    [
+     2000,
+     0.0403
+    ],
+    [
+     3000,
+     0.5122
+    ],
+    [
+     4000,
+     0.5081
+    ]
+   ],
+   "train_pair_accuracy": 0.5070462448898282,
+   "seconds": 71.4,
+   "theta": -0.22167453914880753,
+   "fit_balanced_accuracy": 0.673022809233311,
+   "split": "dev",
+   "registries": {
+    "main": {
+     "n_traces": 2080,
+     "right": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "single": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "gap": {
+      "99.0": 2080
+     },
+     "pairs": {
+      "same_trace": 0.0,
+      "same_delay": 0.9977463942307693
+     },
+     "delay_only_level": 0.2,
+     "by_k_star": {
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0,
+      "8": 0.0,
+      "9": 0.0
+     },
+     "by_horizon": {
+      "22": 0.0,
+      "30": 0.0
+     },
+     "right_k_star_7_8": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     }
+    },
+    "extra": {
+     "n_traces": 1248,
+     "right": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "single": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "gap": {
+      "99.0": 1248
+     },
+     "pairs": {
+      "same_trace": 0.0,
+      "same_delay": 0.8894230769230769
+     },
+     "delay_only_level": 0.3333333333333333,
+     "by_k_star": {
+      "10": 0.0,
+      "11": 0.0,
+      "12": 0.0
+     },
+     "by_horizon": {
+      "22": 0.0,
+      "30": 0.0
+     }
+    },
+    "end": {
+     "n_traces": 2280,
+     "right": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "single": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     },
+     "gap": {
+      "99.0": 2280
+     },
+     "pairs": {
+      "same_trace": 0.0,
+      "same_delay": 0.9575109649122807
+     },
+     "delay_only_level": 0.2,
+     "by_k_star": {
+      "5": 0.0,
+      "6": 0.0,
+      "7": 0.0,
+      "8": 0.0,
+      "9": 0.0
+     },
+     "by_horizon": {
+      "22": 0.0,
+      "30": 0.0
+     },
+     "right_k_star_7_8": {
+      "mean": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "machines": 19
+     }
+    }
+   }
+  }
+ ],
+ "combined": {
+  "main": {
+   "right": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "machines": 19
+   },
+   "per_seed": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "n_seeds": 3,
+   "right_k_star_7_8": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "machines": 19
+   }
+  },
+  "extra": {
+   "right": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "machines": 19
+   },
+   "per_seed": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "n_seeds": 3
+  },
+  "end": {
+   "right": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "machines": 19
+   },
+   "per_seed": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "n_seeds": 3,
+   "right_k_star_7_8": {
+    "mean": 0.0,
+    "low": 0.0,
+    "high": 0.0,
+    "machines": 19
+   }
+  }
+ },
+ "gate": {
+  "low_all": 0.0,
+  "low_k_star_7_8": 0.0,
+  "passes": false
+ },
+ "seconds": 309.2
+}
