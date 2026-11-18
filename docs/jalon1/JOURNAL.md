@@ -491,3 +491,55 @@ Levers on M2-nombre, 300 steps, dev check every 100 (included):
   the system time (page faults) and x86 float64 against Apple's matrix
   units. The whole job was worth about 3.4 Mac cores: the Mac (4 + 4
   cores) would likely have been as fast, for free (estimate, not run).
+- Vast closing note (18/11): bill 0.683 $ (+0.006 $ for an instance that
+  never started); 2 of 12 instances stopped before boot (the launcher gives
+  up after 3 min). Launcher `least-action-wm` commit 8c04ac8,
+  `scripts/vast_run.py offers|plan|go --cpu-only`, `check` lists what is
+  left. Allocator settings to test with the process count:
+  MALLOC_ARENA_MAX, MALLOC_TRIM_THRESHOLD_, MALLOC_MMAP_THRESHOLD_, or
+  jemalloc.
+  For the next CTE computations, the full Vast / RunPod comparison and the
+  launcher's how-to live in `least-action-wm/.agents/notes/outils/
+  vast-vs-runpod.md`: Vast boots in about 1-5 min (RunPod install 10-46
+  min); pure CPU about 0.003 $ per vCPU-hour on Vast against 0.04 $ on
+  RunPod; launcher filters reliability >= 99 %, CPU >= 4 GHz, network
+  >= 500/200 Mb/s; fast per-core CPU matters more than the card.
+  Summary page: `least-action-wm/.agents/notes/passation/vast.md`
+  (billing: GPU only while running, disk for the whole life of the
+  instance, so always destroy it; network about 0.01-0.02 $).
+
+## 2026-11-18 -- diagnosis: the fit test (exploratory, outside the protocol)
+
+`scripts/fit_test_jalon1.py <arm> <steps> <machines>`: train on nothing but
+same-delay pairs (e_traces) of the first n fit machines (sorted hash),
+80 % of the pairs for training and selection, 20 % held out on the same
+machines, and the pairs of the next n machines; float32, CPU, grid point
+0, seed 0. Results in `results/jalon1/fit_test/`. The Mac was shared with
+another project's test suite (times not comparable).
+
+| arm | machines | steps | train | held-out, same machines | other machines |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| M1 | 2 | 250 | 0.925 | 0.908 | 0.394 |
+| C0 | 2 | 250 | 0.952 | 0.917 | 0.419 |
+| M1 | 8 | 1000 | 0.912 | 0.843 | 0.512 |
+| C0 | 8 | 1000 | 0.957 | 0.829 | 0.528 |
+| M1 | 32 | 1000 | 0.811 | 0.784 | 0.569 |
+| C0 | 32 | 1000 | 0.771 | 0.749 | 0.611 |
+| M1 | 101 (all fit) | 1000 | 0.721 | 0.688 | -- |
+
+- M1 is level with C0, which sees no rule at all, at every size: what M1
+  fits is trace features of each machine, learnt by heart, and the fit
+  falls as machines are added; on other machines both stay near 0.5-0.6.
+- Why, from the code (`model.EnergyModel.forward`): the rule's properties
+  (trigger one-hot, response one-hot, k / 10) never enter the encoder;
+  they reach the energy only through `slot_embed` (linear) in the
+  bilinear head, e_{t,p} = h_t^T W (A props_p + b), which is affine in
+  the property vector. "Steps between this trigger and this response,
+  against k" needs a product of trigger, response and k; an energy affine
+  in each of them cannot form it. Within one machine the rule is fixed,
+  so a per-machine fit needs no reading. A limit of construction: more
+  steps or data will not lift it.
+- M2 does not have this limit (property tokens and arrival labels inside
+  the attention); on the shared Mac it takes more than 1 h for 250 steps.
+  The same test at 32 machines for M2-nombre, M2-marques and C0 proposed
+  on a rented card (under 1 $), waiting for the author's go.
