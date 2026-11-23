@@ -1,0 +1,135 @@
+{
+  "arm": "m3s",
+  "n_machines": 2,
+  "steps": 20,
+  "seed": 0,
+  "fit_machines": [
+    "040dc7c0ccf4ed0f",
+    "07c2f274ad4a8b30"
+  ],
+  "next_fit_machines": [
+    "116d35f285bac5ec",
+    "16895058f62f95f6"
+  ],
+  "split_unit": "parent_pair_hash, stratified by tier; floor(80% unique parents)",
+  "training": {
+    "e_end": {
+      "n": 321,
+      "accuracy": 0.8006230529595015
+    },
+    "e_rules": {
+      "n": 480,
+      "accuracy": 1.0
+    },
+    "e_traces": {
+      "n": 478,
+      "accuracy": 0.8075313807531381
+    },
+    "t1": {
+      "n": 1468,
+      "accuracy": 1.0
+    },
+    "t2": {
+      "n": 1199,
+      "accuracy": 0.6013344453711427
+    }
+  },
+  "heldout_same_machines": {
+    "e_end": {
+      "n": 79,
+      "accuracy": 0.7974683544303798
+    },
+    "e_rules": {
+      "n": 120,
+      "accuracy": 1.0
+    },
+    "e_traces": {
+      "n": 122,
+      "accuracy": 0.7049180327868853
+    },
+    "t1": {
+      "n": 334,
+      "accuracy": 1.0
+    },
+    "t2": {
+      "n": 288,
+      "accuracy": 0.7326388888888888
+    }
+  },
+  "next_fit_machines_scores": {
+    "e_end": {
+      "n": 480,
+      "accuracy": 0.7791666666666667
+    },
+    "e_rules": {
+      "n": 480,
+      "accuracy": 1.0
+    },
+    "e_traces": {
+      "n": 480,
+      "accuracy": 0.5666666666666667
+    },
+    "t1": {
+      "n": 1177,
+      "accuracy": 1.0
+    },
+    "t2": {
+      "n": 1605,
+      "accuracy": 0.44922118380062304
+    }
+  },
+  "curve": [
+    {
+      "step": 1,
+      "loss": 0.6638904565429267,
+      "fit_tiers": {
+        "e_end": {
+          "n": 64,
+          "accuracy": 0.796875
+        },
+        "e_rules": {
+          "n": 64,
+          "accuracy": 1.0
+        },
+        "e_traces": {
+          "n": 64,
+          "accuracy": 0.609375
+        },
+        "t1": {
+          "n": 64,
+          "accuracy": 0.328125
+        },
+        "t2": {
+          "n": 64,
+          "accuracy": 0.90625
+        }
+      }
+    },
+    {
+      "step": 20,
+      "loss": 0.40963567977924814,
+      "fit_tiers": {
+        "e_end": {
+          "n": 64,
+          "accuracy": 0.875
+        },
+        "e_rules": {
+          "n": 64,
+          "accuracy": 1.0
+        },
+        "e_traces": {
+          "n": 64,
+          "accuracy": 0.796875
+        },
+        "t1": {
+          "n": 64,
+          "accuracy": 1.0
+        },
+        "t2": {
+          "n": 64,
+          "accuracy": 1.0
+        }
+      }
+    }
+  ]
+}

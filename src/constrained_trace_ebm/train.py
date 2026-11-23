@@ -255,6 +255,12 @@ def _stack(cache: FeatureCache, batch: list[PrefixPair], side: str, arm: str) ->
     inputs["spec_labels"] = torch.stack([f.labels for f in features])
     inputs["spec_properties"] = torch.stack([f.properties for f in features])
     inputs["slot_mask"] = torch.stack([f.slot_mask for f in features])
+    if arm in M3_ARMS:
+        if arm.endswith("_blind"):
+            inputs["spec_properties"] = torch.zeros_like(inputs["spec_properties"])
+        elif arm.endswith("_khid"):
+            inputs["spec_properties"] = inputs["spec_properties"].clone()
+            inputs["spec_properties"][..., _K_OFFSET] = 0.0
     if arm in CONTROL_ARMS:
         _mask_control(inputs, arm)
     return inputs
@@ -263,6 +269,7 @@ def _stack(cache: FeatureCache, batch: list[PrefixPair], side: str, arm: str) ->
 # Jalon 1 learned controls (protocol, « Les modèles et les contrôles »): M1 with part of its input hidden.
 CONTROL_ARMS = ("c0", "c1p", "c2")
 M2_ARMS = ("m2_number", "m2_marks")
+M3_ARMS = tuple(f"m3{size}{suffix}" for size in ("s", "l") for suffix in ("", "_blind", "_khid", "_eq"))
 
 
 def _mask_control(inputs: dict, arm: str) -> None:
@@ -298,6 +305,9 @@ def _build_model(arm: str) -> EnergyModel | BinaryClassifier:
     """`binary_classifier` gets its own class (`model.BinaryClassifier`, not
     a fourth `EnergyModel` arm -- see `TRAINABLE_ARMS`); every other
     trainable arm still goes through `EnergyModel`."""
+    if arm in M3_ARMS:
+        from constrained_trace_ebm.model_v3 import StatefulEnergy
+        return StatefulEnergy(arm[2].upper(), equality=arm.endswith("_eq"))
     if arm == "binary_classifier":
         return BinaryClassifier()
     if arm in M2_ARMS:

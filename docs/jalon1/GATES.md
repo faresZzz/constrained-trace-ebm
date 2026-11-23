@@ -38,3 +38,24 @@ Every box needs evidence (a measured number or a file:line). Rule 31: every test
   EVIDENCE: results/jalon1/combined_dev.json (18/11): no arm passes. Lower bounds (all traces > 0.2, k* 7-8 > 0.5): m2_number 0.182 / 0.228, c2 0.168 / 0.214, m2_marks 0.165 / 0.177, global 0.129 / 0.144, c1p 0.038 / 0.032, c0 0 / 0. No model chosen, so test_structural NOT read (left sealed). Answer to H3 on this setup: B
 - [ ] G11 report, page CTE, cursor demonstration, local commit
   EVIDENCE: pending
+
+## Revision R1 (2026-11-23) -- docs/jalon1/PROTOCOLE_JALON_1_R1_2026-11-23.md
+
+- [x] R1-0 R1 committed before any dev reading of M3 (its commit is its timestamp); page CTE updated before the commit
+  EVIDENCE: 23/11, go-ahead of the author 17:07 UTC ("ok pour commiter"): committed with this line (commit "jalon 1, revision R1"), nothing pushed; page CTE: 4 rows added to the progress table (19/11 review, R1, M3 code and fit, trainings to come); publication validator 0 FAIL, 1 WARN; no M3 energy computed on dev or test_structural before this commit
+- [x] R1-1 measures "link" (J on swapped trigger / response, delay-only level computed on the swaps) and "count" (paired difference to the rule-blind control); seeded both ways: exact judge on the swapped rule J = 1, judge ignoring the swap J = 0, best delay-only = its computed level
+  CHECK: cd ~/Documents/Projects/constrained-trace-ebm && .venv/bin/python -m pytest -q tests/test_jalon1_r1.py 2>&1 | tail -1
+  EXPECT: 14 passed
+  EVIDENCE: 23/11: exact judge on the swapped rule J = 1, judge ignoring the swap J = 0, best delay-only = its computed level, for trigger and response; count +1 / -1 on exact against blind; mutant J with "or" caught (2 tests fail). The assembly of the three clauses on trained checkpoints is not written yet (R1-5/6)
+- [x] R1-2 end-of-trace stratum added to fit (k* 5..9 from an obligation open at the end, 4 traces per cell, horizon and k*); the fit traces already drawn are unchanged; tests both ways
+  EVIDENCE: 23/11: option_e_r1.json = the 55 744 rows of option_e.json identical + 11 960 fit_end rows (299 cells, none left out, 4 per cell, horizon and k*, all from_end by option_e.k_star); rebuilt by `jalon1 build-e-r1` with identical content; a draw reusing the fit registry's key changes the fit rows
+- [x] R1-3 M3 (sizes S and L), its controls (rule-blind, k hidden, imposed equality), shuffled names (one permutation of events and one of propositions per example, on the trace and on every slot); tests both ways
+  EVIDENCE: 23/11: M3-S 10 377 parameters, M3-L 22 929; 8 arms; khid energy independent of k, blind independent of the rule, plain depends on both; state identities not read (mutant caught), sink bit read; renaming keeps the judge's three atomic tests on 100 %, a trace-only renaming does not (mutant with the wrong permutation on the trigger caught, 3 tests fail); ceiling invariant under renaming without training
+- [x] R1-4 fit test on fit only: size S fits every kind of pair, followed apart, on 2 then 32 machines; number of steps frozen in the journal before any dev reading
+  EVIDENCE: 23/11, FIT only, seed 0: M3-S on 32 machines, 20 000 steps: every kind of pair (t1, t2, two delays, same delay, end of trace) at 1.000 on training pairs, on held-out pairs of the same machines and on the next 32 FIT machines; at 6 000 steps same-delay still 0.795. On 2 machines, 8 000 steps: same delay 0.962, end 0.894. Steps frozen: 20 000, plain sampling (journal 23/11)
+- [ ] R1-5 trainings on the Mac: M3-S, M3-L and the three controls, 3 seeds
+  EVIDENCE: pending
+- [ ] R1-6 the three clauses read on dev; smallest passing size chosen
+  EVIDENCE: pending
+- [ ] R1-7 test_structural read once for the chosen model, with the author's go-ahead
+  EVIDENCE: pending

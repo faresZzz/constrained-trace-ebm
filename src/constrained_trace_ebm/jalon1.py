@@ -100,6 +100,11 @@ def progress_guard(path: Path, limit: float = 1e3, patience: int = 3):
 
 def run(corpus_dir: Path, option_e_path: Path, arm: str, steps: int, out_dir: Path, seed: int = 0,
         precision: str = "float64", device: str = "cpu", rung_every: int = RUNG_EVERY) -> dict:
+    if arm in train.M3_ARMS:
+        if precision != "float64" or device != "cpu":
+            raise ValueError("R1 M3 training requires float64 on CPU")
+        from constrained_trace_ebm import jalon1_r1
+        return jalon1_r1.run(corpus_dir, option_e_path, arm, steps, out_dir, seed)
     corpus = load_corpus(corpus_dir)
     rows = json.loads(option_e_path.read_text())["traces"]
     started = time.time()
@@ -161,7 +166,7 @@ def levels(option_e_path: Path) -> dict:
 # ---------------------------------------------------------------------------
 
 REGISTRIES = {"main": option_e.GRID_MAIN, "extra": option_e.GRID_EXTRA, "end": option_e.GRID_MAIN}
-ARMS = ("global", "c0", "c1p", "c2", "m2_number", "m2_marks")  # "global" is M1
+ARMS = ("global", "c0", "c1p", "c2", "m2_number", "m2_marks") + train.M3_ARMS  # "global" is M1
 TEST_LOCK = "test_structural_read.json"
 
 
@@ -367,6 +372,11 @@ def main(argv: list[str]) -> None:
         result["seconds"] = round(time.time() - started, 1)
         option_e.write(result, Path(argv[2]))
         print(json.dumps(result["counts"], indent=1), len(result["traces"]), result["seconds"])
+    elif argv[0] == "build-e-r1":  # R1: option_e.json unchanged + the fit_end stratum (build-e-r1 corpus old new)
+        from constrained_trace_ebm import jalon1_r1
+        result = jalon1_r1.build_r1(load_corpus(Path(argv[1])), json.loads(Path(argv[2]).read_text()))
+        option_e.write(result, Path(argv[3]))
+        print(json.dumps(result["counts"], indent=1), len(result["traces"]))
     elif argv[0] == "levels":
         result = levels(Path(argv[1]))
         Path(argv[2]).write_text(json.dumps(result, indent=1))

@@ -642,3 +642,104 @@ another project's test suite (times not comparable).
 - Later, not now: a learned link by renaming at random (one permutation of event and proposition names per
   example, the same for the rule, the trace and the machine), with invariance tests, a mismatched-rule
   control, and the single reading of test_structural.
+
+## 2026-11-19 -- independent review of the diagnosis (exploratory, outside the protocol)
+
+- Asked by the author: an independent reading of the jalon-1 failure and of the proposed corrections. Report:
+  https://claude.ai/artifact/Aim8TMT3gUF3NG5aPN9iR8. Script `scripts/gate_test_review.py`, results
+  `results/jalon1/gate_test_review/` (one JSON per configuration, `screen1.log`, `confirm3.log`). Mac CPU, free.
+  Same option-E pairs of fit, margin loss, frozen threshold, registries, bootstrap and gate as `gate_test_gru.py`;
+  only the network changes. All networks read the raw step (event, labels reached, the rule's trigger and
+  response one-hots, k / 10).
+- Two facts the 18/11 reading had not weighed. (1) The corpus has 6 events and 6 propositions: 36 (trigger,
+  response) couples, all 36 in fit (269 rules), the 22 of dev main too: there is no unseen name. (2) The raw GRU
+  of 18/11 does not fit its own training pairs: two-rule pairs 1.0, same-delay pairs 0.74 (mixed 0.87) after 4
+  epochs. Its failure on the gate says nothing on what can be learned.
+- The chain reproduces the 18/11 numbers to the digit: raw GRU seed 0 main right 0.20745614; imposed equality
+  (the two bits recomputed from the raw inputs by a dot product) + GRU 0.898 / 0.932, extra 0.429, end 0.330.
+- Gate on dev main, lower bounds (all traces > 0.2, k* 7-8 > 0.5), 3 seeds unless said:
+
+| network (raw inputs) | link given | names shuffled | all | k* 7-8 | passes | same-delay pairs fitted (train) |
+| --- | --- | --- | ---: | ---: | :---: | ---: |
+| GRU 32, one layer (the 18/11 network) | no | no | 0.178 | 0.224 | no | 0.74 |
+| GRU 32, one layer (1 seed) | no | yes | 0.210 | 0.374 | no | 0.71 |
+| per-step MLP (64 -> 8), then GRU 32 | no | no | 0.402 | 0.417 | no | 0.96-0.98 |
+| per-step MLP (64 -> 8), then GRU 32 (6 345 parameters) | no | yes | 0.741 | 0.746 | yes | 0.995 |
+| control: the same, k hidden | no | yes | 0 | 0 | no | 0.99 |
+| shared learned code (M3 piece 1), then GRU 32 | wiring | no | 0.860 | 0.847 | yes | 0.999 |
+| imposed equality (two bits), GRU 32 | yes | no | 0.898 | 0.932 | yes | 0.999 |
+| imposed equality (two bits), LSTM 32 | yes | no | 0.893 | 0.903 | yes | 0.999 |
+
+- Swapped rule (protocol measure 5, made readable): on dev main the rule's trigger is replaced by another event,
+  the trace untouched; kept, the 2 257 swaps whose new k* is in 5..9, reached by an observed response, and differs
+  from the old one. Generic network with shuffled names: switch at the new k* 0.79-0.81, at the old one 0.05-0.06.
+- Checks in both directions: a renaming keeps the two bits on 100 % of the checked examples, a renaming of the
+  trace that forgets the rule on 2.7 %; k* recomputed from the raw bits equals the registry on 2 080 / 2 080 dev
+  main traces, the same bits read one step late on 2.6 %.
+- Reading. (1) The link between rule and trace is learnable from these data by a generic network a hundred times
+  smaller than M2: "the link must be given" (18/11) is withdrawn. (2) Shuffling names helps the network that has a
+  per-step layer (0.40 -> 0.74) and not the one-layer GRU (0.18 -> 0.21); these networks do not see the machine,
+  so the effect is not the removal of per-machine shortcuts. (3) Giving the link is not a leak of the label (k
+  hidden gives 0) but an imposed structure: it follows from the renaming symmetry of the verdict, and it removes
+  "linking" from what the gate certifies. (4) A hypothesis that lost: an LSTM (additive cell) does not place the
+  deadlines 10-12 better than the GRU (extra 0.331 against 0.429).
+- Limits: dev read 8 more times; only the deadline rule on W = 1 traces (no transition or never fault); the cause
+  of M2's failure is inferred from small networks, not isolated on M2; test_structural not read.
+
+## 2026-11-23 -- decisions of the author (16:11 UTC) and protocol revision R1
+
+- The author kept the four recommendations of the review ("ok vas y applique les changements recommendes"):
+  D6 official model M3 = a generic stateful network trained with shuffled names, the imposed-equality model as a
+  ceiling; D7 the single gate becomes three measures (link, count, compare); D8 M1 and M2 are stopped and stay in
+  the report as a negative result; D9 the deadlines 10-12 are a declared limit (reported, never required, nothing
+  tuned for them).
+- Revision written: `docs/jalon1/PROTOCOLE_JALON_1_R1_2026-11-23.md` (statements 5 and 6, M3 and its three learned
+  controls, the end-of-trace stratum added to fit, the three clauses of the gate with the level of each cheater,
+  seeded controls of the new measures, two rules of method, order of work). Three precisions wait for the author
+  (the bars of "link" and "count", the share of the end-of-trace stratum, M3 not seeing state identities); the
+  defaults written in R1 apply meanwhile.
+- R1 must be committed before any dev reading of M3 (its commit is its timestamp). Steps 1-4 of R1 do not read dev.
+
+## 2026-11-23 -- R1 steps 1-4: code, seeded checks, and the fit test (no dev reading)
+
+- Code (written by Codex gpt-6.1-sol from a brief, `results/jalon1/r1_impl/consigne.md`; the whole diff read and
+  the tests rerun by the reviewing thread): `model_v3.py` (M3 `StatefulEnergy`, sizes S and L, and the
+  imposed-equality ceiling), `jalon1_r1.py` (shuffled names, the `fit_end` stratum, the "link" and "count"
+  measures, `gate_r1`, a FIT-only training loop that keeps the last step: no dev selection), 8 arms in `train.py`
+  (`m3s`, `m3l`, each with `_blind`, `_khid`, `_eq`), `scripts/fit_ladder_m3.py`, `tests/test_jalon1_r1.py`.
+  Parameters: M3-S 10 377 (per-step input 85 numbers), M3-L 22 929, the ceiling at size S 6 729.
+- Data: `python -m constrained_trace_ebm.jalon1 build-e-r1 data/corpus_j1 data/corpus_j1/option_e.json
+  data/corpus_j1/option_e_r1.json` (24 s). The 55 744 rows of `option_e.json` come out identical; 11 960 `fit_end`
+  rows added (299 cells, none left out, 4 per cell, horizon and k*).
+- Checks in both directions: 14 new tests, with the 45 of test_bascule / test_option_e / test_jalon1_eval /
+  test_jalon1_models: 59 passed. Three wrong versions written on purpose are each caught: the rule's trigger
+  renamed with the propositions' permutation (3 tests fail), J computed with "or" instead of "and" (2 fail), M3
+  reading one state identity (1 fails).
+- One hole found in R1's table by the implementer: "compare and link pass, count fails" had no sentence. Added to
+  R1 and to `gate_r1`.
+- Fit test (R1 step 4), FIT machines only, seed 0, ranking accuracy per kind of pair (t1, t2, two delays, same
+  delay, end of trace), `results/jalon1/r1_fit_ladder/`:
+
+| run | steps | pairs | t1 | t2 | two delays | same delay | end of trace |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| M3-S, 2 machines | 2 000 | training | 1.000 | 0.998 | 1.000 | 0.772 | 0.769 |
+| M3-S, 2 machines | 8 000 | training | 1.000 | 1.000 | 1.000 | 0.962 | 0.894 |
+| M3-S, 2 machines | 8 000 | held out, same machines | 1.000 | 1.000 | 1.000 | 0.943 | 0.797 |
+| M3-S, 32 machines | 6 000 | training | 0.999 | 0.994 | 1.000 | 0.795 | 0.883 |
+| M3-S, 32 machines | 20 000 | training | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| M3-S, 32 machines | 20 000 | held out, same machines | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| M3-S, 32 machines | 20 000 | the next 32 FIT machines | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| M3-S, 32 machines, kinds drawn equally | 6 000 | training | 0.999 | 0.997 | 1.000 | 0.959 | 0.989 |
+
+- Reading. Size S fits every kind of pair, and the fit carries to FIT machines it never trained on. The same-delay
+  pairs are 13 % of the pairs and are learnt last (the curve on the fixed slice reaches 1.0 at step 14 000 on 32
+  machines): at 6 000 steps they were still at 0.80, the dilution already seen with M2. Followed apart, it shows.
+- Frozen before any dev reading: **20 000 steps**, plain sampling as in the protocol, last-step checkpoint.
+  Drawing the kinds of pair equally (`balanced=True`) learns about three times faster; it is built and left off
+  (not in R1).
+- Left for the next step (R1 steps 5-6): the script that assembles, for three seeds, the main tables, the swapped
+  tables and the blind control into `gate_r1` (the measure functions exist and are seeded; only their assembly on
+  trained checkpoints is missing). Nothing has been evaluated on dev or test_structural.
+- Go-ahead of the author to commit (23/11, 17:07 UTC, "ok pour commiter"). R1, the code of steps 1-4, the fit test
+  and the 19/11 review files are committed together, locally; this commit is R1's timestamp. No M3 energy has been
+  computed on dev or test_structural before it.
