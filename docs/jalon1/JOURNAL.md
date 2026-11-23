@@ -800,3 +800,29 @@ another project's test suite (times not comparable).
   own seed, and never as a first read; `evaluate_links` accepts test_structural only for a seed already read under
   that lock, once. Both ways: the new lock test passes on the real code and fails on a loose lock (any control
   suffix) and on the real lock without the seed-order check.
+
+## 2026-11-23 (night) -- R1-7: test_structural read once for M3-S
+
+- Run by the author on the Mac (`results/jalon1/r1_train/test_r1.sh`, 20:46 to 21:02 local time), after commit
+  fd7d324. Lock: `{"arm": "m3s", "seeds": [0, 1, 2], "controls": {"m3s_blind": [0, 1, 2], "m3s_eq": [0, 1, 2]}}`.
+- Main registry of test_structural, 6 760 traces on 60 machines never trained on, 3 seeds averaged per trace, lower
+  bound of the machine bootstrap in brackets (`results/jalon1/r1_train/eval_test/`):
+
+| arm | compare: right switch | k* 7-8 | link J trigger | link J response | same-delay score | count: minus blind |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| M3-S | 0.986 [0.981] | 0.989 [0.982] | 0.975 [0.966] | 0.974 [0.967] | 1.000 | +0.456 [0.444] |
+| ceiling S (equality) | 0.999 [0.998] | 0.999 [0.998] | 0.995 [0.994] | 0.996 [0.994] | 1.000 | +0.456 [0.444] |
+| rule-blind S | 0 | 0 | -- | -- | 0.54 | -- |
+
+- Swaps kept: 8 588 trigger, 3 659 response; right switch under the swapped rule 0.986 [0.980] and 0.986 [0.982]
+  against delay-only levels 0.221 and 0.231.
+- **Gate: M3-S passes the three clauses on test_structural.** Licensed sentence: "the model reads the rule: it
+  links, counts and compares" (H3: A), with the measures above, beside the ceiling.
+- Breakdowns of M3-S: by k* 5 to 9: 0.978, 0.984, 0.987, 0.989, 0.987; by horizon 22 / 30: 0.990 / 0.980; by seed
+  0.993, 0.997, 0.965 (seed 2 again the weaker one; J 0.946 and 0.927).
+- Reported, not gated: extrapolation (k* 10-12, limit D9) 0.443 [0.435], ceiling 0.641; end of trace 0.960;
+  detection AUROC t1, t2, t3: 1.000, 0.999, 0.998.
+- What this does not say. The bench has 6 event names and 6 propositions, all 36 pairs seen in fit: it does not
+  separate "learned equality" from "a 36-cell table" (gap already on the register). The count clause is passed
+  against the rule-blind control as written; the k-hidden control already reaches 0.87 on dev on the same test.
+  Long deadlines are not solved (0.44).

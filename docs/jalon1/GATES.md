@@ -59,5 +59,7 @@ Every box needs evidence (a measured number or a file:line). Rule 31: every test
   CHECK: cd ~/Documents/Projects/constrained-trace-ebm && .venv/bin/python -c "import json; print(json.load(open('results/jalon1/r1_train/eval_dev/combined_r1_dev.json'))['kept'])"
   EXPECT: m3s
   EVIDENCE: 23/11, combined_r1_dev.json: M3-S compare 0.973 / 0.974 (lower bounds, all / k* 7-8), link J trigger 0.955, response 0.971 (swapped right 0.974 / 0.985 > delay-only 0.218 / 0.227), count minus blind +0.440; M3-L passes too (1.000 / 1.000, J 0.998 / 0.997, +0.433); blind and k-hidden 0. Smallest passing: M3-S. Assembly seeded both ways before the dev read (4 wrong versions caught)
-- [ ] R1-7 test_structural read once for the chosen model, with the author's go-ahead
-  EVIDENCE: pending
+- [x] R1-7 test_structural read once for the chosen model, with the author's go-ahead
+  CHECK: cd ~/Documents/Projects/constrained-trace-ebm && .venv/bin/python -c "import json; c=json.load(open('results/jalon1/r1_train/eval_test/combined_r1_test_structural.json')); print(c['kept'], c['arms']['m3s']['gate']['passes'])"
+  EXPECT: m3s True
+  EVIDENCE: 23/11, go-ahead 19:12 UTC, read plan committed before (fd7d324), run by the author 20:46-21:02; lock m3s seeds 0-2 + controls m3s_blind, m3s_eq. M3-S on 6 760 traces / 60 machines: compare 0.981 / 0.982 (lower bounds), J trigger 0.966, response 0.967, swapped right 0.980 / 0.982 > delay-only 0.221 / 0.231, count +0.444; ceiling 0.998; blind 0. H3: A
