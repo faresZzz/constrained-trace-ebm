@@ -283,3 +283,38 @@ def test_registry_keys_name_machine_and_events() -> None:
 def test_key_check_rejects_row_indices() -> None:
     with pytest.raises(AssertionError):
         _check_keys(lambda r, i: f"registry:{i}")  # the defect found on 17/11: fit and dev rows collided
+
+
+def _check_r1_lock(read_once, tmp_path) -> None:
+    lock = tmp_path / J.TEST_LOCK
+    with pytest.raises(SystemExit):
+        read_once(lock, "m3s_blind", 0)  # a control is never the first read (nothing is chosen from it)
+    read_once(lock, "m3s", 0)
+    read_once(lock, "m3s_blind", 0)
+    read_once(lock, "m3s_eq", 0)
+    for arm, seed in (("m3s_blind", 0), ("m3s_blind", 1), ("m3l_blind", 0), ("m3l", 0), ("m3s", 0)):
+        with pytest.raises(SystemExit):  # twice; before the model's seed; another size's control; another model
+            read_once(lock, arm, seed)
+    assert json.loads(lock.read_text()) == {"arm": "m3s", "seeds": [0], "controls": {"m3s_blind": [0], "m3s_eq": [0]}}
+
+
+def test_r1_lock_admits_only_the_chosen_size_controls(tmp_path) -> None:
+    _check_r1_lock(J.read_once, tmp_path)
+
+
+def test_r1_lock_check_rejects_a_lock_open_to_any_control(tmp_path) -> None:
+    def loose(lock, arm, seed):  # defect: any control suffix passes, whatever the size and the seed order
+        state = json.loads(lock.read_text()) if lock.exists() else {"arm": arm, "seeds": []}
+        if arm.endswith(J.CONTROL_SUFFIXES):
+            reads = state.setdefault("controls", {}).setdefault(arm, [])
+        elif arm == state["arm"]:
+            reads = state["seeds"]
+        else:
+            raise SystemExit("other model")
+        if seed in reads:
+            raise SystemExit("twice")
+        reads.append(seed)
+        lock.write_text(json.dumps(state))
+
+    with pytest.raises((AssertionError, pytest.fail.Exception)):
+        _check_r1_lock(loose, tmp_path)

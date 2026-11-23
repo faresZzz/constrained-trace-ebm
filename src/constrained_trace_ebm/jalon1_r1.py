@@ -325,11 +325,17 @@ def link_path(out_dir, split, arm, seed):
 
 def evaluate_links(corpus_dir, option_e_path, checkpoint, out_dir, split=DEV):
     """One seed's original- and swapped-rule tables on the main registry, for the trigger and the response."""
-    if split != DEV:
-        raise SystemExit('evaluate-links: dev only; test_structural is read once, at R1-7')
-    from constrained_trace_ebm.dataset import load_corpus
+    from constrained_trace_ebm.dataset import TEST_STRUCTURAL, load_corpus
     payload = torch.load(checkpoint, weights_only=False, map_location='cpu')
     arm, seed = payload['arm'], payload['model_seed']
+    if split == TEST_STRUCTURAL:  # R1-7: only a seed whose test_structural tables were read under the lock, once
+        lock = Path(out_dir) / jalon1.TEST_LOCK
+        state = json.loads(lock.read_text()) if lock.exists() else {}
+        read = state.get('seeds', []) if state.get('arm') == arm else state.get('controls', {}).get(arm, [])
+        if seed not in read or link_path(out_dir, split, arm, seed).exists():
+            raise SystemExit(f'evaluate-links: {arm} seed {seed} not read under the test_structural lock, or already linked')
+    elif split != DEV:
+        raise SystemExit(f'evaluate-links: unknown split {split!r}')
     model = train._build_model(arm)
     model.load_state_dict(payload['state_dict'])
     corpus = load_corpus(corpus_dir)

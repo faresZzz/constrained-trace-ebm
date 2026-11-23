@@ -786,3 +786,17 @@ another project's test suite (times not comparable).
   reconnaît »). The step from the 19/11 exploratory 0.74 to 0.98 is not isolated (more steps, the end-of-trace
   stratum, transition and "never" faults in training, a different size); it is not claimed as an effect.
 - Next: R1-7, test_structural read once for M3-S, with the author's go-ahead only.
+
+## 2026-11-23 (night) -- R1-7 prepared: what is read on test_structural, written before the read
+
+- Go-ahead of the author (23/11, 19:12 UTC, "ok vas y fait le"): local commit of R1 steps 5-6, then test_structural
+  read once for M3-S.
+- A gap in R1, settled by the protocol's own clauses and written here before the read: the « compter » clause is a
+  paired difference to the rule-blind control, and the citation rule puts the measure beside the equality ceiling.
+  Both need their test_structural tables. Read, once per seed: M3-S (seeds 0, 1, 2), then its rule-blind control
+  and its ceiling, same size, same seeds. Nothing is chosen from the controls (M3-S was chosen on dev); M3-L and the
+  k-hidden control are not read.
+- `jalon1.read_once` now admits the controls of the chosen M3 size only, each seed once, only after the model's
+  own seed, and never as a first read; `evaluate_links` accepts test_structural only for a seed already read under
+  that lock, once. Both ways: the new lock test passes on the real code and fails on a loose lock (any control
+  suffix) and on the real lock without the seed-order check.

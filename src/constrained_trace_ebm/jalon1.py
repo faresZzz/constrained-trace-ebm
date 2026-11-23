@@ -217,12 +217,30 @@ def detection(model, cache, corpus: FrozenCorpus, arm: str, split: str) -> dict[
     return {tier: bascule.auroc(p, n) for tier, (p, n) in sorted(scores.items())}
 
 
+CONTROL_SUFFIXES = ("_blind", "_khid", "_eq")  # R1: the learned controls of an M3 size
+
+
 def read_once(lock: Path, arm: str, seed: int) -> None:
-    """test_structural is read for one model only, each seed once (protocol, « La porte »)."""
-    state = json.loads(lock.read_text()) if lock.exists() else {"arm": arm, "seeds": []}
-    if state["arm"] != arm or seed in state["seeds"]:
+    """test_structural is read for one model only, each seed once (protocol, « La porte »).
+
+    R1: the three clauses of the chosen M3 size are read beside its own controls (« compter » needs the rule-blind
+    control, the citation needs the equality ceiling). A control of the chosen size is read once per seed, only
+    after the model itself for that seed, and never as the first read: nothing is chosen from the controls."""
+    state = json.loads(lock.read_text()) if lock.exists() else None
+    if state is None:
+        if arm.endswith(CONTROL_SUFFIXES):
+            raise SystemExit(f"test_structural: a control ({arm}) cannot be the first read")
+        state = {"arm": arm, "seeds": []}
+    chosen = state["arm"]
+    if arm == chosen:
+        seeds = state["seeds"]
+    elif chosen in train.M3_ARMS and arm in {chosen + s for s in CONTROL_SUFFIXES} and seed in state["seeds"]:
+        seeds = state.setdefault("controls", {}).setdefault(arm, [])
+    else:
         raise SystemExit(f"test_structural already read ({state}); refusing {arm} seed {seed}")
-    state["seeds"].append(seed)
+    if seed in seeds:
+        raise SystemExit(f"test_structural already read ({state}); refusing {arm} seed {seed}")
+    seeds.append(seed)
     lock.write_text(json.dumps(state))
 
 
@@ -402,10 +420,11 @@ def main(argv: list[str]) -> None:
         print(json.dumps(combine(Path(argv[1]), Path(argv[2]), split), indent=1))
     elif argv[0] == "evaluate-links":  # R1: swapped-rule tables of one seed (dev only)
         from constrained_trace_ebm import jalon1_r1
-        print(jalon1_r1.evaluate_links(Path(argv[1]), Path(argv[2]), Path(argv[3]), Path(argv[4])))
+        split = argv[5] if len(argv) > 5 else DEV
+        print(jalon1_r1.evaluate_links(Path(argv[1]), Path(argv[2]), Path(argv[3]), Path(argv[4]), split))
     elif argv[0] == "combine-r1":  # R1: the three clauses from the files above
         from constrained_trace_ebm import jalon1_r1
-        result = jalon1_r1.combine_r1(Path(argv[1]), Path(argv[2]))
+        result = jalon1_r1.combine_r1(Path(argv[1]), Path(argv[2]), argv[3] if len(argv) > 3 else DEV)
         print(json.dumps({a: v["gate"] for a, v in result["arms"].items()} | {"kept": result["kept"]}, indent=1))
     else:
         raise SystemExit(__doc__)
