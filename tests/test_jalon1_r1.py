@@ -256,3 +256,67 @@ def test_swapped_model_inputs_keep_the_trace_and_change_the_rule(data, field):
     blind = train._build_model('m3s_blind')
     a, b, _ = R.link_model(blind, corpus, [source], 'm3s_blind', field)
     assert np.array_equal(a, b)
+
+
+def _write_r1_files(out, rows, swaps, arms):
+    """Hand-written seed files in the layout of jalon1.evaluate and evaluate_links (FIT rows posing as dev)."""
+    for arm, (main_fn, swap_fn) in arms.items():
+        for seed in range(3):
+            (out / f'eval_dev_{arm}_s{seed}.json').write_text(json.dumps({'arm': arm, 'seed': seed, 'theta': 0.5}))
+            np.savez(out / f'eval_dev_{arm}_s{seed}.npz', main=B.table(main_fn, rows, E.GRID_MAIN))
+            if swap_fn is None:
+                continue
+            arrays = {}
+            for field, kept in swaps.items():
+                arrays.update({f'{field}_original': B.table(B.hand_energy(lambda r: r['original_k_star']), kept, E.GRID_MAIN),
+                               f'{field}_swapped': B.table(swap_fn, kept, E.GRID_MAIN),
+                               f'{field}_fsm_hash': np.array([r['fsm_hash'] for r in kept]),
+                               f'{field}_k_star': np.array([r['k_star'] for r in kept]),
+                               f'{field}_original_k_star': np.array([r['original_k_star'] for r in kept])})
+            np.savez(R.link_path(out, 'dev', arm, seed), **arrays)
+
+
+def test_combine_r1_wiring_in_both_directions(data, tmp_path):
+    corpus, _, new = data
+    fit = [r for r in jalon1.registry_rows(new['traces'], FIT, 'fit') if 5 <= r['k_star'] <= 9]
+    cells = sorted({r['cell'] for r in fit})[::18]
+    seen, rows = {}, []
+    for r in fit:  # 15 whole cells, 2 traces per (horizon, k*): neighbouring k* exist for the count contrast
+        key = (r['cell'], r['horizon'], r['k_star'])
+        if r['cell'] in cells and seen.setdefault(key, 0) < 2:
+            seen[key] += 1
+            rows.append({**r, 'split': 'dev', 'registry': 'main'})  # FIT rows posing as dev: no dev read
+    assert len({r['fsm_hash'] for r in rows}) > 10 and any(r['k_star'] in (7, 8) for r in rows)
+    option = tmp_path / 'option.json'
+    option.write_text(json.dumps({'traces': rows}))
+    swaps = {f: R.swapped_rows(corpus, rows, f)[0] for f in R.FIELDS}
+    judge, zero = B.hand_energy(lambda r: r['k_star']), (lambda r, k: 0.0)
+    ignores = B.hand_energy(lambda r: r['original_k_star'])  # keeps the original rule: blind to the swap
+    _write_r1_files(tmp_path, rows, swaps, {'m3s': (judge, ignores), 'm3l': (judge, judge),
+                                            'm3s_blind': (zero, None), 'm3l_blind': (zero, None)})
+    out = R.combine_r1(option, tmp_path)
+    good, bad = out['arms']['m3l'], out['arms']['m3s']
+    assert good['gate']['passes'] and good['gate']['sentence'].startswith('Le modèle lit la règle')
+    assert good['link']['trigger']['J']['right']['mean'] == 1 == good['count_minus_blind']['mean']
+    assert not bad['gate']['passes'] and not bad['gate']['link']['passes']
+    assert bad['link']['response']['J']['right']['mean'] == 0
+    assert out['kept'] == 'm3l'  # the smaller size fails, so the larger one is kept
+    # A blind control equal to the model: no counting gain, the count clause fails.
+    other = tmp_path / 'same'
+    other.mkdir()
+    _write_r1_files(other, rows, swaps, {'m3s': (judge, judge), 'm3s_blind': (judge, None)})
+    same = R.combine_r1(option, other)
+    assert same['arms']['m3s']['count_minus_blind']['mean'] == 0 and not same['arms']['m3s']['gate']['passes']
+    assert same['kept'] is None
+    # Both sizes pass: the smaller one is kept.
+    both = tmp_path / 'both'
+    both.mkdir()
+    _write_r1_files(both, rows, swaps, {a: f for a, f in (('m3s', (judge, judge)), ('m3l', (judge, judge)),
+                                                          ('m3s_blind', (zero, None)), ('m3l_blind', (zero, None)))})
+    assert R.combine_r1(option, both)['kept'] == 'm3s'
+    # Seeds that disagree on the retained swaps are refused, not silently averaged.
+    broken = dict(np.load(R.link_path(tmp_path, 'dev', 'm3l', 2)))
+    broken['trigger_k_star'] = broken['trigger_k_star'][::-1].copy()
+    np.savez(R.link_path(tmp_path, 'dev', 'm3l', 2), **broken)
+    with pytest.raises(ValueError, match='other trigger swaps'):
+        R.combine_r1(option, tmp_path)

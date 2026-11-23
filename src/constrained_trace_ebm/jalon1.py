@@ -400,6 +400,13 @@ def main(argv: list[str]) -> None:
     elif argv[0] == "combine":
         split = argv[3] if len(argv) > 3 else DEV
         print(json.dumps(combine(Path(argv[1]), Path(argv[2]), split), indent=1))
+    elif argv[0] == "evaluate-links":  # R1: swapped-rule tables of one seed (dev only)
+        from constrained_trace_ebm import jalon1_r1
+        print(jalon1_r1.evaluate_links(Path(argv[1]), Path(argv[2]), Path(argv[3]), Path(argv[4])))
+    elif argv[0] == "combine-r1":  # R1: the three clauses from the files above
+        from constrained_trace_ebm import jalon1_r1
+        result = jalon1_r1.combine_r1(Path(argv[1]), Path(argv[2]))
+        print(json.dumps({a: v["gate"] for a, v in result["arms"].items()} | {"kept": result["kept"]}, indent=1))
     else:
         raise SystemExit(__doc__)
 

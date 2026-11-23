@@ -13,7 +13,7 @@ import numpy as np
 import torch
 
 from constrained_trace_ebm import bascule, features as F, jalon1, option_e as E, train
-from constrained_trace_ebm.dataset import FIT
+from constrained_trace_ebm.dataset import DEV, FIT
 from constrained_trace_ebm.fsm import EVENTS, ATOMIC_PROPS, derive_states
 from constrained_trace_ebm.identity import planning_hash
 from constrained_trace_ebm.losses import margin_loss
@@ -306,3 +306,95 @@ def run(corpus_dir, option_e_path, arm, steps, out_dir, seed=0):
               "selection": "final_fit_only", "n_dev": 0}
     (out_dir / f"{arm}_s{seed}_{steps}.json").write_text(json.dumps(report, indent=2) + "\n")
     return report
+
+
+# ---------------------------------------------------------------------------
+# R1-6, the assembly: three seeds per arm, then the three clauses (protocol R1, « Les mesures et la porte »).
+# `jalon1.evaluate` writes each seed's threshold (frozen on fit) and its dev tables; `evaluate_links` adds the
+# swapped-rule tables; `combine_r1` reads the files only, so a test can feed it energies written by hand.
+# ---------------------------------------------------------------------------
+
+CANDIDATES = ('m3s', 'm3l')  # smallest first: the smallest size that passes is kept
+LINK_ARMS = CANDIDATES + ('m3s_eq', 'm3l_eq')  # the candidates and their ceiling (J is cited beside it)
+FIELDS = ('trigger', 'response')
+
+
+def link_path(out_dir, split, arm, seed):
+    return Path(out_dir) / f'link_{split}_{arm}_s{seed}.npz'
+
+
+def evaluate_links(corpus_dir, option_e_path, checkpoint, out_dir, split=DEV):
+    """One seed's original- and swapped-rule tables on the main registry, for the trigger and the response."""
+    if split != DEV:
+        raise SystemExit('evaluate-links: dev only; test_structural is read once, at R1-7')
+    from constrained_trace_ebm.dataset import load_corpus
+    payload = torch.load(checkpoint, weights_only=False, map_location='cpu')
+    arm, seed = payload['arm'], payload['model_seed']
+    model = train._build_model(arm)
+    model.load_state_dict(payload['state_dict'])
+    corpus = load_corpus(corpus_dir)
+    main = jalon1.registry_rows(json.loads(Path(option_e_path).read_text())['traces'], split, 'main')
+    arrays = {}
+    for field in FIELDS:
+        original, swapped, kept = link_model(model, corpus, main, arm, field)
+        arrays.update({f'{field}_original': original, f'{field}_swapped': swapped,
+                       f'{field}_fsm_hash': np.array([r['fsm_hash'] for r in kept]),
+                       f'{field}_k_star': np.array([r['k_star'] for r in kept]),
+                       f'{field}_original_k_star': np.array([r['original_k_star'] for r in kept])})
+    path = link_path(out_dir, split, arm, seed)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(path, **arrays)
+    return path
+
+
+def _seed_runs(out_dir, split, arm):
+    """{seed: (theta, main table)} from the files `jalon1.evaluate` wrote."""
+    runs = {}
+    for path in sorted(Path(out_dir).glob(f'eval_{split}_{arm}_s*.json')):
+        run = json.loads(path.read_text())
+        if run['arm'] == arm:  # the glob of m3s also matches m3s_eq
+            runs[run['seed']] = (run['theta'], np.load(path.with_suffix('.npz'))['main'])
+    return runs
+
+
+def _link_from_files(out_dir, split, arm, runs, field):
+    """`link` over the seeds; every seed must hold the same retained swaps, in the same order."""
+    originals, swapped, thetas, rows = [], [], [], None
+    for seed, (theta, _) in sorted(runs.items()):
+        data = np.load(link_path(out_dir, split, arm, seed))
+        mine = [{'fsm_hash': str(m), 'k_star': int(k), 'original_k_star': int(o)} for m, k, o in
+                zip(data[f'{field}_fsm_hash'], data[f'{field}_k_star'], data[f'{field}_original_k_star'])]
+        if rows is not None and mine != rows:
+            raise ValueError(f'combine_r1: {arm} seed {seed} holds other {field} swaps than seed 0')
+        rows = mine
+        originals.append(data[f'{field}_original'])
+        swapped.append(data[f'{field}_swapped'])
+        thetas.append(theta)
+    return link(originals, swapped, thetas, rows)
+
+
+def combine_r1(option_e_path, out_dir, split=DEV):
+    """The three clauses for each candidate and for the ceiling, and the smallest candidate that passes."""
+    main = jalon1.registry_rows(json.loads(Path(option_e_path).read_text())['traces'], split, 'main')
+    k_stars = [r['k_star'] for r in main]
+    out = {'split': split, 'arms': {}}
+    for arm in LINK_ARMS:
+        runs = _seed_runs(out_dir, split, arm)
+        if not runs:
+            continue
+        blind = _seed_runs(out_dir, split, arm[:3] + '_blind')
+        if sorted(blind) != sorted(runs):
+            raise ValueError(f'combine_r1: {arm} seeds {sorted(runs)} but its blind control has {sorted(blind)}')
+        seeds = sorted(runs)
+        if any(runs[s][1].shape != (len(main), len(E.GRID_MAIN)) for s in seeds):
+            raise ValueError(f'combine_r1: {arm} main tables do not match the registry of {option_e_path}')
+        rights = [bascule.per_trace(runs[s][1], runs[s][0], k_stars, E.GRID_MAIN)['right'] for s in seeds]
+        compare = bascule.combined(rights, main)
+        links = {field: _link_from_files(out_dir, split, arm, runs, field) for field in FIELDS}
+        difference = count([runs[s][1] for s in seeds], [blind[s][1] for s in seeds], main)
+        out['arms'][arm] = {'seeds': seeds, 'compare': compare, 'link': links, 'count_minus_blind': difference,
+                            'gate': gate_r1(compare, links, difference)}
+    passing = [a for a in CANDIDATES if a in out['arms'] and out['arms'][a]['gate']['passes']]
+    out['kept'] = passing[0] if passing else None
+    Path(out_dir, f'combined_r1_{split}.json').write_text(json.dumps(out, indent=1))
+    return out

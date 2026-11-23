@@ -1,0 +1,582 @@
+{
+ "split": "dev",
+ "arms": {
+  "m3s": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compare": {
+    "right": {
+     "mean": 0.9828947368421052,
+     "low": 0.9732456140350877,
+     "high": 0.99093567251462,
+     "machines": 19
+    },
+    "per_seed": [
+     0.9985576923076923,
+     0.9913461538461539,
+     0.9538461538461539
+    ],
+    "n_seeds": 3,
+    "right_k_star_7_8": {
+     "mean": 0.9846491228070177,
+     "low": 0.9744152046783627,
+     "high": 0.993421052631579,
+     "machines": 19
+    }
+   },
+   "link": {
+    "trigger": {
+     "J": {
+      "right": {
+       "mean": 0.9698532584284423,
+       "low": 0.954998764311668,
+       "high": 0.9828602730571543,
+       "machines": 19
+      },
+      "per_seed": [
+       0.9977846699158175,
+       0.9809481612760301,
+       0.9162605228178998
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9662840253965279,
+       "low": 0.9491054461653744,
+       "high": 0.9825016920004939,
+       "machines": 19
+      }
+     },
+     "swapped": {
+      "right": {
+       "mean": 0.9832584540925529,
+       "low": 0.9740331381043151,
+       "high": 0.9911317085201081,
+       "machines": 19
+      },
+      "per_seed": [
+       0.9986708019494904,
+       0.9884802835622508,
+       0.9565795303500222
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9814115939572483,
+       "low": 0.9703654555238452,
+       "high": 0.9915128610566531,
+       "machines": 19
+      }
+     },
+     "delay_only_level": 0.21798848028356224,
+     "n_swaps": 2257
+    },
+    "response": {
+     "J": {
+      "right": {
+       "mean": 0.9823705793181103,
+       "low": 0.9708195302988024,
+       "high": 0.9922812169790297,
+       "machines": 19
+      },
+      "per_seed": [
+       0.9982158786797503,
+       0.9821587867975022,
+       0.9330954504906334
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9867436847054932,
+       "low": 0.9763203920684425,
+       "high": 0.9956916032171742,
+       "machines": 19
+      }
+     },
+     "swapped": {
+      "right": {
+       "mean": 0.9918913696793491,
+       "low": 0.9853120684043267,
+       "high": 0.9972738754214512,
+       "machines": 19
+      },
+      "per_seed": [
+       1.0,
+       0.9973238180196253,
+       0.9652096342551294
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9910831634399558,
+       "low": 0.9817038009748552,
+       "high": 0.9982528560824143,
+       "machines": 19
+      }
+     },
+     "delay_only_level": 0.22658340767172166,
+     "n_swaps": 1121
+    }
+   },
+   "count_minus_blind": {
+    "mean": 0.4531021564327486,
+    "low": 0.43953136421783634,
+    "high": 0.46658385873538016,
+    "machines": 19
+   },
+   "gate": {
+    "compare": {
+     "low_all": 0.9732456140350877,
+     "low_k_star_7_8": 0.9744152046783627,
+     "passes": true
+    },
+    "link": {
+     "passes": true,
+     "trigger": true,
+     "response": true
+    },
+    "count": {
+     "passes": true,
+     "mean": 0.4531021564327486,
+     "low": 0.43953136421783634,
+     "high": 0.46658385873538016,
+     "machines": 19
+    },
+    "passes": true,
+    "sentence": "Le mod\u00e8le lit la r\u00e8gle : il relie, compte et compare"
+   }
+  },
+  "m3l": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compare": {
+    "right": {
+     "mean": 0.9998538011695906,
+     "low": 0.999561403508772,
+     "high": 1.0,
+     "machines": 19
+    },
+    "per_seed": [
+     1.0,
+     0.9995192307692308,
+     1.0
+    ],
+    "n_seeds": 3,
+    "right_k_star_7_8": {
+     "mean": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "machines": 19
+    }
+   },
+   "link": {
+    "trigger": {
+     "J": {
+      "right": {
+       "mean": 0.9990627456656422,
+       "low": 0.998081475031222,
+       "high": 0.9998806540159924,
+       "machines": 19
+      },
+      "per_seed": [
+       0.999113867966327,
+       0.9977846699158175,
+       0.9995569339831635
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9990959685849083,
+       "low": 0.9974009096816114,
+       "high": 1.0,
+       "machines": 19
+      }
+     },
+     "swapped": {
+      "right": {
+       "mean": 0.9990627456656422,
+       "low": 0.998081475031222,
+       "high": 0.9998806540159924,
+       "machines": 19
+      },
+      "per_seed": [
+       0.999113867966327,
+       0.9977846699158175,
+       0.9995569339831635
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9990959685849083,
+       "low": 0.9974009096816114,
+       "high": 1.0,
+       "machines": 19
+      }
+     },
+     "delay_only_level": 0.21798848028356224,
+     "n_swaps": 2257
+    },
+    "response": {
+     "J": {
+      "right": {
+       "mean": 0.9990467220150245,
+       "low": 0.9974701103675627,
+       "high": 1.0,
+       "machines": 19
+      },
+      "per_seed": [
+       1.0,
+       0.9946476360392507,
+       1.0
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9988361803631886,
+       "low": 0.9970567867036011,
+       "high": 1.0,
+       "machines": 19
+      }
+     },
+     "swapped": {
+      "right": {
+       "mean": 0.9990467220150245,
+       "low": 0.9974701103675627,
+       "high": 1.0,
+       "machines": 19
+      },
+      "per_seed": [
+       1.0,
+       0.9946476360392507,
+       1.0
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9988361803631886,
+       "low": 0.9970567867036011,
+       "high": 1.0,
+       "machines": 19
+      }
+     },
+     "delay_only_level": 0.22658340767172166,
+     "n_swaps": 1121
+    }
+   },
+   "count_minus_blind": {
+    "mean": 0.4446271929824562,
+    "low": 0.4333870157163743,
+    "high": 0.4564156158625732,
+    "machines": 19
+   },
+   "gate": {
+    "compare": {
+     "low_all": 0.999561403508772,
+     "low_k_star_7_8": 1.0,
+     "passes": true
+    },
+    "link": {
+     "passes": true,
+     "trigger": true,
+     "response": true
+    },
+    "count": {
+     "passes": true,
+     "mean": 0.4446271929824562,
+     "low": 0.4333870157163743,
+     "high": 0.4564156158625732,
+     "machines": 19
+    },
+    "passes": true,
+    "sentence": "Le mod\u00e8le lit la r\u00e8gle : il relie, compte et compare"
+   }
+  },
+  "m3s_eq": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compare": {
+    "right": {
+     "mean": 0.998391812865497,
+     "low": 0.9972222222222222,
+     "high": 0.9994152046783625,
+     "machines": 19
+    },
+    "per_seed": [
+     0.9956730769230769,
+     1.0,
+     1.0
+    ],
+    "n_seeds": 3,
+    "right_k_star_7_8": {
+     "mean": 0.9985380116959064,
+     "low": 0.9967105263157895,
+     "high": 1.0,
+     "machines": 19
+    }
+   },
+   "link": {
+    "trigger": {
+     "J": {
+      "right": {
+       "mean": 0.9945784374766828,
+       "low": 0.9886098579531808,
+       "high": 0.9985404209006494,
+       "machines": 19
+      },
+      "per_seed": [
+       0.9911386796632699,
+       1.0,
+       1.0
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9887765859273732,
+       "low": 0.9745288241857285,
+       "high": 0.9979419405236156,
+       "machines": 19
+      }
+     },
+     "swapped": {
+      "right": {
+       "mean": 0.9968888210209599,
+       "low": 0.9916070923601719,
+       "high": 0.9998746867167919,
+       "machines": 19
+      },
+      "per_seed": [
+       0.9964554718653079,
+       1.0,
+       1.0
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9930412223368881,
+       "low": 0.9807357957803003,
+       "high": 0.9996345029239767,
+       "machines": 19
+      }
+     },
+     "delay_only_level": 0.21798848028356224,
+     "n_swaps": 2257
+    },
+    "response": {
+     "J": {
+      "right": {
+       "mean": 0.9979261578896602,
+       "low": 0.9950316958382561,
+       "high": 1.0,
+       "machines": 19
+      },
+      "per_seed": [
+       0.9901873327386262,
+       1.0,
+       1.0
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9991804276092108,
+       "low": 0.9977452811956452,
+       "high": 1.0,
+       "machines": 19
+      }
+     },
+     "swapped": {
+      "right": {
+       "mean": 0.9991657692745444,
+       "low": 0.9977086796266348,
+       "high": 1.0,
+       "machines": 19
+      },
+      "per_seed": [
+       0.9928635147190009,
+       1.0,
+       1.0
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 0.9991804276092108,
+       "low": 0.9977452811956452,
+       "high": 1.0,
+       "machines": 19
+      }
+     },
+     "delay_only_level": 0.22658340767172166,
+     "n_swaps": 1121
+    }
+   },
+   "count_minus_blind": {
+    "mean": 0.45305646929824567,
+    "low": 0.43948681926169597,
+    "high": 0.46640339455409363,
+    "machines": 19
+   },
+   "gate": {
+    "compare": {
+     "low_all": 0.9972222222222222,
+     "low_k_star_7_8": 0.9967105263157895,
+     "passes": true
+    },
+    "link": {
+     "passes": true,
+     "trigger": true,
+     "response": true
+    },
+    "count": {
+     "passes": true,
+     "mean": 0.45305646929824567,
+     "low": 0.43948681926169597,
+     "high": 0.46640339455409363,
+     "machines": 19
+    },
+    "passes": true,
+    "sentence": "Le mod\u00e8le lit la r\u00e8gle : il relie, compte et compare"
+   }
+  },
+  "m3l_eq": {
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "compare": {
+    "right": {
+     "mean": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "machines": 19
+    },
+    "per_seed": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "n_seeds": 3,
+    "right_k_star_7_8": {
+     "mean": 1.0,
+     "low": 1.0,
+     "high": 1.0,
+     "machines": 19
+    }
+   },
+   "link": {
+    "trigger": {
+     "J": {
+      "right": {
+       "mean": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "machines": 19
+      },
+      "per_seed": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "machines": 19
+      }
+     },
+     "swapped": {
+      "right": {
+       "mean": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "machines": 19
+      },
+      "per_seed": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "machines": 19
+      }
+     },
+     "delay_only_level": 0.21798848028356224,
+     "n_swaps": 2257
+    },
+    "response": {
+     "J": {
+      "right": {
+       "mean": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "machines": 19
+      },
+      "per_seed": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "machines": 19
+      }
+     },
+     "swapped": {
+      "right": {
+       "mean": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "machines": 19
+      },
+      "per_seed": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "n_seeds": 3,
+      "right_k_star_7_8": {
+       "mean": 1.0,
+       "low": 1.0,
+       "high": 1.0,
+       "machines": 19
+      }
+     },
+     "delay_only_level": 0.22658340767172166,
+     "n_swaps": 1121
+    }
+   },
+   "count_minus_blind": {
+    "mean": 0.4446271929824562,
+    "low": 0.4333870157163743,
+    "high": 0.4564156158625732,
+    "machines": 19
+   },
+   "gate": {
+    "compare": {
+     "low_all": 1.0,
+     "low_k_star_7_8": 1.0,
+     "passes": true
+    },
+    "link": {
+     "passes": true,
+     "trigger": true,
+     "response": true
+    },
+    "count": {
+     "passes": true,
+     "mean": 0.4446271929824562,
+     "low": 0.4333870157163743,
+     "high": 0.4564156158625732,
+     "machines": 19
+    },
+    "passes": true,
+    "sentence": "Le mod\u00e8le lit la r\u00e8gle : il relie, compte et compare"
+   }
+  }
+ },
+ "kept": "m3s"
+}

@@ -743,3 +743,46 @@ another project's test suite (times not comparable).
 - Go-ahead of the author to commit (23/11, 17:07 UTC, "ok pour commiter"). R1, the code of steps 1-4, the fit test
   and the 19/11 review files are committed together, locally; this commit is R1's timestamp. No M3 energy has been
   computed on dev or test_structural before it.
+
+## 2026-11-23 (evening) -- R1 steps 5 and 6: trainings on the Mac, the three clauses read on dev
+
+- Assembly written before any dev reading (`jalon1_r1.evaluate_links`, `combine_r1`; CLI `evaluate-links`,
+  `combine-r1`). Its test feeds hand-written energies on FIT rows posing as dev: the exact judge passes the three
+  clauses, a model that ignores the swapped rule fails "link" (J = 0), a blind control equal to the model fails
+  "count", the smaller passing size is kept. Four wrong versions of the assembly are each caught: swapped table
+  replaced by the original one, the model paired with itself instead of its blind control, the larger size kept,
+  seeds holding other swaps accepted. `tests/test_jalon1_r1.py`: 15 passed.
+- Trainings (R1-5): 8 arms x 3 seeds, 20 000 steps, FIT only, float64 on the Mac's CPU, one thread per run, 7 runs at
+  once, 18:14 to 19:32, all 24 exit 0. Final point of the fixed FIT slice: M3-S, M3-L and both ceilings at 1.000 on
+  every kind of pair; rule-blind 0 on "two delays", 0.61 to 0.69 on "same delay"; k hidden 0 on "two delays",
+  0.97 to 1.00 on "same delay".
+- Dev (R1-6), main registry, 2 080 traces on 19 machines, 3 seeds averaged per trace, lower bound of the machine
+  bootstrap in brackets (`results/jalon1/r1_train/eval_dev/`):
+
+| arm | compare: right switch | k* 7-8 | link J trigger | link J response | same-delay score | count: minus blind |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| M3-S | 0.983 [0.973] | 0.985 [0.974] | 0.970 [0.955] | 0.982 [0.971] | 1.000 | +0.453 [0.440] |
+| M3-L | 1.000 [1.000] | 1.000 [1.000] | 0.999 [0.998] | 0.999 [0.997] | 1.000 | +0.445 [0.433] |
+| ceiling S (equality) | 0.998 [0.997] | 0.999 [0.997] | 0.995 [0.989] | 0.998 [0.995] | 1.000 | +0.453 [0.439] |
+| ceiling L (equality) | 1.000 [1.000] | 1.000 [1.000] | 1.000 [1.000] | 1.000 [1.000] | 1.000 | +0.445 [0.433] |
+| rule-blind S / L | 0 / 0 | 0 / 0 | -- | -- | 0.55 / 0.56 | -- |
+| k hidden S / L | 0 / 0 | 0 / 0 | -- | -- | 0.88 / 0.87 | -- |
+
+- Swaps kept: 2 257 trigger swaps, 1 121 response swaps. Right switch under the swapped rule: M3-S 0.983 [0.974]
+  and 0.992 [0.985], against a delay-only level of 0.218 and 0.227.
+- Gate: M3-S passes the three clauses, so does M3-L; **smallest passing size: M3-S**. Licensed sentence, on dev:
+  "the model reads the rule: it links, counts and compares" (H3: A). The two blind controls sit exactly at their
+  demonstrated level (0).
+- Breakdowns of M3-S: right switch by k* 5 to 9: 0.970, 0.985, 0.985, 0.982, 0.986; by horizon 22 / 30: 0.988 /
+  0.974; by seed: 0.999, 0.991, 0.954 (seed 2 is the weaker one, also on J: 0.916 and 0.933).
+- Reported, not gated. Extrapolation (k* 10-12, limit D9): M3-S 0.443, M3-L 0.553, ceilings 0.641 / 0.640. End of
+  trace on dev: M3-S 0.971, M3-L 0.991. Detection AUROC (t1, t2, t3): M3-S 1.000, 1.000, 0.993. Verdicts with the
+  names shuffled at evaluation (one fixed permutation per trace): agreement M3-S 0.999, 0.998, 0.989, M3-L 1.000,
+  1.000, 1.000 (`report_r1_dev.json`).
+- Reading. On dev the learned link costs little next to the ceiling (S: 0.983 against 0.998). The count clause is
+  passed by a wide margin, but the k-hidden control already reaches 0.87 on the same-delay pairs: knowing who
+  triggers and who responds is most of that test; the protocol compares to the rule-blind control, as written.
+  This dev score is optimistic (the M3 family was chosen after reading dev, R1 « Ce que cette révision
+  reconnaît »). The step from the 19/11 exploratory 0.74 to 0.98 is not isolated (more steps, the end-of-trace
+  stratum, transition and "never" faults in training, a different size); it is not claimed as an effect.
+- Next: R1-7, test_structural read once for M3-S, with the author's go-ahead only.
