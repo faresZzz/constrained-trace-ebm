@@ -1,0 +1,59 @@
+{
+ "arm": "m3s",
+ "held": [
+  [
+   0,
+   1
+  ],
+  [
+   1,
+   2
+  ],
+  [
+   2,
+   3
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   4,
+   5
+  ],
+  [
+   5,
+   0
+  ]
+ ],
+ "steps": 20000,
+ "seed": 1,
+ "n_train": 242173,
+ "final": {
+  "step": 20000,
+  "loss": 0.0031226249390405004,
+  "fit_tiers": {
+   "e_end": {
+    "n": 64,
+    "accuracy": 1.0
+   },
+   "e_rules": {
+    "n": 64,
+    "accuracy": 1.0
+   },
+   "e_traces": {
+    "n": 64,
+    "accuracy": 0.984375
+   },
+   "t1": {
+    "n": 64,
+    "accuracy": 1.0
+   },
+   "t2": {
+    "n": 64,
+    "accuracy": 1.0
+   }
+  }
+ },
+ "selection": "final_fit_only"
+}

@@ -36,8 +36,8 @@ Every box needs evidence (a measured number or a file:line). Rule 31: every test
   EVIDENCE: 18/18 trained on Modal L40S float32, 12 000 steps (not 2 000: learning curve, journal 17/11), none diverged, about 6 $; 18/18 evaluated in float64 on CPU (12 on the Mac 17/11, 6 M2 on Vast 18/11 in 15 parts each, 0.69 $), returncode 0
 - [x] G10 gate read on dev (combined_dev.json), smallest passing model chosen, test_structural read once for it
   EVIDENCE: results/jalon1/combined_dev.json (18/11): no arm passes. Lower bounds (all traces > 0.2, k* 7-8 > 0.5): m2_number 0.182 / 0.228, c2 0.168 / 0.214, m2_marks 0.165 / 0.177, global 0.129 / 0.144, c1p 0.038 / 0.032, c0 0 / 0. No model chosen, so test_structural NOT read (left sealed). Answer to H3 on this setup: B
-- [ ] G11 report, page CTE, cursor demonstration, local commit
-  EVIDENCE: pending
+- [x] G11 report, page CTE, cursor demonstration, local commit
+  EVIDENCE: 24/11: report `docs/jalon1/RAPPORT_JALON_1_2026-11-24.md` (test_structural: compare 0.986 [0.981], J 0.975 [0.966] / 0.974 [0.967], count +0.456 [0.444], ceiling 0.999; negative results M1/M2; 10 points found, 7 open); its numbers checked against the result files; cursor demonstration on page CTE section 16 (three dev traces, exact judge, M3-S seeds, rule-blind control), data script `pages_projet/cte_calculs/jalon1_curseur.py` passes and fails with k* shifted by one; option A reported (journal 24/11): held couples 0.973 vs seen 0.990 on dev, gap -0.017 [-0.022; -0.012] carried by seed 2, reference -0.002; page CTE republished; local commit, nothing pushed
 
 ## Revision R1 (2026-11-23) -- docs/jalon1/PROTOCOLE_JALON_1_R1_2026-11-23.md
 

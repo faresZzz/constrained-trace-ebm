@@ -860,3 +860,28 @@ another project's test suite (times not comparable).
   judge and -1 for a "couple table" (shifted judge on held couples), for compare and for J.
 - Cost: the Mac, free; about 20 min of training (3 runs at once, one thread each) and about 12 min of evaluation,
   launched detached (nohup caffeinate), output in `results/jalon1/holdout/`.
+
+## 2026-11-24 -- option A, held-out couples: result (reported, not a gate)
+
+- Run as planned (commit c51e8ba before the run): three M3-S trainings with the six HELD couples never visible,
+  13:26 to 13:54 local time, all exit 0; final FIT slice 1.000 on every kind of pair (seed 1: 0.984 on e_traces).
+  Evaluation 13:54 to 14:00 (`results/jalon1/holdout/holdout_dev_held.json`, `holdout_dev_reference.json`).
+- Dev main registry, 2 080 traces on 19 machines, 3 seeds averaged per trace, machine bootstrap [95 % interval]:
+
+| model | names | compare: right switch | k* 7-8 | J trigger (2 257 swaps) | J response (1 121 swaps) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| M3-S, 6 couples held out | held couple | 0.973 [0.966; 0.979] | 0.972 [0.962; 0.980] | 0.964 [0.951; 0.976] | 0.971 [0.961; 0.981] |
+| M3-S, 6 couples held out | seen couple | 0.990 [0.986; 0.993] | 0.992 [0.986; 0.997] | 0.982 [0.969; 0.991] | 0.987 [0.979; 0.994] |
+| M3-S, 6 couples held out | held minus seen | -0.017 [-0.022; -0.012] | -- | -0.017 [-0.027; -0.010] | -0.016 [-0.023; -0.009] |
+| M3-S of R1 (reference) | held minus seen | -0.002 [-0.005; 0.000] | -- | -0.001 [-0.006; 0.004] | -0.001 [-0.007; 0.004] |
+
+- Breakdown by seed (compare, held / seen): seed 0 1.000 / 0.997, seed 1 0.994 / 0.991, seed 2 0.925 / 0.981.
+  J held, by seed: trigger 0.992, 0.984, 0.925; response 0.995, 0.976, 0.918. The gap is carried by seed 2; seeds
+  0 and 1 show none.
+- Reading, as written before the run. A couple table would fall far below seen on held couples; the network does
+  not: on six couples it never saw, it switches at the right place 97 times in 100 and links both fields 96 to 97
+  times in 100. The gap to seen couples is small but not zero (-1.7 points, interval clear of 0), and it sits in one
+  seed of three. The reference shows that renaming alone costs nothing (-0.2 point). So M3-S links each name on its
+  own, mostly; seeing a couple helps one seed a little. This answers the register's gap "learned equality or a
+  36-cell table" for this bench: not a table. It does not test new names (a seventh event), which one-hot inputs
+  cannot represent.
