@@ -186,3 +186,12 @@ results/jalon1/levels_v2_smoke.json
 results/jalon1/full/*.pt
 results/jalon1/full/*.npz
 results/jalon1/pilot_eval/
+
+# Milestone 2 step 1: the candidate pools, the frozen registries and the pair
+# lists regenerate from scripts/jalon2_step1.py (fingerprints in
+# docs/jalon2/JOURNAL.md); only freeze.json, summary.json and review_notes.json
+# are kept. The implementation brief and agent log stay local.
+results/jalon2/step1/repair_*.json
+results/jalon2/step1/pairs_*.json
+results/jalon2/step1/registry_*.json
+results/jalon2/step1_impl/

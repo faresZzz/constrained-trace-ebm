@@ -1,0 +1,109 @@
+{
+  "implementation_files": [
+    "src/constrained_trace_ebm/exact/descend.py",
+    "scripts/jalon2_step1.py",
+    "tests/exact/test_descend.py"
+  ],
+  "choices_and_ambiguities": [
+    "The brief explicitly permits fit/dev counting and H0 in step 1; this overrides the protocol's general statement that steps 1--4 do not read dev. No c is selected and no journal is edited.",
+    "The requested H5 mutant cannot break the Boolean failure equivalence merely by counting rounds after the first dead end: failure is already forced. The suite rejects its incorrect live-round counts and rates and demonstrates that its Boolean equivalence still holds.",
+    "Repair cells pool all retained source rows of one machine and length, as the brief's (machine, k, length) cell definition specifies; rules remain distinct in deduplication. All source registries in option_e.json are eligible after the stated k-star filter.",
+    "Round indices are zero based, consistent with existing exact tools. Energy evaluations exclude exact diagnostics and judge calls, per A.8.",
+    "X/Y use a seeded Bernoulli hash of the full trace identity, so sizes need not be exactly equal. Seeds were fixed before counting.",
+    "H0 deduplicates identical expanded specifications by planning identity. Every retained repair trace is checked at deadlines 4--12 for its source rule. The neighbour sweep uses a total 600-second allowance, 300 seconds per split; swept neighbours are checked at all nine deadlines.",
+    "The shared JSON files physically contain all splits. The guard decodes these containers internally, filters by allowed split before constructing specs, never opens pairs.json or registry.json, and never serves structural-test records. It is a semantic access guard, not byte-level isolation.",
+    "Solver B uses one-hot fixed prefixes although the brief calls its input positive; -log P supports these boundary values and differentiates the still-positive free rows. Relative ties for negative handwritten scores use abs(max score) times rounding._TIE.",
+    "Registry filtering uses a batched float64 implementation of the same dp.dopt/dopt_table min-plus recurrences, with language-preserving state reduction; exhaustive small-machine tests and per-group audits compare it with the existing dp functions."
+  ],
+  "execution_deviation": "During initial schema inspection, before the guarded script existed, part of the first roots.json record was printed; that record belonged to test_structural. No structural-test trace was evaluated. This violated the brief's non-reading instruction and is disclosed rather than treated as an untouched holdout.",
+  "mutants": {
+    "missing_mismatch": "test_classes_missing_mismatch_mutant",
+    "judge_as_distance": "test_statement1_judge_mutant_and_statement4_exactly",
+    "missing_factorial": "test_statement3_missing_factorial_mutant",
+    "blind_rule_table": "test_statement5_blind_mutant",
+    "joint_replaced_by_marginals": "test_joint_marginals_mutant",
+    "missing_q_factor": "test_solver_b_no_q_mutant",
+    "dead_rounds_counted": "test_h5_dead_round_mutant",
+    "shifted_deadline": "test_h0_shifted_deadline_mutant",
+    "leaky_guard": "test_guard_real_and_mutant",
+    "wrong_distance_filter": "test_registry_distance_filter_and_mutant",
+    "kept_shorter_distance": "test_registry_kept_shorter_distance_mutant",
+    "pair_intersection_ignored": "test_pair_intersection_mutant",
+    "valley_counted_as_useful": "test_exact_path_counts_and_valley_mutant",
+    "stored_deadline_instead_of_row_kstar": "test_source_deadline_real_and_stored_deadline_mutant",
+    "optimality_dead_end_conflated_with_validity": "test_b_optimality_dead_end_distinct_from_validity_mutant"
+  },
+  "test_commands": [
+    "MPLCONFIGDIR=/tmp/ctebm-mpl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m pytest tests/exact/test_descend.py -q",
+    "MPLCONFIGDIR=/tmp/ctebm-mpl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python -m pytest tests/exact -q"
+  ],
+  "script_command": "MPLCONFIGDIR=/tmp/ctebm-mpl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python scripts/jalon2_step1.py --workers 6",
+  "model_v_imports_after_importing_new_tools": [],
+  "tests": {
+    "new": {
+      "passed": 26,
+      "seconds": 39.86
+    },
+    "tests_exact_final": {
+      "passed": 228,
+      "seconds": 309.84,
+      "warnings": 1,
+      "warning_location": "tests/exact/reference.py:434",
+      "warning_test": "tests/exact/test_analysis.py::test_mutant_fails[T16_stratified_weights-strata_unweighted]",
+      "warning": "RuntimeWarning: invalid value encountered in divide in the pre-existing bootstrap reference"
+    }
+  },
+  "implementation_sha256": {
+    "src/constrained_trace_ebm/exact/descend.py": "063ced7afb11af7e16770aa1bff1813eef1c0d83e6ecc55de3c373f1340addb9",
+    "scripts/jalon2_step1.py": "ca2f9a43c95cfb0aa2f3b743741a61c07ac3adadec06f5e5177e97107b91a013",
+    "tests/exact/test_descend.py": "5ce37fbf65e8c7867cf2c914eb4932fa453f874fb31b79843af6bd16eb13a9f5"
+  },
+  "script_exit_code": 0,
+  "script_seconds": 1892.4511780829635,
+  "g2_coverage": {
+    "response": true,
+    "trigger": true
+  },
+  "result_files": [
+    "results/jalon2/step1/pairs_dev.json",
+    "results/jalon2/step1/pairs_fit.json",
+    "results/jalon2/step1/repair_dev.json",
+    "results/jalon2/step1/repair_fit.json",
+    "results/jalon2/step1/review_notes.json",
+    "results/jalon2/step1/summary.json"
+  ],
+  "h0_final": {
+    "dev": {
+      "base_seconds": 70.24273062503198,
+      "checked": 11853594,
+      "disagreements": 0,
+      "examples": [],
+      "exhaustive_checked": 3989088,
+      "neighbour_cap_seconds": 300.0,
+      "neighbour_checked": 6895890,
+      "neighbour_sweep_capped": true,
+      "neighbour_traces_swept": 5939,
+      "neighbour_traces_total": 84824,
+      "random_checked": 205200,
+      "registry_and_neighbour_seconds": 335.665112125047,
+      "registry_checked": 763416,
+      "rules": 513
+    },
+    "fit": {
+      "base_seconds": 494.06089650001377,
+      "checked": 31665492,
+      "disagreements": 0,
+      "examples": [],
+      "exhaustive_checked": 20925216,
+      "neighbour_cap_seconds": 300.0,
+      "neighbour_checked": 6222060,
+      "neighbour_sweep_capped": true,
+      "neighbour_traces_swept": 5330,
+      "neighbour_traces_total": 382424,
+      "random_checked": 1076400,
+      "registry_and_neighbour_seconds": 477.1890712919994,
+      "registry_checked": 3441816,
+      "rules": 2691
+    }
+  }
+}

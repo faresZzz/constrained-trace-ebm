@@ -1,0 +1,626 @@
+{
+  "c": 20,
+  "g2_required": {
+    "response": true,
+    "trigger": true
+  },
+  "halves_seed": 20261125,
+  "seed": 20261124,
+  "splits": {
+    "dev": {
+      "cells": 190,
+      "empty_cells": [
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "1533e94bc9a90675"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "5f47f7ca8aea8fb6"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "5f47f7ca8aea8fb6"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "5f47f7ca8aea8fb6"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "5f47f7ca8aea8fb6"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "b39c3868ba8f057f"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "b39c3868ba8f057f"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "b39c3868ba8f057f"
+        },
+        {
+          "k": 3,
+          "length": 22,
+          "machine": "b72c5f17c53f50f7"
+        },
+        {
+          "k": 3,
+          "length": 30,
+          "machine": "b72c5f17c53f50f7"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "b72c5f17c53f50f7"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "b72c5f17c53f50f7"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "b72c5f17c53f50f7"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "b72c5f17c53f50f7"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "bc1d0f26891b3057"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "bc1d0f26891b3057"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "de4e77970f5e4c13"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "e83a631f16792ab5"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "e83a631f16792ab5"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "e83a631f16792ab5"
+        },
+        {
+          "k": 3,
+          "length": 22,
+          "machine": "f301670d0a97e254"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "f301670d0a97e254"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "f301670d0a97e254"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "f301670d0a97e254"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "f301670d0a97e254"
+        }
+      ],
+      "fingerprint": "3d98eea588bef37439818d78707e749919d94fdee96e161afddc3db07a7fa7b4",
+      "full_cells": 137,
+      "halves": {
+        "X": 1453,
+        "Y": 1458
+      },
+      "machines": 19,
+      "machines_per_k": {
+        "1": 19,
+        "2": 19,
+        "3": 18,
+        "4": 16,
+        "5": 14
+      },
+      "pairs": {
+        "response": {
+          "machines_covered": 18,
+          "pairs": 777
+        },
+        "trigger": {
+          "machines_covered": 18,
+          "pairs": 1173
+        }
+      },
+      "traces": 2911
+    },
+    "fit": {
+      "cells": 1010,
+      "empty_cells": [
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "20180ace7ca10f0b"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "20180ace7ca10f0b"
+        },
+        {
+          "k": 3,
+          "length": 30,
+          "machine": "2697045b81dada17"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "2697045b81dada17"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "2697045b81dada17"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "2697045b81dada17"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "2697045b81dada17"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "2a03a3adc047a807"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "3518d1cf7012e50a"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "3518d1cf7012e50a"
+        },
+        {
+          "k": 2,
+          "length": 22,
+          "machine": "3f55123e07e230c9"
+        },
+        {
+          "k": 2,
+          "length": 30,
+          "machine": "3f55123e07e230c9"
+        },
+        {
+          "k": 3,
+          "length": 22,
+          "machine": "3f55123e07e230c9"
+        },
+        {
+          "k": 3,
+          "length": 30,
+          "machine": "3f55123e07e230c9"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "3f55123e07e230c9"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "3f55123e07e230c9"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "3f55123e07e230c9"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "3f55123e07e230c9"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "4485f5b244a53f7a"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "4485f5b244a53f7a"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "4485f5b244a53f7a"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "4a33994cdaca467a"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "4a33994cdaca467a"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "5c2381005cc1b25c"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "5c2381005cc1b25c"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "5c2381005cc1b25c"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "652a135988e11bd3"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "652a135988e11bd3"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "6e267a380e363236"
+        },
+        {
+          "k": 3,
+          "length": 30,
+          "machine": "74cc1132fff65f50"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "74cc1132fff65f50"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "74cc1132fff65f50"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "74cc1132fff65f50"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "74cc1132fff65f50"
+        },
+        {
+          "k": 3,
+          "length": 22,
+          "machine": "80066487b0343775"
+        },
+        {
+          "k": 3,
+          "length": 30,
+          "machine": "80066487b0343775"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "80066487b0343775"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "80066487b0343775"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "80066487b0343775"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "80066487b0343775"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "8ca02092bafd1d64"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "a0923f0d8eb48e16"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "a0923f0d8eb48e16"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "a0923f0d8eb48e16"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "a77ac38233acfd54"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "a77ac38233acfd54"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "a77ac38233acfd54"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "a77ac38233acfd54"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "a934908b63f2bec3"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "a934908b63f2bec3"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "a934908b63f2bec3"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "abc35fcac2123b0d"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "abc35fcac2123b0d"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "abc35fcac2123b0d"
+        },
+        {
+          "k": 3,
+          "length": 22,
+          "machine": "b1cc57581cd5afc9"
+        },
+        {
+          "k": 3,
+          "length": 30,
+          "machine": "b1cc57581cd5afc9"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "b1cc57581cd5afc9"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "b1cc57581cd5afc9"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "b1cc57581cd5afc9"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "b1cc57581cd5afc9"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "b3243d55a253874b"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "b448715d2f8b4818"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "b448715d2f8b4818"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "b48eee81807bd5ac"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "b48eee81807bd5ac"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "b48eee81807bd5ac"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "b48eee81807bd5ac"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "bbd380bf63836d6a"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "bbd380bf63836d6a"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "c2f2e9cac52c4d37"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "c9535be2c4b52623"
+        },
+        {
+          "k": 3,
+          "length": 30,
+          "machine": "d16c50a5b0fa6729"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "d16c50a5b0fa6729"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "d16c50a5b0fa6729"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "d16c50a5b0fa6729"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "d16c50a5b0fa6729"
+        },
+        {
+          "k": 4,
+          "length": 22,
+          "machine": "d1ec0879f13c84f1"
+        },
+        {
+          "k": 4,
+          "length": 30,
+          "machine": "d1ec0879f13c84f1"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "d1ec0879f13c84f1"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "d1ec0879f13c84f1"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "d4f1708a306611f9"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "d4f1708a306611f9"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "f6afc7982a871893"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "f6afc7982a871893"
+        },
+        {
+          "k": 5,
+          "length": 22,
+          "machine": "f8275d3f1e1885bd"
+        },
+        {
+          "k": 5,
+          "length": 30,
+          "machine": "f8275d3f1e1885bd"
+        }
+      ],
+      "fingerprint": "2d1194d931307cefd385aa85b592143612bdd049742fe6a9e083743e58183772",
+      "full_cells": 782,
+      "halves": {
+        "X": 8194,
+        "Y": 8440
+      },
+      "machines": 101,
+      "machines_per_k": {
+        "1": 101,
+        "2": 100,
+        "3": 98,
+        "4": 92,
+        "5": 78
+      },
+      "pairs": {
+        "response": {
+          "machines_covered": 101,
+          "pairs": 5558
+        },
+        "trigger": {
+          "machines_covered": 100,
+          "pairs": 3481
+        }
+      },
+      "traces": 16634
+    }
+  }
+}

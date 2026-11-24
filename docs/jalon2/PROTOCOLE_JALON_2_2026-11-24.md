@@ -514,8 +514,8 @@ R1 du jalon 1.
 - **Le registre de réparation.** Pour chaque machine et chaque règle d'un partage : des traces valides de
   longueur 22 et 30, puis k positions tirées au hasard, chacune remplacée par un autre geste tiré au hasard ; on
   garde la trace si d_S vaut exactement k, pour k = 1 à 5. Le même nombre c de traces par case (machine, k,
-  longueur). Le nombre c et la source des traces valides se fixent à l'étape 1, en comptant sur fit les cases
-  qu'on peut remplir, sans aucun modèle, et s'écrivent au journal avant dev.
+  longueur). Les traces valides sont celles du corpus du jalon 1 (D14). Le nombre c se fixe à l'étape 1, en
+  comptant sur fit les cases qu'on peut remplir, sans aucun modèle, et s'écrit au journal avant dev.
 - **Ventilations.** Par k, par longueur, par délai (vus 4, 5, 6, 8, 9 ; jamais vu 7), et par sorte de faute de a⁰
   (geste refusé par la machine, « jamais », délai), lue par le juge exact.
 - **Les moitiés X et Y.** Le registre de chaque machine est coupé en deux moitiés, par une graine écrite au journal
@@ -523,8 +523,8 @@ R1 du jalon 1.
 - **Le registre de paires (énoncé 5).** Pour chaque trace a⁰ du registre de réparation et sa règle S, les règles
   échangées S′ du jalon 1 (déclencheur remplacé, ou réponse remplacée). On garde (a⁰, S, S′) si a⁰ est fautive
   sous S′, si d_S′(a⁰) ≤ 5, et si U_S(a⁰) ∩ U_S′(a⁰) = ∅. Sa taille se compte à l'étape 1 sur fit et dev, sans
-  modèle. Si elle est trop petite pour qu'un solveur parfait y obtienne une borne basse au-dessus de 0, la clause
-  G2 est rapportée sans être exigée, et Captain en est averti avant toute lecture.
+  modèle. Si les paires couvrent moins de la moitié des machines de dev (10 sur 19), pour le déclencheur ou pour la
+  réponse, la clause G2 est rapportée sans être exigée, et Captain en est averti avant toute lecture (D15).
 
 ### Les façons d'entraîner (les bras de H4)
 
@@ -578,7 +578,7 @@ Sur dev, puis sur le jeu scellé ; solveur D ; trois graines moyennées par trac
 machine. Conformément à P6, chaque barre est le niveau démontré d'un tricheur.
 
 - **G1, descendre plus loin qu'un juge** : réussite optimale, moyenne à poids égaux sur k = 2 à 5, borne basse
-  au-dessus de 0, le niveau du juge parfait (énoncé 4) ; le hasard est encore plus bas (énoncé 3).
+  au-dessus de 0, le niveau du juge parfait (énoncé 4) ; le hasard est encore plus bas (énoncé 3). Une machine qui n'a pas toutes les valeurs de k est notée sur celles qu'elle a (D16).
 - **G2, réparer selon la règle** : J_rep, pour le déclencheur et pour la réponse, borne basse au-dessus de 0
   (énoncé 5).
 
@@ -675,9 +675,9 @@ se lancent détachés (`nohup caffeinate`), en journée.
 
 Les étapes 1 à 4 ne lisent pas dev.
 
-## Décisions de Captain (24 novembre, 12:29 UTC)
+## Décisions de Captain (24 novembre, 12:29 UTC ; D14 et D15 à 15:23 UTC, D16 à 17:06 UTC)
 
-Captain a retenu les quatre recommandations. Seul Captain les change.
+Captain a retenu les quatre recommandations, puis celles de l'étape 1 (D14 à D16). Seul Captain les change.
 
 | # | Décision | Ce que cela fixe |
 | --- | --- | --- |
@@ -685,6 +685,9 @@ Captain a retenu les quatre recommandations. Seul Captain les change.
 | D11 | H5 dans sa version à deux moitiés (A.7) ; « le gain du gradient » devient une mesure rapportée (B contre D, réussite et coût) | la version d'origine reste un contrôle semé |
 | D12 | La porte se lit aux niveaux démontrés (G1, G2), conformément à P6 ; l'écart au plafond est rapporté avec son intervalle | pas de seuil chiffré pour « proche du plafond » |
 | D13 | Sur le jeu scellé, tous les bras et les contrôles sont lus une fois chacun ; la porte se lit sur le bras retenu sur dev | H4 peut s'établir sur le jeu scellé |
+| D14 (24/11, 15:23 UTC) | Les traces valides du registre de réparation sont les traces du corpus du jalon 1 (registres option E du partage : même loi que celles que M3 a appris à juger), pas un tirage uniforme dans Sat_S | le registre suit la loi du jalon 1 ; le jeu scellé la suivra aussi (même générateur) |
+| D15 (24/11, 15:23 UTC) | G2 n'est exigée que si les paires couvrent au moins la moitié des machines de dev (10 sur 19), pour le déclencheur et pour la réponse séparément ; sinon G2 est rapportée sans être exigée. Le critère « un solveur parfait obtient une borne basse au-dessus de 0 » est vide (borne 1 dès qu'une paire existe) | le seuil de G2 est fixé avant tout comptage |
+| D16 (24/11, 17:06 UTC) | Les cases (machine, k, longueur) qu'on ne peut pas remplir restent comme elles sont : chaque case prend au plus c = 20 traces, moins si elle ne peut pas ; la liste des cases vides va au rapport ; pour G1, le score d'une machine est la moyenne à poids égaux des k de 2 à 5 qu'elle a | les 19 machines de dev restent ; le registre est figé (empreinte au journal) |
 
 Consigne du même message : rester sur la théorie tant que le fil « Clore le jalon 1 » tourne, et ne rien toucher au
 dépôt. Ce document vit donc hors du dépôt (`PhD_World_Models_JEPA/constrained-trace-ebm/jalon_2/`) ; il y entrera au
@@ -703,8 +706,9 @@ commit, avec l'accord de Captain.
 | 7 | Le niveau « aveugle à la règle » ne s'applique pas à M3, qui lit la règle | réglé : il s'applique à M3-S-sans-règle (énoncé 5) |
 | 8 | β = 6 n'est pas garanti pour le plafond de B | réglé : plafond à β_S, β = 6 rapporté |
 | 9 | H0 n'est contrôlée que sur trois spécifications du corpus v2 | ouvert, contrôle semé à l'étape 1 |
-| 10 | La taille du registre de paires est inconnue | ouvert, comptée à l'étape 1, sans modèle |
-| 11 | La source des traces valides du registre et le nombre c par case ne sont pas fixés | ouvert, étape 1, sur fit |
+| 10 | La taille du registre de paires est inconnue ; le critère « trop petite » était vide | seuil réglé : D15 ; taille comptée à l'étape 1, sans modèle |
+| 11 | La source des traces valides du registre et le nombre c par case ne sont pas fixés | réglé : D14 (source), D16 (c = 20, cases vides gardées vides) |
+| 13 | Des machines très permissives n'ont aucune trace à d_S = 4 ou 5 : des cases du registre restent vides (fit 86 / 1 010, dev 25 / 190) | réglé : D16 |
 | 12 | La marque « produit » du plafond M3-égalité n'a pas de sens défini sur des traces floues (registre du jalon 1) | réglé : M3-égalité ne sert pas au jalon 2, le plafond est exact |
 
 ## Relectures
