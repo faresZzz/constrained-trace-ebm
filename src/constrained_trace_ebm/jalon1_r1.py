@@ -243,7 +243,8 @@ def _stream(training, rng, balanced):
         yield queues[tier].pop()
 
 
-def fit_model(corpus, rows, arm, training, steps, *, seed=0, cache=None, checkpoint=None, log=None, balanced=False):
+def fit_model(corpus, rows, arm, training, steps, *, seed=0, cache=None, checkpoint=None, log=None, balanced=False,
+              held=None):
     """CPU float64 Adam, fixed FIT tier slice, final checkpoint (no dev selection)."""
     if arm not in train.M3_ARMS or steps < 1 or not training:
         raise ValueError('fit_model needs an M3 arm, positive steps and nonempty FIT pairs')
@@ -259,9 +260,13 @@ def fit_model(corpus, rows, arm, training, steps, *, seed=0, cache=None, checkpo
     while step < steps:
         for batch in _stream(list(training), rng, balanced):
             model.train()
-            permutation = permutations(len(batch), generator)
-            pos, neg = [model(**rename(train._stack(cache, batch, side, arm), permutation)).energy
-                        for side in ('positive', 'negative')]
+            sides = [train._stack(cache, batch, side, arm) for side in ('positive', 'negative')]
+            if held is None:
+                permutation = permutations(len(batch), generator)
+            else:  # option A after jalon 1: these (trigger, response) couples are never visible
+                from constrained_trace_ebm.jalon1_holdout import avoiding
+                permutation = avoiding(sides, generator, held)
+            pos, neg = [model(**rename(x, permutation)).energy for x in sides]
             loss = margin_loss(pos, neg, margin=0.5, alpha=1e-2)
             if not torch.isfinite(loss):
                 raise RuntimeError('nonfinite FIT loss')
@@ -280,7 +285,7 @@ def fit_model(corpus, rows, arm, training, steps, *, seed=0, cache=None, checkpo
         Path(checkpoint).parent.mkdir(parents=True, exist_ok=True)
         torch.save({'arm': arm, 'model_seed': seed, 'state_dict': model.state_dict(), 'best_step': step,
                     'best_dev_accuracy': None, 'selection': 'final_fit_only', 'steps': step,
-                    'precision': 'float64', 'balanced': balanced, 'curve': curve}, checkpoint)
+                    'precision': 'float64', 'balanced': balanced, 'held': held, 'curve': curve}, checkpoint)
     return model, curve
 
 

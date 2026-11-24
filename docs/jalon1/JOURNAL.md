@@ -826,3 +826,37 @@ another project's test suite (times not comparable).
   separate "learned equality" from "a 36-cell table" (gap already on the register). The count clause is passed
   against the rule-blind control as written; the k-hidden control already reaches 0.87 on dev on the same test.
   Long deadlines are not solved (0.44).
+
+## 2026-11-24 -- option A, held-out couples: plan written before any training or dev reading
+
+- Decision of the author (24/11, "ok oui", read as option A and confirmed in one line in the thread before this
+  entry). Reported, not a gate: it answers a gap of the register ("the bench does not separate learned equality
+  from a 36-cell table"), it decides nothing about jalon 1, whose gate was read on test_structural (R1-7).
+  test_structural is never read again; everything below is on FIT and dev.
+- The question. The 36 (trigger, response) couples are all in FIT. Does M3-S read the rule by linking the trigger
+  and the response each on its own, or does it rely on having seen each couple?
+- Training (`jalon1_holdout.run`, `jalon1_r1.fit_model(..., held=HELD)`): M3-S exactly as R1 (FIT only, 20 000
+  steps, Adam 1e-3, batch 64, margin 0.5, float64 CPU, final checkpoint, names shuffled), seeds 0, 1, 2, except that
+  six couples are never visible to the network: a training permutation that would show one, on either side of a
+  pair, is drawn again. HELD = {(event i, proposition i+1 mod 6), i = 0..5} in the network's column order: one
+  couple per trigger and one per response, so each trigger and each response is still seen with five partners.
+  With `held=None` the training is unchanged (same weights after 20 steps as the committed code, checked).
+- Evaluation (`jalon1_holdout.evaluate`), dev main registry (2 080 traces, 19 machines). A renaming of the names is a
+  symmetry of the judge (R1, statement 5), so each trace is read twice under a fixed-seed permutation: "held" (its
+  couple becomes a held couple) and "seen" (a seen couple). Threshold of each seed frozen on FIT at the seen
+  delays, under seen names only. Measures, three seeds averaged per trace, machine bootstrap (2 000 draws):
+  (1) compare: right switch under held names, under seen names, and held minus seen paired on the same traces;
+  (2) link: J (right under the original and the swapped rule) for trigger and response swaps (R1 swaps), "held" =
+  the swapped rule's couple is held and the original's is seen, "seen" = both seen; held minus seen paired.
+  Reference arm, read the same way: the committed M3-S of R1 (seeds 0-2, every couple seen in training), which
+  should show no gap; it tells what renaming alone costs.
+- Reading written now. Learned linking: held close to seen (the paired difference's interval near 0). A couple
+  table: held far below seen. Anything between is reported as it is, with the reference beside it. No threshold
+  turns this into a pass or fail, and nothing is tuned after reading.
+- Seeded both ways (`tests/test_jalon1_holdout.py`, 8 passed, with the 15 R1 tests): the inverse used to locate a
+  renamed couple matches `rename` (forward reading caught); training never shows a held couple, plain training
+  does; `avoiding` and `targeted` give the asked couples on 100 % of FIT examples, and fail with the forward
+  reading; a table without renaming shows the corpus couples; the measure gives held minus seen = 0 for the exact
+  judge and -1 for a "couple table" (shifted judge on held couples), for compare and for J.
+- Cost: the Mac, free; about 20 min of training (3 runs at once, one thread each) and about 12 min of evaluation,
+  launched detached (nohup caffeinate), output in `results/jalon1/holdout/`.
