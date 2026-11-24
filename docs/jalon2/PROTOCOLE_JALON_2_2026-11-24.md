@@ -675,7 +675,7 @@ se lancent détachés (`nohup caffeinate`), en journée.
 
 Les étapes 1 à 4 ne lisent pas dev.
 
-## Décisions de Captain (24 novembre, 12:29 UTC ; D14 et D15 à 15:23 UTC, D16 à 17:06 UTC)
+## Décisions de Captain (24 novembre, 12:29 UTC ; D14 et D15 à 15:23 UTC, D16 à 17:06 UTC, D17 et D18 à 17:20 UTC)
 
 Captain a retenu les quatre recommandations, puis celles de l'étape 1 (D14 à D16). Seul Captain les change.
 
@@ -688,6 +688,8 @@ Captain a retenu les quatre recommandations, puis celles de l'étape 1 (D14 à D
 | D14 (24/11, 15:23 UTC) | Les traces valides du registre de réparation sont les traces du corpus du jalon 1 (registres option E du partage : même loi que celles que M3 a appris à juger), pas un tirage uniforme dans Sat_S | le registre suit la loi du jalon 1 ; le jeu scellé la suivra aussi (même générateur) |
 | D15 (24/11, 15:23 UTC) | G2 n'est exigée que si les paires couvrent au moins la moitié des machines de dev (10 sur 19), pour le déclencheur et pour la réponse séparément ; sinon G2 est rapportée sans être exigée. Le critère « un solveur parfait obtient une borne basse au-dessus de 0 » est vide (borne 1 dès qu'une paire existe) | le seuil de G2 est fixé avant tout comptage |
 | D16 (24/11, 17:06 UTC) | Les cases (machine, k, longueur) qu'on ne peut pas remplir restent comme elles sont : chaque case prend au plus c = 20 traces, moins si elle ne peut pas ; la liste des cases vides va au rapport ; pour G1, le score d'une machine est la moyenne à poids égaux des k de 2 à 5 qu'elle a | les 19 machines de dev restent ; le registre est figé (empreinte au journal) |
+| D17 (24/11, 17:20 UTC) | Le jeu scellé est fait des machines mises de côté (forme test_structural : registre puis mises de côté libres) d'un nouvel appel à `build()`, graine 20261126 écrite au journal avant le tirage, tous les autres réglages du jalon 1 ; les machines « entraînement » de cet appel sont jetées sans être lues | même loi que test_structural |
+| D18 (24/11, 17:20 UTC) | Une nouvelle machine est écartée, sans remplacement, si elle est identique à l'une des 180 machines de corpus_j1 ou à distance ≤ d_near = 0,269 de l'une d'elles (descripteurs de corpus_j1) ; le nombre écarté va au journal | aucune machine du jeu scellé n'est proche d'une machine vue |
 
 Consigne du même message : rester sur la théorie tant que le fil « Clore le jalon 1 » tourne, et ne rien toucher au
 dépôt. Ce document vit donc hors du dépôt (`PhD_World_Models_JEPA/constrained-trace-ebm/jalon_2/`) ; il y entrera au

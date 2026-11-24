@@ -61,3 +61,38 @@ entry per event; nothing is edited after the fact.
   1 173 (18 machines), response 777 (18). D15: G2 is required for both.
 - Tests: 31 in `tests/exact/test_descend.py` pass; the freeze is checked both ways (independent of the list order,
   min(c, available) per cell; a list-order freeze and a full-cells-only freeze are each caught).
+
+## 2026-11-24 -- decisions of the author (17:20 UTC) and the sealed-set seed, before any draw
+
+- The author kept both recommendations of the step-2 presentation ("oui on suite tes recommendations"):
+  D17 the sealed machines are the held-out roots (`test_structural` shape: registry then free held-out) of a new
+  `build()` run, the same law as the milestone-1 test_structural; the train-shape roots of that run are discarded
+  unread. D18 a new held-out root is dropped, without replacement, if its fsm_hash equals that of any of the 180
+  corpus_j1 roots or if its descriptor lies within d_near = 0.26920438957475995 (`descriptor_distance <= d_near`,
+  corpus_j1 scalers from its own pilot pool) of any of them; the number dropped goes to this journal.
+- Sealed-set seed, written here before the draw: SEALED_SEED = 20261126, passed unchanged to
+  `build.build(SEALED_SEED, ..., n_candidate_roots=4000)` with every other argument at its milestone-1 value. Nothing
+  else is new: option E with jalon1.SEED = 20261116 (n_fit 12, n_eval 4), the repair registry with dev's
+  conventions (rules at SEEN_DELAYS + (7,), STEP1_SEED, HALVES_SEED, c = 20, the step-1 freeze order).
+- Same-generator check, run beside the draw: `build.build(20260808, <scratch>, n_candidate_roots=4000)` must give
+  data files byte-identical to corpus_j1 (`materialized_file_hashes` of its manifest). If it does not, the draw is
+  not used and the author is told.
+- Only counts and fingerprints of the sealed set are written (machines kept and dropped, traces, empty cells, pair
+  coverage). Its reading goes through a lock: the arm retained on dev is declared before the first read and cannot
+  change; each (arm, seed) is read once (D13).
+
+## 2026-11-24 -- step 2 code, before the draw (no model, sealed set not drawn yet)
+
+- Code (written by Codex gpt-6.1-sol from `results/jalon2/step2_impl/consigne.md`; read in full by the reviewing
+  thread): `exact/sealed.py` (D18 `near_filter`, `j1_scalers` with the corpus_j1 pilot-pool hash checked, the lock
+  `declare` / `read_once` / `load_sealed`), `scripts/jalon2_step2.py` (`repro`, `draw`, `seal`),
+  `tests/exact/test_sealed.py`; `scripts/jalon2_step1.py` accepts a `sealed` split with dev's conventions, and its
+  disk guard still serves fit/dev only.
+- Changes by the reviewing thread: `load_sealed` checks the sha256 of both frozen files (repair registry and pair
+  registry) before recording the read and serves both, so G1 and G2 come from one read per arm and seed (a
+  registry-only check is a caught mutant); the per-machine draw is one function, `repair_pool`, which leaves a
+  source-less (machine, length) empty and counts it instead of raising.
+- Checks both ways: 13 tests in test_sealed.py (19 mutants caught) and the 31 of test_descend.py pass. Same-path
+  check (`results/jalon2/step2_impl/check_dev.py`): `repair_pool` + the freeze on corpus_j1 dev gives 2 911 traces,
+  fingerprint 3d98eea5... equal to step 1's frozen dev registry, pairs 1 173 / 777 on 18 machines; with the fit
+  convention (no deadline 7) it gives 2 908 traces and another fingerprint (93aa2bc9...): caught.

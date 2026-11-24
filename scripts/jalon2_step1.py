@@ -33,8 +33,8 @@ NEIGHBOUR_SECONDS = 600
 
 
 def _allowed(split):
-    if split not in (dataset.FIT, dataset.DEV):
-        raise PermissionError(f"step 1 serves fit/dev only, not {split!r}")
+    if split not in (dataset.FIT, dataset.DEV, 'sealed'):
+        raise PermissionError(f"registry tools serve fit/dev/sealed only, not {split!r}")
 
 
 class GuardedCorpus:
@@ -50,6 +50,8 @@ class GuardedCorpus:
         self._cache = {}
 
     def for_split(self, split):
+        if split == 'sealed':
+            raise PermissionError('step 1 disk access serves fit/dev only')
         _allowed(split)
         if split not in self._cache:
             p = self._directory
@@ -169,7 +171,7 @@ def batch_distances(A, traces, tables=False):
 def kept_sources(specs, rows, split):
     """D14: source rule deadline is that row's k*, not the stored base deadline."""
     _allowed(split)
-    delays = E.SEEN_DELAYS + ((7,) if split == dataset.DEV else ())
+    delays = E.SEEN_DELAYS + ((7,) if split in (dataset.DEV, 'sealed') else ())
     sources, rules, automata, source_ids = [], {}, {}, {}
     for row in rows:
         if row['k_star'] not in delays:

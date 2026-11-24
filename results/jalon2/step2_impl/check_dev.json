@@ -1,0 +1,17 @@
+{
+  "mutant": false,
+  "traces": 2911,
+  "fingerprint": "3d98eea588bef37439818d78707e749919d94fdee96e161afddc3db07a7fa7b4",
+  "equal": true,
+  "missing": 0,
+  "pairs": {
+    "trigger": [
+      1173,
+      18
+    ],
+    "response": [
+      777,
+      18
+    ]
+  }
+}
