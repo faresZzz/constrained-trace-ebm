@@ -96,3 +96,20 @@ entry per event; nothing is edited after the fact.
   check (`results/jalon2/step2_impl/check_dev.py`): `repair_pool` + the freeze on corpus_j1 dev gives 2 911 traces,
   fingerprint 3d98eea5... equal to step 1's frozen dev registry, pairs 1 173 / 777 on 18 machines; with the fit
   convention (no deadline 7) it gives 2 908 traces and another fingerprint (93aa2bc9...): caught.
+
+## 2026-11-24 -- step 2 run: same-generator check, the draw and the sealed registries (no model)
+
+- Run: `results/jalon2/step2_impl/run_step2.sh` (detached, nohup caffeinate), launched 17:55 UTC after commit 0a981e9.
+- Same generator: `build(20260808, n_candidate_roots=4000)` with today's code gives roots.json, specs.json,
+  pairs.json and registry.json byte-identical to corpus_j1 (4 780 s). The draw is used.
+- Draw: `build(20261126, n_candidate_roots=4000)`, 4 570 s, 180 roots (train 120, discarded unread; held-out 60).
+- D18: 0 identical, 0 near; 60 machines kept. Aggregate check: the nearest corpus_j1 machine is at descriptor
+  distance 0.285 at least (median 0.326), above d_near = 0.269.
+- Sealed registries (dev's conventions, c = 20): 10 023 traces, 469 / 600 cells full, 40 empty, no source-less
+  length; machines per k 60 / 60 / 60 / 56 / 49; halves X 5 068 / Y 4 955. Pairs: trigger 2 620 (57 machines),
+  response 2 274 (59). Fingerprint (sorted ids) 8620da7a0fd583f1f96bcf0bc65a86fe50ea9bc2d45f9937cf54e45e05d8cd4a;
+  files: registry_sealed.json e513630da677e37299614a773ae69cea720f70f8892fd1c67c2a6d21561621d0, pairs_sealed.json
+  4678b3cc10708411aafc7ac5d2a53fe87ef3eb9a27ee2cda2f3cd7c9d2071c13 (`results/jalon2/step2/freeze.json`). The data
+  stay in `data/corpus_j2_sealed/` (gitignored), reproducible from the seed and this commit.
+- From here on the sealed set is read only through `sealed.load_sealed` (lock: retained arm declared first, each
+  arm and seed once). No lock file exists yet.

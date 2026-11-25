@@ -1,0 +1,3 @@
+/Users/captain/Documents/Projects/constrained-trace-ebm/.venv/lib/python3.13/site-packages/networkx/utils/backends.py:551: UserWarning: The hashes produced for directed graphs changed in v3.5 due to a bugfix (see documentation).
+  return self.orig_func(*args, **kwargs)
+{"roots_by_split": {"test_structural": 60, "train": 120}, "seconds": 4570.333754167019}
