@@ -1,0 +1,91 @@
+{
+  "arm": "m3s",
+  "base_arm": "m3s",
+  "seed": 0,
+  "steps": 20,
+  "share": 0.5,
+  "soft_weight": 1.0,
+  "phases": 1,
+  "n_j1": 4889,
+  "n_new": 480,
+  "n_soft": 0,
+  "init_sha": "6793e244f24215900b085d308b62fa1c144146dea3b701e316b430c43df7d27d",
+  "final_sha": "0064b1440f11ca84115f6d004f901919b5c25dbb62d243b0405a2a4e76bdf7bc",
+  "collections": [],
+  "curve": [
+    {
+      "step": 1,
+      "loss": 0.003209104241177041,
+      "fit_tiers": {
+        "a1": {
+          "n": 320,
+          "accuracy": 1.0
+        },
+        "e_end": {
+          "n": 64,
+          "accuracy": 1.0
+        },
+        "e_rules": {
+          "n": 64,
+          "accuracy": 1.0
+        },
+        "e_traces": {
+          "n": 64,
+          "accuracy": 1.0
+        },
+        "t1": {
+          "n": 64,
+          "accuracy": 1.0
+        },
+        "t2": {
+          "n": 64,
+          "accuracy": 1.0
+        }
+      },
+      "soft_mse": null,
+      "new_pairs": 480
+    },
+    {
+      "step": 20,
+      "loss": 0.013288042049151762,
+      "fit_tiers": {
+        "a1": {
+          "n": 320,
+          "accuracy": 1.0
+        },
+        "e_end": {
+          "n": 64,
+          "accuracy": 1.0
+        },
+        "e_rules": {
+          "n": 64,
+          "accuracy": 1.0
+        },
+        "e_traces": {
+          "n": 64,
+          "accuracy": 1.0
+        },
+        "t1": {
+          "n": 64,
+          "accuracy": 1.0
+        },
+        "t2": {
+          "n": 64,
+          "accuracy": 1.0
+        }
+      },
+      "soft_mse": null,
+      "new_pairs": 480
+    }
+  ],
+  "seconds": 2.892155332956463,
+  "init": "/Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon1/r1_train",
+  "machines": [
+    "040dc7c0ccf4ed0f",
+    "07c2f274ad4a8b30"
+  ],
+  "n_registry_rows": 400,
+  "n_a1_or_a2": 480,
+  "soft_counts": null,
+  "arm_name": "a1"
+}

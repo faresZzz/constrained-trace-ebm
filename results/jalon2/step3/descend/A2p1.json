@@ -1,0 +1,52 @@
+{
+  "checkpoint": "results/jalon2/step3/fit_n32/a2_s0.pt",
+  "arm": "m3s",
+  "machines": 32,
+  "rows": 400,
+  "sample_seed": 20261125,
+  "by_k": {
+    "1": {
+      "n": 91,
+      "success": 91,
+      "optimal": 91,
+      "valid": 91,
+      "dead_end_rows": 0
+    },
+    "2": {
+      "n": 77,
+      "success": 63,
+      "optimal": 44,
+      "valid": 63,
+      "dead_end_rows": 2,
+      "valley": 12,
+      "out_of_steps": 2
+    },
+    "3": {
+      "n": 91,
+      "success": 60,
+      "optimal": 25,
+      "valid": 60,
+      "dead_end_rows": 8,
+      "valley": 27,
+      "out_of_steps": 4
+    },
+    "4": {
+      "n": 89,
+      "success": 39,
+      "optimal": 12,
+      "valley": 44,
+      "dead_end_rows": 17,
+      "valid": 39,
+      "out_of_steps": 6
+    },
+    "5": {
+      "n": 52,
+      "success": 17,
+      "optimal": 1,
+      "out_of_steps": 5,
+      "dead_end_rows": 13,
+      "valley": 30,
+      "valid": 17
+    }
+  }
+}

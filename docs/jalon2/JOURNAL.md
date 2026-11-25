@@ -113,3 +113,63 @@ entry per event; nothing is edited after the fact.
   stay in `data/corpus_j2_sealed/` (gitignored), reproducible from the seed and this commit.
 - From here on the sealed set is read only through `sealed.load_sealed` (lock: retained arm declared first, each
   arm and seed once). No lock file exists yet.
+
+## 2026-11-25 -- decision of the author (10:08 UTC) before step 3
+
+- D19: the rule-blind control (M3-S-sans-règle) is coded and fit-tested at step 3, but trained (fit only, three
+  seeds, from the milestone 1 `m3s_blind` weights) only after the arm is retained on dev, with that arm's recipe,
+  as the protocol's text says. The gate does not need it: its level (0) is proved (statement 5). Not chosen: a
+  blind version of every arm trained before dev (9 more runs).
+- Starting weights: `results/jalon1/r1_train/m3s_s{0,1,2}.pt` (seed i to seed i); blind control
+  `results/jalon1/r1_train/m3s_blind_s{0,1,2}.pt`.
+- Codex has no quota until 27/11: step 3 code is written by a Claude (Sonnet) agent from
+  `results/jalon2/step3_impl/consigne.md`, and the whole diff is read by the reviewing thread.
+
+## 2026-11-25 -- step 3 code (no dev read)
+
+- Code (Claude Sonnet agent, from `results/jalon2/step3_impl/consigne.md`; whole diff read by the reviewing thread):
+  `src/constrained_trace_ebm/jalon2_arms.py` (M3 on solvers D and B, A1 pairs, A2 labels and phases, A3 soft traces,
+  FIT-only training from the milestone 1 weights, blind control), `scripts/jalon2_step3.py` (`fit-test`),
+  `tests/test_jalon2_arms.py`. No existing file changed.
+- Found at review and fixed: `m3_table` kept one feature cache across calls, so from solver D's second round on
+  every neighbour was scored with the states of the first round's traces. The first version is kept as the
+  `shared_cache_table` mutant, caught by the table test (which now calls one table on several traces). Added: the A3
+  one-hot prefix must start an optimal repair of a0 (brute force; mutant "prefix copied from a0" caught); A2 starts
+  from the A1 checkpoint of the same seed (`--init`), as the protocol says.
+- Checks both ways: 32 tests in test_jalon2_arms.py, 16 mutants caught; tests/exact and test_jalon1_r1.py pass (261).
+- Smoke on 2 FIT machines: M3-S already ranks every A1 pair correctly at step 1 (accuracy 1.0, loss 0.003), as
+  statement 6 leaves possible: A1 is one-gesture judging, which M3-S learned at milestone 1.
+
+## 2026-11-25 -- reading asked by the author: Balestriero, LeCun, Varaku, "Counterfactual World Models" (arXiv 2611.24778)
+
+- Main text read in full (appendices not read). No change to the protocol. For the report (to evaluate, not adopted):
+  their theorem 2.2 (factual training leaves the cross-action coupling free) is the continuous cousin of statement 6
+  (valid/faulty labels admit a perfect fit that repairs nothing beyond one gesture); their table 1 (structure or a
+  simulator is needed) maps onto the arms (A1 bets on generalization; A2 and A3 use the exact judge); their
+  interaction ratio, computable only with paired outcomes or a simulator, parallels the exact-path dead-end rate of H5.
+  Their residual-reuse method needs smooth, separate channels and fails at leaps and contacts: it does not apply to
+  discrete traces (the sink is a contact).
+
+## 2026-11-25 -- step 3 fit test, two passes, and an A2 grid written before it is run (no dev read)
+
+- Pass 1 (seed 0, share 0.5, 2 machines x 2 000 steps, 32 x 6 000; A2 3 phases; A3 soft weight 1): A1 leaves M3-S
+  where it is (A1 pairs ranked 100 % from step 1); A2 ranks its own pairs at 49-54 % (they are 1.8 % of the new
+  pairs); A3 soft R2 0.96 (2 machines) / 0.85 (32), milestone 1 pairs down to 0.906 on 2 machines.
+- Pass 2 (`--balance-new`, more rows; A3 soft weight 0.3): A2 ranks 78-79 % of its pairs; A3 keeps the milestone 1
+  pairs (>= 0.969) with soft MSE 1.37 / 2.84.
+- Fit diagnostic (`fit-descend`, solver D, 400 FIT registry rows of the 32 fit-test machines, seed 0), optimal success
+  mean over k = 2-5 / success: A0 0.34 / 0.77, A1 0.43 / 0.84, A2 pass 1 0.25 / 0.68, A2 pass 2 0.04 / 0.28 (valleys
+  75 -> 278), A3 0.33-0.34 / 0.68-0.69; blind: A0 0.07 / 0.37, A1 0.11, A2 0.08, A3 0.11. A2 as first set hurts
+  descent on its own training machines, more so with more A2 pairs. Reading: with the scale term (alpha 1e-2) valid
+  and faulty traces settle about one margin (0.5) apart; A2 asks a ladder among faulty traces, 0.5 per rung.
+- A2 grid, fixed now, before running it: from the pass-1 A1 checkpoint (32 machines), 6 000 steps, 3 phases, 256 rows
+  per collection, seed 0; G1 unbalanced share 0.5 margin_new 0.1; G2 balanced 0.5 / 0.1; G3 balanced 0.2 / 0.5; G4
+  balanced 0.2 / 0.1. Criterion: solver D optimal success, mean over k = 2-5, on 400 registry rows of the next 32 FIT
+  machines (held out from the fit test, `--skip 32`), A0 and A1 read on the same rows. A2 takes the best grid point;
+  if none beats A1, A2 still takes its best point and the report says A2 did not help on fit.
+- A2 grid result (held-out FIT machines 33-64, 400 rows, solver D, optimal success mean over k = 2-5 / success /
+  valleys): A0 0.340 / 0.80 / 68, A1 0.415 / 0.86 / 45, A2 pass 1 0.225, pass 2 0.058, G1 0.270 / 0.81 / 66,
+  G2 0.039 / 0.41 / 227, G3 0.115 / 0.45 / 214, G4 0.127 / 0.59 / 152. No grid point beats A1; by the rule written
+  above, A2 takes G1. The better A2 fits its own pairs (G2 0.86, G4 0.76, G1 0.56), the worse D descends: the margin
+  reading is not enough. Likely mechanism: each A2 pair pushes down one faulty trace u and nothing below it, so u
+  becomes a valley where D stops. A change to A2 itself is the author's to decide (asked 25/11).
