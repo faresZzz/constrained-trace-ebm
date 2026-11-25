@@ -20,13 +20,15 @@ from constrained_trace_ebm import jalon1_r1 as R, jalon2_arms as J
 from constrained_trace_ebm.dataset import FIT, load_corpus
 
 ROOT = Path(__file__).resolve().parents[1]
-ARMS = ("a1", "a2", "a3", "blind_a1", "blind_a2", "blind_a3")
+ARMS = ("a1", "a2", "a2l", "a3", "blind_a1", "blind_a2", "blind_a2l", "blind_a3")
 INIT = ROOT / "results/jalon1/r1_train"
 
 
 def fit_test(args):
     blind = args.arm.startswith("blind_")
     kind = args.arm.removeprefix("blind_")
+    ladder = kind == "a2l"  # D20: A2-ladder is A2 with the rungs of an exact repair
+    kind = "a2" if ladder else kind
     base = "m3s_blind" if blind else "m3s"
     torch.set_num_threads(1)
     # A2 starts from A1 (protocol, « Les façons d'entraîner »): pass --init <folder of the A1 checkpoints>.
@@ -52,11 +54,11 @@ def fit_test(args):
     if kind in ("a1", "a2"):
         new = J.a1_pairs(corpus, rows_e, rng)
     if kind == "a2" and args.phases > 1:
-        collect = J.a2_collector(corpus, registry, base, rules, args.seed, args.a2_rows)
+        collect = J.a2_collector(corpus, registry, base, rules, args.seed, args.a2_rows, ladder)
     if kind == "a2":  # the first collection, with the starting weights
         start = J.load_init(base, base, init, args.seed)
         first, counts = J.a2_round(start, corpus, rng.sample(registry, min(args.a2_rows, len(registry))),
-                                   base, rng, rules)
+                                   base, rng, rules, ladder)
         new += first
         print(json.dumps({"first_collection": counts}), flush=True)
     soft_counts = None

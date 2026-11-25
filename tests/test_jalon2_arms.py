@@ -736,3 +736,61 @@ def test_margin_new_everywhere_mutant_fails(tmp_path, monkeypatch):
         mutate = lambda f, m=forced: (lambda pos, neg, *, margin, alpha: f(pos, neg, margin=m, alpha=alpha))
         with pytest.raises(AssertionError):
             test_margin_new_real(tmp_path, monkeypatch, mutate)
+
+
+# ------------------------------------------------------------------ 12. A2-ladder (D20, 25/11)
+
+
+def check_ladder(ladder_fn):
+    for a in FAULTY + SAT[:2]:
+        path = ladder_fn(A, a, random.Random(4))
+        d0 = dp.dopt(A, a)[0]
+        assert path[0] == a and A.accepts(path[-1]) and len(path) == d0 + 1  # an optimal repair, d_S steps
+        for higher, lower in zip(path, path[1:]):
+            assert hamming(higher, lower) == 1 and dp.dopt(A, lower)[0] == dp.dopt(A, higher)[0] - 1
+
+
+def check_ladder_labels(labels_fn):
+    labels, descent = J.a2_labels(energy_table(BIN, zeros_energy), BIN, A0, random.Random(0))
+    pairs = labels_fn(BIN, labels, descent.path, random.Random(0))
+    a_j = descent.path[labels[0].round]
+    assert pairs[0] == (labels[0].positive, a_j)  # first rung: u below a_j
+    for lower, higher in pairs:
+        assert hamming(lower, higher) == 1 and dp.dopt(BIN, lower)[0] == dp.dopt(BIN, higher)[0] - 1
+    assert BIN.accepts(pairs[-1][0]) and len(pairs) == dp.dopt(BIN, a_j)[0]  # down to a valid trace
+
+
+def test_ladder_real():
+    check_ladder(J.ladder)
+    check_ladder_labels(J.ladder_labels)
+
+
+def test_ladder_one_rung_mutant_fails(monkeypatch):
+    """Mutant: no rung below u (A2's single lesson u < a_j only)."""
+    real = J.ladder
+    monkeypatch.setattr(J, "ladder", lambda A_, c, rng: real(A_, c, rng)[:1])
+    with pytest.raises(AssertionError):
+        check_ladder(J.ladder)
+    with pytest.raises(AssertionError):
+        check_ladder_labels(J.ladder_labels)
+
+
+def test_ladder_not_useful_mutant_fails(monkeypatch):
+    """Mutant: each step drawn among all neighbours, not the useful ones."""
+    monkeypatch.setattr(J, "_useful", lambda A_, a: [(t, x) for t in range(A_.T) for x in range(len(A_.alphabet))
+                                                      if A_.alphabet[x] != a[t]])
+    with pytest.raises((AssertionError, ValueError)):
+        check_ladder(J.ladder)
+
+
+def test_a2_round_with_ladder(tmp_path):
+    write_checkpoint(tmp_path, "m3s", 0, 7)
+    start = J.load_init("m3s", "m3s", tmp_path, 0)
+    plain, c1 = J.a2_round(start, C, registry_rows(), "m3s", random.Random(0), RULES)
+    both, c2 = J.a2_round(start, C, registry_rows(), "m3s", random.Random(0), RULES, with_ladder=True)
+    mine = [p for p in both if p.tier == "a2"]  # A2's own pairs: same rounds, same b* (u is redrawn)
+    assert [p.negative for p in mine] == [p.negative for p in plain] and c1["dead_ends"] == c2["dead_ends"]
+    rungs = [p for p in both if p.tier == "a2l"]
+    assert (len(rungs) > 0) == (len(plain) > 0)
+    for p in rungs:
+        assert hamming(p.positive, p.negative) == 1

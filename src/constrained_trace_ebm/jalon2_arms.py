@@ -28,7 +28,7 @@ from constrained_trace_ebm.fsm import EVENTS
 from constrained_trace_ebm.losses import margin_loss
 from constrained_trace_ebm.pairs import PrefixPair
 
-NEW_TIERS = ("a1", "a2")
+NEW_TIERS = ("a1", "a2", "a2l")
 _KEY = "_probe_rule"  # rule id of the throw-away caches used for single-rule evaluation
 _EMPTY = SimpleNamespace(pairs=(), specs={}, roots={})
 
@@ -227,8 +227,32 @@ def a2_labels(table_fn, A, a0, rng):
     return labels, descent
 
 
-def a2_round(model, corpus, registry_rows, arm, rng, rules):
-    """One collection phase of A2 on registry rows (FIT): (pairs with tier "a2", counts)."""
+def ladder(A, c, rng):
+    """An exact optimal repair path from c: c, c_1, ..., c_d (valid), each step a uniform useful neighbour (D20)."""
+    path = [tuple(c)]
+    for _ in range(A.T + 1):  # each useful step lowers the exact distance by one: at most d_S(c) <= T steps
+        if A.accepts(path[-1]):
+            return path
+        useful = _useful(A, path[-1])
+        t, x = useful[rng.randrange(len(useful))]
+        a = path[-1]
+        path.append(a[:t] + (A.alphabet[x],) + a[t + 1:])
+    raise ValueError("no valid trace reached: the steps were not useful")
+
+
+def ladder_labels(A, labels, path, rng):
+    """D20: for each A2 label at round j, the rungs of an exact repair from a_j whose first step is A2's u:
+    (c_{i+1}, c_i) for every rung. A2's own pair (u, b*) is kept by the caller."""
+    out = []
+    for lab in labels:
+        rungs = [path[lab.round]] + ladder(A, lab.positive, rng)
+        out.extend((lower, higher) for higher, lower in zip(rungs, rungs[1:]))
+    return out
+
+
+def a2_round(model, corpus, registry_rows, arm, rng, rules, with_ladder=False):
+    """One collection phase of A2 on registry rows (FIT): (pairs with tier "a2", counts). `with_ladder` (D20,
+    A2-ladder) adds the rungs of an exact repair from each a_j, tier "a2l"."""
     pairs = []
     counts = dict(rows=0, rounds=0, live_rounds=0, dead_ends=0, valleys=0, pairs=0, successes=0)
     for row in registry_rows:
@@ -244,6 +268,9 @@ def a2_round(model, corpus, registry_rows, arm, rng, rules):
         counts["successes"] += descent.success
         for lab in labels:
             pairs.append(_make_pair(corpus, row["rule_id"], row["machine"], "a2", lab.positive, lab.negative))
+        if with_ladder:
+            for lower, higher in ladder_labels(A, labels, descent.path, rng):
+                pairs.append(_make_pair(corpus, row["rule_id"], row["machine"], "a2l", lower, higher))
     counts["pairs"] = len(pairs)
     return pairs, counts
 
@@ -459,13 +486,13 @@ def train_arm(corpus, rows, arm, base_arm, init, j1_pairs, new_pairs=None, soft=
     return model, summary
 
 
-def a2_collector(corpus, registry_rows, arm, rules, seed, rows_per_phase):
+def a2_collector(corpus, registry_rows, arm, rules, seed, rows_per_phase, with_ladder=False):
     """`collect` for `train_arm`: a2_round on `rows_per_phase` uniform FIT registry rows, with the current model."""
     rows = list(registry_rows)
     rng = random.Random(seed)
 
     def collect(model, phase):
         sample = rng.sample(rows, min(rows_per_phase, len(rows)))
-        return a2_round(model, corpus, sample, arm, rng, rules)
+        return a2_round(model, corpus, sample, arm, rng, rules, with_ladder)
 
     return collect

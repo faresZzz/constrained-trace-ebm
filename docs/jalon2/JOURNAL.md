@@ -173,3 +173,24 @@ entry per event; nothing is edited after the fact.
   above, A2 takes G1. The better A2 fits its own pairs (G2 0.86, G4 0.76, G1 0.56), the worse D descends: the margin
   reading is not enough. Likely mechanism: each A2 pair pushes down one faulty trace u and nothing below it, so u
   becomes a valley where D stops. A change to A2 itself is the author's to decide (asked 25/11).
+
+## 2026-11-25 -- decision of the author (12:11 UTC): D20, a fifth learned arm, A2-ladder
+
+- D20: A2 stays as written (its best fit point G1) and an arm A2-ladder is added before any dev read. Same solver runs
+  and same trigger as A2 (each live round that ends badly), but the label is the whole exact repair from the current
+  trace a_j: an optimal path a_j = c_0, c_1, ..., c_d (each c_{i+1} a useful neighbour of c_i, drawn uniformly, c_d
+  valid), with the pairs E(c_{i+1}) + m < E(c_i) for every rung (tier "a2l"), plus A2's own pair E(c_1) + m < E(b*)
+  (tier "a2"). Starts from A1, as A2. Reason: on fit, every A2 lesson pushed one faulty trace down with nothing below
+  it and the solver stopped there (valleys 68 -> 227).
+- Fit grid for A2-ladder, fixed now: from the pass-1 A1 checkpoint (32 machines), 6 000 steps, 3 phases, 256 rows per
+  collection, seed 0, unbalanced, share 0.5; L1 margin_new 0.1; L2 margin_new 0.5. Same criterion and held-out rows
+  as the A2 grid (`--skip 32`). Learned arms are now A1, A2, A2-ladder, A3 (+ the rule-blind control); the retained
+  arm rule of the protocol is unchanged, with A2-ladder costed like A2.
+- A2-ladder grid result (same held-out rows; optimal success mean over k = 2-5 / success / valleys): L1 (margin 0.1)
+  0.201 / 0.62 / 142; L2 (margin 0.5) 0.356 / 0.91 / 28; beside A0 0.340 / 0.80 / 68, A1 0.415 / 0.86 / 45, A2 (G1)
+  0.270 / 0.81 / 66. By the rule written above, A2-ladder takes L2. The rungs remove most valleys (28, the fewest of
+  all arms) and give the highest success at budget T, but shorter repairs stay below A1's on fit.
+- Settings carried to step 4 (all from the A1 or M3-S weights of the same seed, 3 seeds, FIT only): A1 share 0.5,
+  margin 0.5; A2 = G1 (unbalanced, share 0.5, margin_new 0.1, 3 phases, 256 rows); A2-ladder = L2 (unbalanced, share
+  0.5, margin_new 0.5, 3 phases, 256 rows); A3 soft weight 0.3, soft traces 4 096 per 32 machines (default law).
+  Step count for the full runs: set by the timed pilot of step 4. Not yet run: solver B on fit (A3's own solver).
