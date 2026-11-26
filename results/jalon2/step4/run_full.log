@@ -1,0 +1,17 @@
+start 15:52:00
+a1 s2 done 16:58:32
+a1 s0 done 16:58:45
+a1 s1 done 16:58:46
+results/jalon2/step4/full/a1_s0.pt
+results/jalon2/step4/full/a1_s1.pt
+results/jalon2/step4/full/a1_s2.pt
+results/jalon2/step4/full/a2_s0.pt
+results/jalon2/step4/full/a2_s1.pt
+results/jalon2/step4/full/a2_s2.pt
+results/jalon2/step4/full/a2l_s0.pt
+results/jalon2/step4/full/a2l_s1.pt
+results/jalon2/step4/full/a2l_s2.pt
+results/jalon2/step4/full/a3_s0.pt
+results/jalon2/step4/full/a3_s1.pt
+results/jalon2/step4/full/a3_s2.pt
+ALL_DONE 17:58:04

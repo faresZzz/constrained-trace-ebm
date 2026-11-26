@@ -1,0 +1,55 @@
+{
+  "checkpoint": "results/jalon1/r1_train/m3s_s2.pt",
+  "solver": "d",
+  "beta": 6.0,
+  "arm": "m3s",
+  "machines": 101,
+  "skip": 0,
+  "rows": 200,
+  "sample_seed": 20261125,
+  "by_k": {
+    "1": {
+      "n": 53,
+      "success": 53,
+      "optimal": 53,
+      "valid": 53,
+      "dead_end_rows": 0
+    },
+    "2": {
+      "n": 54,
+      "success": 50,
+      "optimal": 36,
+      "valid": 50,
+      "dead_end_rows": 1,
+      "valley": 3,
+      "out_of_steps": 1
+    },
+    "3": {
+      "n": 48,
+      "success": 37,
+      "optimal": 12,
+      "valid": 37,
+      "dead_end_rows": 5,
+      "out_of_steps": 4,
+      "valley": 7
+    },
+    "4": {
+      "n": 25,
+      "success": 22,
+      "optimal": 4,
+      "valid": 22,
+      "dead_end_rows": 2,
+      "out_of_steps": 2,
+      "valley": 1
+    },
+    "5": {
+      "n": 20,
+      "success": 14,
+      "optimal": 2,
+      "out_of_steps": 5,
+      "dead_end_rows": 5,
+      "valid": 14,
+      "valley": 1
+    }
+  }
+}

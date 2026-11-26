@@ -1,0 +1,1 @@
+{"checkpoint": "results/jalon1/r1_train/m3s_s0.pt", "solver": "d", "beta": 6.0, "arm": "m3s", "machines": 101, "skip": 0, "rows": 2, "sample_seed": 20261125, "by_k": {"2": {"n": 1, "success": 1, "optimal": 0, "valid": 1, "dead_end_rows": 0}, "3": {"n": 1, "success": 1, "optimal": 1, "valid": 1, "dead_end_rows": 0}}}

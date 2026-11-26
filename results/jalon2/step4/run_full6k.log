@@ -1,0 +1,9 @@
+start 23:41:00
+a1 s0 done 00:03:08
+a1 s1 done 00:03:16
+a1 s2 done 00:03:34
+train done 00:40:34
+xargs: command line cannot be assembled, too long
+results/jalon2/step4/run_full6k.sh:18: no matches found: results/jalon2/step4/fit_read6k/*.json
+       0
+ALL_DONE 00:40:34

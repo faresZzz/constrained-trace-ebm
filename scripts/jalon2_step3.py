@@ -83,7 +83,7 @@ def fit_test(args):
 
 
 def fit_descend(args):
-    """Solver D with a checkpoint's M3 on a fixed sample of FIT registry rows (same rows for every checkpoint):
+    """Solver D (or B, `--solver b`) with a checkpoint's M3 on a fixed sample of FIT registry rows (same rows for every checkpoint):
     success (budget T) and optimal success (budget d_S) per k. A fit-side diagnostic of step 3; no dev."""
     from collections import defaultdict
     torch.set_num_threads(1)
@@ -106,14 +106,20 @@ def fit_descend(args):
         J._require_fit(corpus, row["machine"])
         spec = rules[row["rule_id"]]
         A = J._automaton(row["rule_id"], spec, row["length"])
-        d = J.D.descend(J.m3_table(model, spec, A, arm), A, tuple(row["events"]))
         cell = by_k[row["k"]]
         cell["n"] += 1
+        if args.solver == "b":  # solver B (one rounding pass, beta fixed), protocol A.2
+            d = J.D.round_grad(J.m3_energy_q(model, spec, A, arm), A, tuple(row["events"]), args.beta)
+            cell["success"] += d.success
+            cell["optimal"] += d.optimal_success
+            cell["optimality_dead_end_rows"] += d.first_optimality_dead_end is not None
+            continue
+        d = J.D.descend(J.m3_table(model, spec, A, arm), A, tuple(row["events"]))
         cell["success"] += d.success
         cell["optimal"] += d.optimal_success
         cell[d.outcome] += 1
         cell["dead_end_rows"] += d.dead_end_count > 0
-    out = {"checkpoint": str(args.checkpoint), "arm": arm, "machines": len(machines), "skip": args.skip, "rows": len(sample),
+    out = {"checkpoint": str(args.checkpoint), "solver": args.solver, "beta": args.beta, "arm": arm, "machines": len(machines), "skip": args.skip, "rows": len(sample),
            "sample_seed": args.sample_seed, "by_k": {k: dict(v) for k, v in sorted(by_k.items())}}
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, indent=2) + "\n")
@@ -145,6 +151,8 @@ def main(argv=None):
     q.add_argument("--rows", type=int, default=400)
     q.add_argument("--skip", type=int, default=0, help="skip the first fit machines (32: those of the fit test)")
     q.add_argument("--sample-seed", type=int, default=20261125)
+    q.add_argument("--solver", choices=("d", "b"), default="d")
+    q.add_argument("--beta", type=float, default=6.0, help="solver B only (protocol: 6; a beta in {1, 2, 4, 6} on fit)")
     q.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     if args.command == "fit-test":

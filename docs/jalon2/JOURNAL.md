@@ -194,3 +194,76 @@ entry per event; nothing is edited after the fact.
   margin 0.5; A2 = G1 (unbalanced, share 0.5, margin_new 0.1, 3 phases, 256 rows); A2-ladder = L2 (unbalanced, share
   0.5, margin_new 0.5, 3 phases, 256 rows); A3 soft weight 0.3, soft traces 4 096 per 32 machines (default law).
   Step count for the full runs: set by the timed pilot of step 4. Not yet run: solver B on fit (A3's own solver).
+
+## 2026-11-25 -- step 4: scale to all FIT machines and the timed pilot, written before it is run (no dev read)
+
+- Full runs use all 101 FIT machines that have registry rows (16 634 rows). Settings that were counted per machine
+  at step 3 keep their density per machine: A3 soft traces 4 096 per 32 machines -> 12 928; A2 and A2-ladder rows per
+  collection 256 per 32 machines -> 808 (else the A2 pairs would be diluted three times among the A1 pairs, which
+  also grow with the machines, and the fit grid's mix would not be the one carried). Everything else as carried
+  from step 3 (shares, margins, phases 3, soft weight 0.3).
+- Step count of the full runs: 20 000, the milestone 1 precedent; it is also about 6 000 x 101 / 32 = 18 937, the
+  same number of passes over each machine's data as the fit test. The pilot only times it.
+- Pilot: seed 0, all 101 FIT machines, 2 000 steps (one tenth), the four arm kinds at once (A1, A2, A2-ladder, A3)
+  as four processes, to time the per-step cost, the A2 collections (808 rows) and the A3 soft draw (12 928). A2 and
+  A2-ladder start from the step 3 A1 checkpoint (32 machines): timing only, the pilot checkpoints are not results.
+- Pilot result (four processes at once on the M2, 15:18-15:51 UTC): A1 setup 5 min, 0.17 s/step; A3 setup (12 928
+  soft traces, none rejected) 8 min, 0.35 s/step; A2 and A2-ladder setup with the first collection 15 min, each
+  later collection of 808 rows about 6 min, steps as A1. On fit, after 2 000 steps from the 32-machine A1: A1 pairs
+  ranked 100 %, A2 pairs 34-54 %, A2-ladder rungs 60 %; A3 milestone 1 pairs >= 0.98. Timing only.
+- Full runs launched 15:52 UTC, detached (`results/jalon2/step4/run_full.sh`, `nohup caffeinate`): A3 x 3 seeds from
+  M3-S, and per seed a chain A1 then A2 and A2-ladder at once from that seed's A1. Up to nine processes on eight
+  cores. Estimate from the pilot: A1 about 1 h, A3 about 2 h, A2 and A2-ladder about 1.5 h after A1; all done in
+  about 3 to 3.5 h. Free (Mac). Then, on fit only: solver B for each arm, beta in {1, 2, 4, 6} (protocol), before dev.
+- `fit-descend` gains `--solver b --beta` (solver B with M3, `round_grad` on `m3_energy_q`), for the beta choice.
+- Solver B smoke (20 rows of FIT machines 33-64, step 3 A3 checkpoint, beta 6): optimal 1 of 20, none at k = 1;
+  the exact -log P at beta_S repairs 20 of 20 on the same rows (theorem 4.4), so the solver code is sound and the
+  weakness is the learned energy's (`results/jalon2/step4/b_smoke/`).
+- Fit read after the full runs, rule fixed now (before any of it is run): 200 registry rows drawn (seed 20261125)
+  from all 101 FIT machines, the same rows for every checkpoint; A0 (milestone 1 M3-S) and the four learned arms,
+  3 seeds each. Solver D once; solver B at beta 6 for every arm, and at beta 1, 2, 4 for the arms without soft
+  supervision (A0, A1, A2, A2-ladder). Each of these arms takes the beta with the best optimal success, mean over
+  k = 2-5 (D16 weighting), pooled over its three seeds; ties go to the larger beta (closer to the protocol's 6).
+  These are training machines: the read only fixes beta; it measures nothing for the gate.
+
+## 2026-11-25/26 -- step 4 run: full trainings and the fit read (no dev read)
+
+- Full runs 15:52-17:58 UTC, no error: A1, A2, A2-ladder, A3 x seeds 0-2, 20 000 steps, 101 FIT machines
+  (`results/jalon2/step4/full/`). End of training, seed 0: milestone 1 pairs and A1 pairs ranked 100 %; A2 pairs
+  64 % (A2), 67 % and rungs 76 % (A2-ladder); A3 milestone 1 pairs >= 0.984, soft MSE 2.76.
+- Fit read 17:59-18:09 UTC (`results/jalon2/step4/fit_read/`, `summarize_fit_read.py`, `fit_read_summary.json`):
+  200 rows of the 101 training machines, optimal success mean over k = 2-5 pooled over 3 seeds, solver D:
+  A0 0.290, A1 0.393, A2 0.103, A2-ladder 0.143, A3 0.039 (A3 also falls at k = 1: 0.906). Seeds spread widely
+  (A1 0.18 / 0.47 / 0.53; A0 0.23-0.35).
+- Solver B: every learned arm at every beta is at 0.000-0.005 (k = 2-5) and <= 0.05 at k = 1, while the exact
+  -log P repairs 20 of 20 smoke rows. By the rule written before the read, beta: A0 6, A1 4, A2 6, A2-ladder 6;
+  the differences are within one or two rows, so the choice carries no information.
+- Check of the gap with step 3 (same 200 rows, solver D, `results/jalon2/step4/fit_read_step3ck/`): the step 3
+  seed 0 checkpoints (32 machines, 6 000 steps) give A1 0.432, A2 (G1) 0.210, A2-ladder (L2) 0.400, A3 0.298 (k = 1:
+  1.0), against the full seed 0 runs A1 0.472, A2 0.082, A2-ladder 0.194, A3 0.023. A1 holds; the three arms that
+  push on faulty traces lose most of their descent with the step 4 scale-up (20 000 steps, 808 rows, 12 928 soft
+  traces), even on their own training machines. The settings fixed on fit did not carry to the full runs; which
+  factor (steps or density) is not known yet. Proposed to the author: a 6 000-step run of every arm on the 101
+  machines, the step count kept per arm by fit descent on these rows (rule to be written before that run).
+
+## 2026-11-26 -- decision of the author (23:40 UTC on 25/11): a 6 000-step run, rule written before it is run
+
+- Captain approved the 6 000-step run, at night. Every arm (A1, A2, A2-ladder, A3) x seeds 0-2 on the 101 FIT
+  machines, 6 000 steps (the step 3 count), everything else as in the 20 000-step runs (808 rows per collection,
+  12 928 soft traces, same shares, margins, phases): only the step count changes. A2 and A2-ladder start from the
+  6 000-step A1 of the same seed, as at step 3. Output `results/jalon2/step4/full6k/`.
+- Then solver D on the same 200 FIT rows. Rule: each arm keeps the step count (6 000 or 20 000) with the better
+  optimal success, mean over k = 2-5, pooled over its three seeds; a tie keeps 20 000 (the milestone 1 precedent).
+  An A2 or A2-ladder kept at 6 000 starts from A1 at 6 000, whatever A1 keeps; the report says so. Solver B is not
+  read again unless an arm moves above 0.05 there (it was at most 0.005). Still no dev read.
+- The fit read in `run_full6k.sh` used a BSD `xargs -I` form that fails (replacement too long, found by a dry run
+  after launch); it runs from `run_fit_read6k.sh` instead, which waits for the trainings. Same rows and command.
+- 6 000-step runs 23:41-00:40 UTC, no error; fit read 00:40-00:43 (`results/jalon2/step4/full6k/`, `fit_read6k/`,
+  `choose_steps.py`, `steps_choice.json`). Same 200 rows, solver D, optimal success mean over k = 2-5 pooled over 3
+  seeds (per seed in brackets), 20 000 -> 6 000 steps: A1 0.393 [0.47 0.18 0.53] -> 0.287 [0.21 0.20 0.45];
+  A2 0.103 -> 0.273 [0.29 0.11 0.42]; A2-ladder 0.143 -> 0.275 [0.23 0.29 0.30]; A3 0.039 (k = 1: 0.906) -> 0.426
+  [0.42 0.35 0.50] (k = 1: 1.0). A0 0.290 [0.35 0.23 0.29].
+- By the rule written before the run, the arms read on dev at step 5: A1 at 20 000 steps (`step4/full/a1_s*.pt`);
+  A2, A2-ladder and A3 at 6 000 steps (`step4/full6k/{a2,a2l,a3}_s*.pt`), A2 and A2-ladder from the 6 000-step A1.
+  So the factor was the step count: longer training on the faulty-trace objectives wears descent down. Solver B
+  is not read again (no arm reran above 0.05 on B; beta as fixed above). Step 4 is done; dev not read.
