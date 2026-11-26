@@ -316,3 +316,36 @@ entry per event; nothing is edited after the fact.
   9. Not in this read: measure 7 (the milestone 1 detection AUROC per kind of fault, per arm) goes through the
      milestone 1 evaluator, run after this read on the same checkpoints (A0 has it from milestone 1); the
      rule-blind control is trained after the choice (D19).
+
+## 2026-11-26 -- step 5: the dev read (after commit a3e1fcd)
+
+- Run 14:43-16:39 UTC, 60 read parts and 4 control parts, every exit 0 (`results/jalon2/step5/run_dev.log`,
+  `dev/analysis.json`; the part files stay local). 2 911 traces, 19 machines; statement 1 at budget d agrees on
+  100 % of the rows of the 15 checkpoints (seeded control passes).
+- Controls (far = mean over k = 2..5, machine scores, D16): exact d_S 1.000, judge 0.000 (k = 1: 1.000), random
+  0.001, E_beta 6 1.000, E_conf 0.811 [0.759, 0.857]; exact -log P with B 1.000 at beta_S, 1.000 at 6; J_rep of the
+  exact energies 1 / 1.
+- Gate, solver D, seeds averaged per trace, far optimal success [95 % interval] and J_rep trigger / response:
+  A0 0.335 [0.286, 0.400], 0.245 [0.183, 0.309] / 0.316 [0.209, 0.429]; A1 0.380 [0.332, 0.430], 0.230 / 0.291;
+  A2 0.284 [0.235, 0.351], 0.243 / 0.308; A2-ladder 0.336 [0.293, 0.392], 0.273 / 0.310; A3 0.408 [0.348, 0.465],
+  0.211 [0.151, 0.270] / 0.301 [0.189, 0.414]. Every arm passes G1 and both G2 (every lower bound > 0).
+- Choice (rule 4 above): best A3; paired A3 minus A0 +0.073 [-0.034, 0.153], minus A1 +0.028 [-0.053, 0.098], minus
+  A2-ladder +0.072 [-0.014, 0.147] tie; minus A2 +0.124 [0.032, 0.199] does not. Tied: A0, A1, A3, A2-ladder; the
+  cheapest is A0. **Retained arm: A0** (M3-S as it leaves milestone 1). Gap to the ceiling 0.665 [0.600, 0.714];
+  A0 minus E_conf -0.476 [-0.528, -0.417].
+- H4, solver D: k = 1 minus far, every arm well above 0 (A1 0.619 [0.569, 0.667]): A's prediction (no drop) is
+  contradicted, B's first prediction (a drop from k = 2) holds. A2 minus A1 far -0.096 [-0.131, -0.059]
+  (contradicts B: A2 below A1); A2-ladder minus A1 -0.045 [-0.087, 0.004] undecided; at k = 1 both within 0.002 of
+  A1 (B's "close at k = 1" holds).
+- H4, solver B (beta 6): every arm 0.004-0.012 far, random 0.001; arm minus random above 0 for A0, A1, A2, A3
+  (A2-ladder undecided) but by 0.003-0.011; A3 minus the others between -0.001 and +0.008. Neither B's "A3 clearly
+  above" nor A's "A1 suffices with B" holds: no learned energy guides solver B.
+- H5 (855 units, 19 machines): rho(impasse on X, success on Y) -0.807 [-0.849, -0.753]; rho(detection) -0.048
+  [-0.100, -0.005]; rho(k) -0.704 [-0.740, -0.660]. |rho_impasse| - |rho_detection| 0.759 [0.674, 0.821] and
+  |rho_impasse| - |rho_k| 0.103 [0.036, 0.164]: both above 0, A's prediction holds. Detection is not constant on
+  dev (it was on the FIT smoke run).
+- Reported: A0 per k 0.999 / 0.602 / 0.342 / 0.147 / 0.093; success at T 0.733; quality 1.52 x d; A3 per k 0.996 /
+  0.675 / 0.440 / 0.313 / 0.188. Seeds one by one: A1 0.378 / 0.212 / 0.551, A3 0.405 / 0.380 / 0.439. Unseen
+  deadline 7 is not below the seen ones for any arm (A0 0.306 vs 0.349, A3 0.420 vs 0.413).
+- Next: the rule-blind control with A0's recipe is milestone 1's `m3s_blind_s*` as they are (D19: A0 trains
+  nothing); its dev read and measure 7; then step 6 waits for the author.
