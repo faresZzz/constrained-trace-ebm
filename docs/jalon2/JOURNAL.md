@@ -267,3 +267,52 @@ entry per event; nothing is edited after the fact.
   A2, A2-ladder and A3 at 6 000 steps (`step4/full6k/{a2,a2l,a3}_s*.pt`), A2 and A2-ladder from the 6 000-step A1.
   So the factor was the step count: longer training on the faulty-trace objectives wears descent down. Solver B
   is not read again (no arm reran above 0.05 on B; beta as fixed above). Step 4 is done; dev not read.
+
+## 2026-11-26 -- step 5: code and analysis rules, written and committed before the dev read
+
+- Code (written by this thread; Codex has no quota until 27/11): `scripts/jalon2_step5.py` (`read` one checkpoint,
+  `controls` the model-free rivals, `analyse`, `time-fit`; a `--fit-machines N` smoke mode that never names dev),
+  `src/constrained_trace_ebm/jalon2_read.py` (the statistics), `tests/exact/test_jalon2_read.py` (10 checks, each with
+  a defective version that fails: pooled G1, unpaired bootstrap, gate passing at the judge's level 0, choice
+  ignoring ties, AUROC without half ties, Spearman without average ranks, H5 signs, statement 1 read on the first
+  round only, fault kind that forgets refused gestures, a constant predictor made undefined). Run: `results/jalon2/step5/run_read.sh dev`.
+- Read: the checkpoints of `steps_choice.json` (A0 `jalon1/r1_train/m3s_s*`, A1 `step4/full/a1_s*` at 20 000 steps,
+  A2, A2-ladder, A3 `step4/full6k/*_s*` at 6 000), on the frozen dev registries of step 1 (fingerprint 3d98eea5...
+  checked before any row is read): 2 911 traces, 19 machines; pairs trigger 1 173, response 777 (D15: G2 required
+  for both). Solver D on every row (budget T; success at d inferred from the same run, corollary 2); solver B at
+  beta 6 for every arm and also at 4 for A1 (fit choice, step 4); on half X the exact-path rates and two energies.
+- Rules fixed here, before the read. Where the protocol is silent, the R1 precedent (`bascule.machine_bootstrap`):
+  each machine its own value first, mean over machines, 2 000 draws of machines, seed 0, percentiles 2.5 / 97.5,
+  paired comparisons on the same draws.
+  1. Seeds are averaged per trace (mean of the three indicators).
+  2. G1: a machine's score is the equal-weight mean over the k in 2..5 it has of its trace means (D16); the
+     statistic is the mean of the 19 scores; G1 passes iff the lower bound > 1e-12 (the judge's level is 0,
+     statement 4; random is lower, statement 3).
+  3. G2, per field: per pair, the seed mean of [optimal under S and optimal under S'] (solver D, same checkpoint);
+     per machine the mean over its pairs; the mean over the covered machines (18 each); passes iff lower bound >
+     1e-12 (the rule-blind level is 0, statement 5).
+  4. Retained arm: among the arms passing G1 and both G2, the largest G1 mean is "best"; another passing arm ties
+     if the paired difference best minus it has a lower bound <= 1e-12; among the tied, the cheapest in the
+     protocol's order A0, A1, A3, A2, then A2-ladder (A2's collection plus the rungs). If no arm passes, none is
+     retained and the author decides what step 6 reads (D13 reads every arm once anyway).
+  5. H4, solver D: per arm, k = 1 score minus the far score (paired per machine); A2 and A2-ladder minus A1, far
+     and at k = 1. H4, solver B (beta 6): each arm minus random (d! N_opt / N^d per trace, same statistic), A3 minus
+     each other arm. A sign is read from its interval (contains 0: undecided).
+  6. H5 (D11): units (machine, arm, seed, k in 2..5) over the 15 checkpoints, kept with at least one X and one Y
+     trace; impasse = mean over the X traces of the dead-end rate on the exact path (definition 3, exact path = D
+     on d_S); detection = AUROC between E(a0) and E(end of that exact path) over the X traces, ties counted 1/2;
+     success = optimal success of D on the Y traces. Spearman over all units (average ranks); machine bootstrap of
+     |rho_impasse| - |rho_detection| and |rho_impasse| - |rho_k|. A predicts both > 0; B predicts the first
+     contains 0 or the second <= 0. A constant variable has rho = 0: the FIT smoke run (3 machines, every arm)
+     gave E(a0) > E(repair) on all 216 X traces of k >= 2 per checkpoint, so detection is 1 on every unit, as the
+     protocol expected ("des bras qui détectent tous presque parfaitement") and ranks nothing.
+  7. Original H5 (seeded control): failure at budget d iff a non-useful step or a valley among the first d rounds
+     of the budget-T run; must agree on 100 % of the rows of every checkpoint.
+  8. Reported, not gates: success at T, quality (Hamming / d on successes), cost (evaluations and seconds per
+     success), dead-end and valley rates at T, first dead-end round, breakdowns (length, seen deadlines vs 7, kind
+     of fault of a0 by the exact judge: refused, never, deadline), each seed alone, the gap to the ceiling 1, the
+     retained arm minus E_conf, the controls (exact d_S and judge with D, random, E_beta 6 and E_conf with D, exact
+     -log P with B at beta_S = ln|Sat_S| + 1 and at 6, J_rep of the exact energies).
+  9. Not in this read: measure 7 (the milestone 1 detection AUROC per kind of fault, per arm) goes through the
+     milestone 1 evaluator, run after this read on the same checkpoints (A0 has it from milestone 1); the
+     rule-blind control is trained after the choice (D19).
