@@ -404,3 +404,29 @@ entry per event; nothing is edited after the fact.
   [-0.717, -0.664]; |rho_impasse| - |rho_detection| 0.650 [0.604, 0.693], |rho_impasse| - |rho_k| 0.067 [0.027,
   0.102]: A's prediction holds on the sealed set, as on dev.
 - Next: step 7 (report, CTE page, the side-by-side demonstration).
+
+## 2026-11-27 -- step 7: report, demonstration, figures (no model read on the sealed set)
+
+- Report `docs/jalon2/RAPPORT_JALON_2_2026-11-27.md` (English, the milestone 1 report's layout). New numbers it
+  needed, computed from the stored reads with the analysis code: paired A1 minus A0 on the sealed set +0.057 [0.040,
+  0.072] (as the step 6 entry), A3 minus A1 +0.026 [-0.002, 0.052]; the empty-cell list of D16 (sealed 40 of 600,
+  dev 25 of 190), in its appendix. Its numbers were checked against both `analysis.json` and this journal.
+- Demonstration: `PhD_World_Models_JEPA/pages_projet/cte_calculs/jalon2_cote.py` reruns solver D on three dev
+  registry traces with A0 seed 0 and with the exact energy (rule for the choice written in the script: d = 3; a: a
+  deadline fault repaired optimally by all three seeds; b: a deadline fault where seed 0 stops in a valley, shortest
+  such path; c: a valid but longer repair by seed 0, shortest such path). Each rerun gives back the stored dev record
+  (outcome, optimal flag, round classes, steps); with the seed 1 checkpoint in place of seed 0 the check fails
+  (trace b: seed 1 repairs it). Chosen: a = registry index 2510, b = 2337 (12 rounds, valley), c = 85 (4 rounds).
+- Figures: `cte_calculs/jalon2_figures.py` writes the page data from the sealed part files with no model run, and
+  stops unless G1 and the per-d values of each arm, the controls, the rule-blind control and the three H5 rho equal
+  `step6/sealed/analysis.json`; averaging seed 0 alone (`--mutant`) stops it. Images for the site in
+  `reports/figures/jalon2/`, captured from the page figures.
+- The page announced gradient maps for the learned energy (sections 6 and 11); not made: the protocol's step 7 asks
+  for the side-by-side repair, and solver B shows the learned gradient does not guide a repair. Said in the report
+  (section 8, point 10) and on the page. Milestone 2 is closed.
+- Correction to the step 6 entry, found by the number check of the report: `gap_to_ceiling` and `minus_e_conf` in
+  `step6/sealed/analysis.json` are computed on `choice.retained`, which the analysis recomputes on the sealed set
+  (A1), not on the declared arm A0. The step 6 entry's "gap to the ceiling 0.593 [0.570, 0.615]; A0 minus E_conf
+  -0.397 [-0.427, -0.368]" are therefore A1's. A0's, recomputed with the same code and draws: gap 0.649 [0.624,
+  0.673], A0 minus E_conf -0.454 [-0.482, -0.425]. The gate, G1, J_rep and every other step 6 number are unchanged
+  (they name their arm). On dev the recomputed choice was A0, so the dev entry is right.
