@@ -294,6 +294,18 @@ def analyse(read_dir, required):
         arms[a]["passes"] = out["arms"][a]["gate"]["passes"]
         arms[a]["B6"] = b["6.0"]["scores"]
 
+    # the rule-blind control (D19), when read: statement 5 puts its J_rep at 0
+    if list(Path(read_dir).glob("blind_s0_p*.json")):
+        bl = [load_parts(read_dir, f"blind_s{s}") for s in SEEDS]
+        bopt = seed_mean([x["rows"] for x in bl], lambda r: r["D"]["optimal"])
+        bscores = stat_g1(bopt, meta, boot)[1]
+        bj = {f: float(np.mean([bool({r["id"]: r["D"]["optimal"] for r in x["rows"]}[p["trace_id"]])
+                                and bool(p["optimal_swapped"]) for x in bl for p in x["pairs"] if p["field"] == f]))
+              for f in ("trigger", "response")}
+        b6 = seed_mean([x["rows"] for x in bl], lambda r: r["B"]["6.0"]["optimal"])
+        out["blind"] = {"G1": boot.summary(bscores), "J_rep": bj, "B6": stat_g1(b6, meta, boot)[0],
+                        "a0_minus_blind_far": boot.summary(diff(arms["a0"]["scores"], bscores))}
+
     # controls (model-free rivals, same rows)
     for name in ("exact", "judge", "e_beta6", "e_conf"):
         per = {r["id"]: float(r["D"]["optimal"]) for r in ctrl[name]}

@@ -349,3 +349,26 @@ entry per event; nothing is edited after the fact.
   deadline 7 is not below the seen ones for any arm (A0 0.306 vs 0.349, A3 0.420 vs 0.413).
 - Next: the rule-blind control with A0's recipe is milestone 1's `m3s_blind_s*` as they are (D19: A0 trains
   nothing); its dev read and measure 7; then step 6 waits for the author.
+
+## 2026-11-27 -- step 5, end: the rule-blind control and measure 7 on dev (the author's go, 26/11 23:50 UTC)
+
+- The author approved both night runs and the opening of the sealed set ("ok pour cte dit lui de continuer").
+- Rule-blind control (D19; A0 trains nothing, so milestone 1's `m3s_blind_s*` as they are), dev, 23:51-00:48 UTC
+  (`run_blind.sh`): far optimal success 0.058 [0.039, 0.077]; J_rep 0 / 0 on every pair and seed, as statement 5
+  proves; solver B 0.000. A0 minus blind, far: +0.277 [0.223, 0.350]: most of A0's repair needs the rule.
+- Measure 7 (`run_m7.sh`, milestone 1 evaluator on dev, 00:48-00:51): detection AUROC per corpus tier t1 / t2 / t3
+  at least 0.95 for every arm and seed (A0 0.989-1.000). The milestone 1 delay measure ("right", main registry)
+  keeps A0's level for A1 (1.000 / 1.000 / 0.864), A2 (1.000 x 3), A2-ladder (1.000 / 0.999 / 0.996), against A0
+  0.999 / 0.992 / 0.958; A3 loses part of it (0.674 / 0.750 / 0.704): the soft regression wears down the rule
+  reading that milestone 1 established. Reported, not a gate.
+
+## 2026-11-27 -- step 6 code, before the sealed read
+
+- `scripts/jalon2_step6.py` (this thread): rebuilds the sealed rules by step 2's own path and, before any lock
+  entry, rebuilds the repair registry from them and checks its fingerprint against `step2/freeze.json` (passed
+  without opening the sealed files); declares A0 in `results/jalon2/step6/sealed_lock.json`; then serves each
+  (arm, seed) once through `sealed.load_sealed` in the order A0 s0-s2, A1, A2, A2-ladder, A3, the rule-blind
+  control, the model-free controls; 8 spawned workers per read (fork crashes on macOS: caught by the FIT smoke
+  run, before any sealed read); the dev analysis code unchanged. D15 on the sealed set: G2 required if a field
+  covers at least 30 of the 60 machines (57 and 59: required). The gate reads A0 (the declared arm); the choice
+  the analysis recomputes is reported, not used. Smoke run: the whole chain on 1 FIT machine, no lock written.

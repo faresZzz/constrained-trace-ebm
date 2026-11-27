@@ -39,7 +39,7 @@ _spec1.loader.exec_module(STEP)
 
 # Solver B betas, fixed on fit at step 4 (journal 25/11): 6 for every arm (protocol), plus the fit choice when it
 # differs (A1: 4). A3 is read at 6 only (soft supervision is on the -log P scale).
-BETAS = {"a0": (6.0,), "a1": (6.0, 4.0), "a2": (6.0,), "a2l": (6.0,), "a3": (6.0,)}
+BETAS = {"a0": (6.0,), "a1": (6.0, 4.0), "a2": (6.0,), "a2l": (6.0,), "a3": (6.0,), "blind": (6.0,)}  # blind: D19, A0 recipe
 
 
 def fault_kind(spec, events):
@@ -185,25 +185,28 @@ def load_model(path):
     return model, arm, payload.get("selection")
 
 
-def cmd_read(args):
+def read_checkpoint(checkpoint, name, registry, pairs, rules, part=0, parts=1, no_b=False):
+    """One checkpoint on given registries (dev here, the sealed set at step 6): the part file's content."""
     torch.set_num_threads(1)
-    registry, pairs, rules = load(args)
-    model, arm, selection = load_model(args.checkpoint)
+    model, arm, selection = load_model(checkpoint)
     table_for = lambda spec, A: J.m3_table(model, spec, A, arm)
     q_for = lambda spec, A: J.m3_energy_q(model, spec, A, arm)
     by_id = {r["id"]: r for r in registry}
-    kind = args.name.split("_s")[0]
+    kind = name.split("_s")[0]
     t0 = time.time()
-    rows = read_rows(table_for, None if args.no_b else q_for, shard(registry, args.part, args.parts), rules,
-                     BETAS[kind])
-    prs = read_pairs(table_for, shard(pairs, args.part, args.parts), by_id, rules)
-    out = dict(name=args.name, checkpoint=str(args.checkpoint), selection=selection, arm=arm, part=args.part,
-               parts=args.parts, betas=BETAS[kind], seconds=time.time() - t0, rows=rows, pairs=prs)
+    rows = read_rows(table_for, None if no_b else q_for, shard(registry, part, parts), rules, BETAS[kind])
+    prs = read_pairs(table_for, shard(pairs, part, parts), by_id, rules)
+    return dict(name=name, checkpoint=str(checkpoint), selection=selection, arm=arm, part=part, parts=parts,
+                betas=BETAS[kind], seconds=time.time() - t0, rows=rows, pairs=prs)
+
+
+def cmd_read(args):
+    registry, pairs, rules = load(args)
+    out = read_checkpoint(args.checkpoint, args.name, registry, pairs, rules, args.part, args.parts, args.no_b)
     _write(Path(args.out) / f"{args.name}_p{args.part}.json", out)
 
 
-def cmd_controls(args):
-    registry, pairs, rules = load(args)
+def read_controls(registry, pairs, rules, part=0, parts=1):
     by_id = {r["id"]: r for r in registry}
     rivals = {
         "exact": lambda spec, A: D.exact_table(A),
@@ -213,7 +216,7 @@ def cmd_controls(args):
             energies.spec_stepper(spec)),
     }
     t0 = time.time()
-    sub = shard(registry, args.part, args.parts)
+    sub = shard(registry, part, parts)
     out = {name: read_rows(f, None, sub, rules, (), h5=False) for name, f in rivals.items()}
     rnd = []
     for row in sub:
@@ -226,10 +229,14 @@ def cmd_controls(args):
             rec[f"B_exact_{label}"] = dict(success=g.success, optimal=g.optimal_success)
         rnd.append(rec)
     out["random_and_B_exact"] = rnd
-    out["pairs_exact"] = read_pairs(lambda spec, A: D.exact_table(A), shard(pairs, args.part, args.parts),
-                                    by_id, rules)
-    out.update(part=args.part, parts=args.parts, seconds=time.time() - t0)
-    _write(Path(args.out) / f"controls_p{args.part}.json", out)
+    out["pairs_exact"] = read_pairs(lambda spec, A: D.exact_table(A), shard(pairs, part, parts), by_id, rules)
+    out.update(part=part, parts=parts, seconds=time.time() - t0)
+    return out
+
+
+def cmd_controls(args):
+    registry, pairs, rules = load(args)
+    _write(Path(args.out) / f"controls_p{args.part}.json", read_controls(registry, pairs, rules, args.part, args.parts))
 
 
 def cmd_time_fit(args):

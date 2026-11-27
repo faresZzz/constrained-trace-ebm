@@ -1,0 +1,14 @@
+start 23:51:21
+blind_s0 0 exit 0 00:27:30
+blind_s0 2 exit 0 00:27:37
+blind_s0 3 exit 0 00:27:43
+blind_s1 2 exit 0 00:27:49
+blind_s0 1 exit 0 00:28:05
+blind_s1 1 exit 0 00:28:12
+blind_s1 3 exit 0 00:28:14
+blind_s1 0 exit 0 00:28:20
+blind_s2 3 exit 0 00:47:26
+blind_s2 1 exit 0 00:47:26
+blind_s2 0 exit 0 00:47:42
+blind_s2 2 exit 0 00:47:46
+ALL_DONE 00:47:46
