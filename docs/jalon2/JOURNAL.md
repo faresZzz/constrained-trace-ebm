@@ -372,3 +372,35 @@ entry per event; nothing is edited after the fact.
   run, before any sealed read); the dev analysis code unchanged. D15 on the sealed set: G2 required if a field
   covers at least 30 of the 60 machines (57 and 59: required). The gate reads A0 (the declared arm); the choice
   the analysis recomputes is reported, not used. Smoke run: the whole chain on 1 FIT machine, no lock written.
+
+## 2026-11-27 -- step 6: the sealed read (after commit be088c3)
+
+- Run 01:17-08:44 UTC (`results/jalon2/step6/run_sealed.log`, `sealed/progress.jsonl`): rules rebuilt and the
+  registry fingerprint matched before the lock; A0 declared; 19 reads, each (arm, seed) once in the lock
+  (`step6/sealed_lock.json`), 8 parts each, no error. 10 023 traces, 60 machines; statement 1 at budget d agrees on
+  100 % of the rows of the 18 checkpoints.
+- Controls: exact d_S 1.000, judge 0.000, random 0.001, E_beta 6 1.000, E_conf 0.805 [0.782, 0.828]; exact -log P
+  with B 1.000 (beta_S) and 1.000 (6); J_rep exact 1 / 1. Rule-blind: far 0.082 [0.068, 0.096], J_rep 0 / 0 (statement
+  5), B 0.000.
+- **Gate on the declared arm A0**: G1 far optimal success 0.351 [0.327, 0.376] > 0; G2 J_rep trigger 0.262 [0.231,
+  0.296] (57 machines), response 0.300 [0.261, 0.343] (59). Both clauses pass. Sentence allowed by the protocol:
+  "L'énergie apprise se descend au-delà d'un geste sur des règles et des machines jamais vues, et sa réparation
+  dépend de la règle." Gap to the ceiling 0.593 [0.570, 0.615]; A0 minus E_conf -0.397 [-0.427, -0.368]; A0 minus
+  the rule-blind control +0.269 [0.248, 0.292].
+- Every arm passes on the sealed set too (G1 / J_rep trigger / response): A1 0.407 / 0.212 / 0.238; A2 0.293 /
+  0.224 / 0.233; A2-ladder 0.315 / 0.248 / 0.247; A3 0.433 [0.403, 0.463] / 0.191 / 0.219.
+- H4 on the sealed set (D13: H4 may be established here; paired over 60 machines): A1 minus A0 +0.057 [0.040,
+  0.072], A3 minus A0 +0.083 [0.055, 0.110], A3 minus A1 +0.026 [-0.002, 0.052]: with 60 machines, training on
+  one-gesture neighbours (A1) or on soft traces (A3) does descend further than A0, which dev's 19 machines could
+  not separate (the dev tie rule kept A0; the gate reads A0 as declared). A2 minus A1 -0.114 [-0.130, -0.096],
+  A2-ladder minus A1 -0.092 [-0.112, -0.074]: labels on the solver's path hurt (contradicts B's "A2 above A1"); at
+  k = 1 all within 0.002. k = 1 minus far, every arm 0.57-0.71: the drop from k = 2 that statement 6 predicts for a
+  judge-trained energy holds for every arm (A's "no drop" contradicted). The rule-reading cost of A3: its J_rep is
+  the lowest (0.191 / 0.219, A0 0.262 / 0.300), as measure 7 on dev showed for the milestone 1 delay reading.
+- H4 soft (solver B, beta 6): every arm 0.002-0.006 far, random 0.001; A3 minus random +0.005 [0.002, 0.008]. Neither
+  "A3 clearly above" (B) nor "A1 suffices with B" (A): no learned energy guides solver B; the exact -log P does
+  (1.000) with the same code.
+- H5 (3 255 units, 60 machines): rho impasse -0.758 [-0.792, -0.720], detection -0.108 [-0.139, -0.077], k -0.691
+  [-0.717, -0.664]; |rho_impasse| - |rho_detection| 0.650 [0.604, 0.693], |rho_impasse| - |rho_k| 0.067 [0.027,
+  0.102]: A's prediction holds on the sealed set, as on dev.
+- Next: step 7 (report, CTE page, the side-by-side demonstration).

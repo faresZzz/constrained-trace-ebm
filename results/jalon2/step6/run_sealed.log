@@ -1,0 +1,174 @@
+/Users/captain/Documents/Projects/constrained-trace-ebm/.venv/lib/python3.13/site-packages/networkx/utils/backends.py:551: UserWarning: The hashes produced for directed graphs changed in v3.5 due to a bugfix (see documentation).
+  return self.orig_func(*args, **kwargs)
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s0_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s0_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s0_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s0_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s0_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s0_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s0_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s0_p5.json
+a0 s0 done in 1247 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s1_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s1_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s1_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s1_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s1_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s1_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s1_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s1_p5.json
+a0 s1 done in 1744 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s2_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s2_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s2_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s2_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s2_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s2_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s2_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a0_s2_p5.json
+a0 s2 done in 1900 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s0_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s0_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s0_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s0_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s0_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s0_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s0_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s0_p5.json
+a1 s0 done in 2748 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s1_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s1_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s1_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s1_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s1_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s1_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s1_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s1_p5.json
+a1 s1 done in 3021 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s2_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s2_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s2_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s2_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s2_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s2_p5.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s2_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a1_s2_p6.json
+a1 s2 done in 1760 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s0_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s0_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s0_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s0_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s0_p5.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s0_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s0_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s0_p4.json
+a2 s0 done in 1360 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s1_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s1_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s1_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s1_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s1_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s1_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s1_p5.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s1_p4.json
+a2 s1 done in 1467 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s2_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s2_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s2_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s2_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s2_p5.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s2_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s2_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2_s2_p4.json
+a2 s2 done in 944 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s0_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s0_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s0_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s0_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s0_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s0_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s0_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s0_p5.json
+a2l s0 done in 1081 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s1_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s1_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s1_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s1_p5.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s1_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s1_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s1_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s1_p3.json
+a2l s1 done in 866 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s2_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s2_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s2_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s2_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s2_p5.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s2_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s2_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a2l_s2_p3.json
+a2l s2 done in 869 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s0_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s0_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s0_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s0_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s0_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s0_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s0_p5.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s0_p6.json
+a3 s0 done in 973 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s1_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s1_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s1_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s1_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s1_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s1_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s1_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s1_p5.json
+a3 s1 done in 960 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s2_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s2_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s2_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s2_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s2_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s2_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s2_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/a3_s2_p5.json
+a3 s2 done in 881 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s0_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s0_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s0_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s0_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s0_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s0_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s0_p5.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s0_p3.json
+blind s0 done in 1657 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s1_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s1_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s1_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s1_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s1_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s1_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s1_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s1_p5.json
+blind s1 done in 1587 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s2_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s2_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s2_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s2_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s2_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s2_p5.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s2_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/blind_s2_p6.json
+blind s2 done in 1476 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/controls_p0.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/controls_p7.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/controls_p2.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/controls_p1.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/controls_p6.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/controls_p3.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/controls_p4.json
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/controls_p5.json
+controls s0 done in 246 s
+wrote /Users/captain/Documents/Projects/constrained-trace-ebm/results/jalon2/step6/sealed/analysis.json
