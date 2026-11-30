@@ -91,10 +91,33 @@ def check_gate(fn):
     assert not fn(zero, {"trigger": up, "response": up}, req)["passes"]  # G1 at the judge's level fails
     assert not fn(up, {"trigger": zero, "response": up}, req)["passes"]
     assert fn(up, {"trigger": zero, "response": up}, {"trigger": False, "response": True})["passes"]  # D15
+    # audit 30/11: a required control that is missing fails the gate, and a missing D15 flag is an error
+    assert not fn(up, {"response": up}, req)["passes"]
+    assert not fn(up, {}, req)["passes"]
+    try:
+        fn(up, {}, {})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("no D15 flags: the gate must refuse to decide")
+
+
+def gate_skips_missing(g1, g2s, required):
+    """Mutant: the gate before the audit of 30/11, which looped over the summaries it was given."""
+    out = {"G1": R.passes(g1)}
+    for field, s in g2s.items():
+        out[f"G2_{field}"] = R.passes(s) if required[field] else None
+    out["passes"] = all(v for v in out.values() if v is not None)
+    return out
 
 
 def test_gate_real():
     check_gate(R.gate)
+
+
+def test_gate_skips_missing_mutant():
+    with pytest.raises(AssertionError):
+        check_gate(gate_skips_missing)
 
 
 def test_gate_nonstrict_mutant():
@@ -131,6 +154,31 @@ def test_choose_real():
 def test_choose_ties_ignored_mutant():
     with pytest.raises(AssertionError):
         check_choose(choose_best_only)
+
+
+def pick_rechooses(arms, boot, retained=None):
+    """Mutant: the sealed analysis before the audit of 30/11, which chose an arm again on the sealed read."""
+    return R.choose(arms, boot)
+
+
+def check_pick(fn):
+    machines = [f"m{i}" for i in range(12)]
+    boot = R.Boot(machines)
+    arms = {"a0": {"passes": True, "scores": {m: 0.35 for m in machines}},
+            "a1": {"passes": True, "scores": {m: 0.41 for m in machines}}}  # better on this read
+    assert fn(arms, boot)["retained"] == "a1"  # dev read: chosen here
+    assert fn(arms, boot, "a0")["retained"] == "a0"  # sealed read: the arm declared on dev, never re-chosen
+
+
+def test_pick_real():
+    check_pick(R.pick)
+    with pytest.raises(ValueError):
+        R.pick({"a1": {"passes": True, "scores": {}}}, None, "a0")
+
+
+def test_pick_rechooses_mutant():
+    with pytest.raises(AssertionError):
+        check_pick(pick_rechooses)
 
 
 # ------------------------------------------------------------------ AUROC and Spearman (H5)

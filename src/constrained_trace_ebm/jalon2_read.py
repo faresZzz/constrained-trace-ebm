@@ -6,7 +6,7 @@ paired (the same draws for every arm, the per-machine difference is drawn). Seed
 
     g1_scores(values, machines, ks)   machine -> equal-weight mean over the k in 2..5 it has (D16)
     Boot(keys).summary(scores)        {"mean", "low", "high", "machines"} of a {machine: value} mapping
-    gate(g1, g2s, required)           G1 and every required G2 have low > 0 (P6 levels: judge 0, blind 0)
+    gate(g1, g2s, required)           G1 and every required G2 have low > 0 (P6 levels: judge 0, blind 0); a missing one fails
     choose(arms)                      the retained arm (largest G1; ties -> cheapest, order COST)
     auroc(pos, neg)                   P(E_fault > E_repair) + 0.5 P(=)
     spearman(x, y)                    rank correlation, average ranks for ties
@@ -76,11 +76,28 @@ def passes(summary):
     return bool(summary["low"] > ZERO)
 
 
+G2_FIELDS = ("trigger", "response")
+
+
 def gate(g1, g2s, required):
-    """G1 and each G2 field that D15 requires."""
+    """G1 and each G2 field that D15 requires.
+
+    Audit of 30/11: the gate used to loop over the G2 summaries it was given, so a required field with no summary
+    was skipped and the gate passed (``gate(up, {}, {})`` -> passes). Now every field of G2_FIELDS needs its D15 flag,
+    and a required field without a summary fails the gate.
+    """
+    unknown = (set(g2s) | set(required)) - set(G2_FIELDS)
+    if unknown:
+        raise ValueError(f"unknown G2 fields: {sorted(unknown)}")
+    missing_flags = [f for f in G2_FIELDS if f not in required]
+    if missing_flags:
+        raise ValueError(f"no D15 flag for {missing_flags}")
     out = {"G1": passes(g1)}
-    for field, s in g2s.items():
-        out[f"G2_{field}"] = passes(s) if required[field] else None
+    for field in G2_FIELDS:
+        if not required[field]:
+            out[f"G2_{field}"] = None
+        else:
+            out[f"G2_{field}"] = field in g2s and passes(g2s[field])
     out["passes"] = all(v for v in out.values() if v is not None)
     return out
 
@@ -213,6 +230,16 @@ def _ci(per_id, meta, boot, **kw):
     return stat_g1(per_id, meta, boot, **kw)[0]
 
 
+def pick(arms, boot, retained=None):
+    """The arm whose gap to the ceiling is reported: the one declared before the read when there is one (sealed
+    read), else the arm `choose` retains on this read (dev read)."""
+    if retained is None:
+        return choose(arms, boot)
+    if retained not in arms:
+        raise ValueError(f"declared arm {retained!r} not read")
+    return {"retained": retained, "declared_before_read": True}
+
+
 def _quality(rows):
     ok = [r["D"]["hamming"] / r["D"]["d0"] for r in rows if r["D"]["success"]]
     return float(np.mean(ok)) if ok else None
@@ -234,8 +261,12 @@ def _path(rows):
             "rows_failing_at_d0": float(np.mean([optimal_fail_predicted(r["D"]) for r in rows]))}
 
 
-def analyse(read_dir, required):
-    """The whole dev read. read_dir holds <arm>_s<seed>_p*.json and controls_p*.json. required = D15 G2 flags."""
+def analyse(read_dir, required, retained=None):
+    """The whole dev read. read_dir holds <arm>_s<seed>_p*.json and controls_p*.json. required = D15 G2 flags.
+
+    retained: the arm declared before this read (the sealed read gives "a0", chosen on dev). When given, no arm is
+    chosen on this read and the gap to the ceiling is the retained arm's (audit of 30/11: the sealed analysis had
+    re-chosen A1 and reported A1's gap, 0.593, instead of A0's, 0.649)."""
     reads = {(a, s): load_parts(read_dir, f"{a}_s{s}") for a in ARMS for s in SEEDS}
     ctrl = load_parts(read_dir, "controls")
     rows0 = reads["a0", 0]["rows"]
@@ -257,7 +288,7 @@ def analyse(read_dir, required):
         # G2: per pair, the seed mean of (optimal under S and under S'); machines covered by the field
         opt_seed = [{r["id"]: r["D"]["optimal"] for r in x} for x in rd]
         g2 = {}
-        for field in ("trigger", "response"):
+        for field in G2_FIELDS:
             joint = defaultdict(list)
             for s in SEEDS:
                 for p in reads[a, s]["pairs"]:
@@ -321,7 +352,7 @@ def analyse(read_dir, required):
                                      for f in ("trigger", "response")}
 
     # the retained arm, and the gap to the ceiling (1)
-    out["choice"] = choose(arms, boot)
+    out["choice"] = pick(arms, boot, retained)
     ret = out["choice"]["retained"]
     if ret:
         out["gap_to_ceiling"] = boot.summary({m: 1.0 - v for m, v in arms[ret]["scores"].items()})

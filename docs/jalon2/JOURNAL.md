@@ -430,3 +430,15 @@ entry per event; nothing is edited after the fact.
   -0.397 [-0.427, -0.368]" are therefore A1's. A0's, recomputed with the same code and draws: gap 0.649 [0.624,
   0.673], A0 minus E_conf -0.454 [-0.482, -0.425]. The gate, G1, J_rep and every other step 6 number are unchanged
   (they name their arm). On dev the recomputed choice was A0, so the dev entry is right.
+
+## 30/11 — audit: gate and sealed arm
+- `gate` looped over the G2 summaries it was given, so a required field with no summary was skipped and the gate
+  passed (`gate({"low": 0.01}, {}, {})` -> passes). It now loops over `G2_FIELDS`, needs a D15 flag for each, and a
+  required field without a summary fails. Test `test_gate_real` passes; `test_gate_skips_missing_mutant` (the old
+  code) fails, as it must.
+- `analyse(..., retained=...)`: the sealed read reports the arm declared on dev (A0) instead of choosing again on the
+  sealed set (`pick`, tests `test_pick_real` and `test_pick_rechooses_mutant`). `results/jalon2/step6/sealed/analysis.json`
+  recomputed: choice A0, gap to the ceiling 0.649 [0.624, 0.673], A0 minus E_conf -0.454 [-0.482, -0.425], as in the
+  27/11 correction above; nothing else changed (G1 0.3507, gate passes).
+- `results/jalon1/combined_dev.json` (cited by the milestone 1 report) is now in git; the verdict files are archived
+  off this machine (`evidence/`).

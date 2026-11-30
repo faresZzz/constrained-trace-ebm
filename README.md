@@ -114,6 +114,28 @@ scoring shows no advantage over a local window at the frozen budget — a readin
 run suggests was measuring the budget, not the architecture. These are the open problems the next
 phase works on, and none of their thresholds moved after the fact.
 
+## Cycle 3: milestones 0 to 2 (local branch, November 2026)
+
+Cycle 3 asks a narrower question: can a small learned energy read a temporal rule, then be descended to repair a
+faulty trace? Each milestone has a protocol, a dated journal and a report in `docs/jalon0/`, `docs/jalon1/`,
+`docs/jalon2/` (French for milestones 0 and 1). The headline numbers, and how to read them:
+
+- **Milestone 1, read the rule.** The original protocol failed on 18/11: none of the six models (M1, M2 and their
+  controls) beat a delay-only cheat (20.0 % at best, cheat 20 %). The protocol was then revised (R1, 23/11) and a new
+  model family, M3, was introduced *after* that failure and chosen on dev. On the sealed `test_structural` part, read
+  once, M3-S passes the three clauses (right switch point on 98.6 % of traces, lower bound 98.1). Read it as the
+  result of a second protocol written after a failed first one, not as a first-try success.
+- **Milestone 2, descend.** On a new sealed set (10 023 faulty traces, 60 unseen machines, read once on 27/11), the
+  milestone-1 energy A0 is descended to an optimal repair far from the valid set on 35.1 % of traces [32.7, 37.6],
+  against 8.2 % with the rule hidden. It stays far below the exact energy (gap to the ceiling 64.9 points
+  [62.4, 67.3]) and below a hand-written energy E_conf (80.5 %). Two other training arms (A1, A3) descend further
+  than A0 on the sealed set; A0 was kept because the dev read could not separate them.
+- **Audit of 30/11.** The gate function passed when a required G2 control was missing; it now fails, with a test that
+  passes on the new code and fails on the old one. The sealed analysis no longer re-chooses an arm: it reports the
+  arm declared on dev (A0), and `analysis.json` now holds A0's gap (0.649), not A1's (0.593). The gate verdict,
+  G1 = 0.3507 and every other number are unchanged. The files behind each verdict are archived off this machine
+  with their hashes (`evidence/README.md`).
+
 ## Repository structure
 
 ```text

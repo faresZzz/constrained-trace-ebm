@@ -117,7 +117,7 @@ def run(args):
     required = ({"trigger": True, "response": True} if args.smoke_fit else
                 {f: v["machines_covered"] >= 30 for f, v in
                  json.loads((ROOT / "results/jalon2/step2/freeze.json").read_text())["pairs"].items()})
-    STEP5._write(out / "analysis.json", jalon2_read.analyse(out, required))
+    STEP5._write(out / "analysis.json", jalon2_read.analyse(out, required, retained=None if args.smoke_fit else RETAINED))
 
 
 def main(argv=None):
