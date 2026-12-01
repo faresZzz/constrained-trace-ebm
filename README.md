@@ -126,8 +126,10 @@ faulty trace? Each milestone has a protocol, a dated journal and a report in `do
   once, M3-S passes the three clauses (right switch point on 98.6 % of traces, lower bound 98.1). Read it as the
   result of a second protocol written after a failed first one, not as a first-try success.
 - **Milestone 2, descend.** On a new sealed set (10 023 faulty traces, 60 unseen machines, read once on 27/11), the
-  milestone-1 energy A0 is descended to an optimal repair far from the valid set on 35.1 % of traces [32.7, 37.6],
-  against 8.2 % with the rule hidden. It stays far below the exact energy (gap to the ceiling 64.9 points
+  milestone-1 energy A0, descended by a greedy solver (solver D: one gesture changed per round), reaches an optimal
+  repair far from the valid set on 35.1 % of traces [32.7, 37.6], against 8.2 % with the rule hidden. With the
+  gradient solver (B), no learned energy helps: 0.2 to 0.6 % of traces (chance 0.1 %), against 100 % for the exact
+  energy with the same code. It stays far below the exact energy (gap to the ceiling 64.9 points
   [62.4, 67.3]) and below a hand-written energy E_conf (80.5 %). Two other training arms (A1, A3) descend further
   than A0 on the sealed set; A0 was kept because the dev read could not separate them.
 - **Audit of 30/11.** The gate function passed when a required G2 control was missing; it now fails, with a test that
