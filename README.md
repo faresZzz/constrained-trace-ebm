@@ -229,6 +229,12 @@ the cycle 1-2 verdicts above still stand under their own protocol.
   localisation is measured as a diagnostic, not claimed as a property of the architecture.
 - No diffusion or autoregressive baselines yet.
 
+## AI use statement
+
+AI coding assistants were used throughout this project: for much of the code and the tests, for
+independent reviews, and for drafting and checking text. I chose the questions, made the decisions recorded in the protocols and journals,
+and take full responsibility for the scientific claims and all written content.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
