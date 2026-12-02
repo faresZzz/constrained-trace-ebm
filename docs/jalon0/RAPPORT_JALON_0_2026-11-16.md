@@ -1,6 +1,6 @@
 # CTE, jalon 0 : rapport
 
-16 novembre 2026 · Captain. Analyse de la passe de confirmation (463 traces de dev, 32 machines), selon le protocole du 15/11 (`PROTOCOLE_JALON_0_2026-11-15.md`). Chiffres tirés de `results/jalon0/confirmation/analysis.json` (`python -m constrained_trace_ebm.exact.analysis confirmation`). Chaque chiffre de tête est donné avec son intervalle à 95 % par bootstrap sur les 32 machines (10 000 tirages, graine 20261115) ; le même calcul par spec (87 grappes) donne les mêmes lectures partout, et il est cité seulement là où il diffère.
+16 novembre 2026 · Farès Zaghouane. Analyse de la passe de confirmation (463 traces de dev, 32 machines), selon le protocole du 15/11 (`PROTOCOLE_JALON_0_2026-11-15.md`). Chiffres tirés de `results/jalon0/confirmation/analysis.json` (`python -m constrained_trace_ebm.exact.analysis confirmation`). Chaque chiffre de tête est donné avec son intervalle à 95 % par bootstrap sur les 32 machines (10 000 tirages, graine 20261115) ; le même calcul par spec (87 grappes) donne les mêmes lectures partout, et il est cité seulement là où il diffère.
 
 ## En bref
 

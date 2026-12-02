@@ -1,6 +1,6 @@
 # CTE, milestone 2: report
 
-27 November 2026 · Captain. Milestone 2, "descend", under the protocol of 24 November
+27 November 2026 · Farès Zaghouane. Milestone 2, "descend", under the protocol of 24 November
 (`PROTOCOLE_JALON_2_2026-11-24.md`, decisions D10 to D20) and its dated journal (`JOURNAL.md`), which takes
 precedence for every frozen setting. The only citable result is the read of the new sealed set, done once on
 27/11 (`results/jalon2/step6/sealed/analysis.json`; lock `results/jalon2/step6/sealed_lock.json`). Every headline

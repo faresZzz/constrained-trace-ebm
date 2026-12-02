@@ -1,6 +1,6 @@
 # CTE, jalon 1 : rapport
 
-24 novembre 2026 · Captain. Jalon 1, « lire la règle », selon le protocole du 16 novembre
+24 novembre 2026 · Farès Zaghouane. Jalon 1, « lire la règle », selon le protocole du 16 novembre
 (`PROTOCOLE_JALON_1_2026-11-16.md`) et sa révision R1 du 23 novembre (`PROTOCOLE_JALON_1_R1_2026-11-23.md`), qui
 fait foi. Le seul résultat citable est celui de `test_structural`, lu une seule fois le 23/11 pour le modèle retenu
 (`results/jalon1/r1_train/eval_test/combined_r1_test_structural.json`, `combined_test_structural.json`,

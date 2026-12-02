@@ -47,6 +47,35 @@ def test_g1_pooled_mutant():
         check_g1(g1_pooled)
 
 
+def cell_best_trace(values, machines, ks=None, k_set=None):
+    """Mutant: a cell keeps its best trace instead of the mean of its traces."""
+    cells = {}
+    for i, (v, m) in enumerate(zip(values, machines)):
+        if ks is None:
+            cells[m] = max(cells.get(m, v), v)
+        elif k_set is None or ks[i] in k_set:
+            cells[m, ks[i]] = max(cells.get((m, ks[i]), v), v)
+    return {key: float(v) for key, v in cells.items()}
+
+
+def check_cell_mean(fn):
+    # the traces of a cell differ here (in check_g1 they are equal, so a "best trace" defect went unseen):
+    # machine m, k = 2: one repaired trace and one not -> 0.5 (best trace: 1) ; k = 3: none repaired -> 0
+    assert fn([1, 0, 0, 0], ["m"] * 4, [2, 2, 3, 3], {2, 3}) == pytest.approx({("m", 2): 0.5, ("m", 3): 0.0})
+    assert fn([1, 0, 0.5], ["m", "m", "n"]) == pytest.approx({"m": 0.5, "n": 0.5})
+
+
+def test_cell_mean_real():
+    check_cell_mean(R.group_mean)
+    # and through the D16 score: m = mean(0.5, 0) = 0.25, not 0.5
+    assert R.g1_scores([1, 0, 0, 0], ["m"] * 4, [2, 2, 3, 3], {2, 3}) == pytest.approx({"m": 0.25})
+
+
+def test_cell_best_trace_mutant():
+    with pytest.raises(AssertionError):
+        check_cell_mean(cell_best_trace)
+
+
 # ------------------------------------------------------------------ bootstrap, gate, paired choice
 
 def check_boot(boot_cls):

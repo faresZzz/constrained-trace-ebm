@@ -5,7 +5,7 @@ temporal specification, with an exact symbolic checker as ground truth. Inspired
 framing of [Logical Intelligence's Kona](https://logicalintelligence.com/kona-ebms-energy-based-models)
 energy-based reasoning model; nothing here reproduces Kona itself.
 
-The learned energy `E_θ(spec, trace)` reads the machine's transition table and its temporal
+The learned energy `E_θ(spec, trace)` takes the machine's transition table and its temporal
 properties as inputs and scores traces: low energy for valid ones, high for violations. Because the
 energy is a sum of per-step terms, it can also point at *where* a trace went wrong; because it is
 differentiable in a relaxed event space, a faulty trace can in principle be repaired by gradient
@@ -13,14 +13,20 @@ descent, with the exact checker verifying every candidate. The testbed is synthe
 machines produced by the repository's own constructive generator: 180 canonical roots, 7 to 10
 minimal states each.
 
-This is a research project in progress, not a finished artifact.
+This is a research project in progress, not a finished artifact. What the measurements support so
+far is narrower than the idea above. In the first architecture the temporal properties are an input
+but never reach the trace encoder, so it cannot be said to read its specification
+([`docs/cycle3-reframing.md`](docs/cycle3-reframing.md)); a later model (cycle 3) does read a
+temporal rule on a sealed test, under a protocol rewritten after a first failure; and gradient
+descent on a learned energy does not repair traces yet, only a greedy search does, partially. Each
+of these is detailed below.
 
 ## Why this project exists
 
 I wanted to study energy-based models on a terrain where the ground truth is exact. Most EBM
 applications score images or text, where "correct" is a matter of taste. A state machine with a
 temporal specification is the opposite: a symbolic oracle decides validity exactly, in linear time,
-so every learned score can be checked against a hard answer — and every claim about the model can
+so every learned score can be checked against a hard answer, and claims about the model can
 be measured instead of argued.
 
 The project also connects to a question I care about in world-model research: when gradient-based
@@ -29,9 +35,10 @@ exact, so only the cost is learned. A sibling project, `structured-latent-dynami
 other half.
 
 The third reason is methodological. I used this project to practice pre-registered measurement:
-decision rules, thresholds and controls were frozen in a git-tagged commit before the first
-training run, and results — including negative ones — are published as measured. The discipline is
-part of what I wanted to learn, not decoration around it.
+for the first two cycles, decision rules, thresholds and controls were frozen in a git-tagged commit
+before the first training run, and results, including negative ones, are published as measured. The
+third cycle is exploratory and says so. The discipline is part of what I wanted to learn, not
+decoration around it.
 
 ## The idea in one diagram
 
@@ -59,17 +66,18 @@ FSM family + properties  ──►  exact symbolic oracle (L1)  ──►  label
                objective (control)
 ```
 
-Negatives come in three graded tiers, and every metric is reported per tier: T1 breaks the
+Negatives come in three graded tiers, and detection is reported per tier: T1 breaks the
 transition table (a lookup catches it), T2 reaches a forbidden state through legal steps
-(reachability), T3 misses a bounded-response deadline while every step stays legal — the tier that
-requires reasoning over the whole trace, which is the point of the experiment.
+(reachability), T3 misses a bounded-response deadline while every step stays legal: the tier built
+to require reasoning over the whole trace, which is the point of the experiment.
 
 ## What is built so far
 
-- **An exact oracle** for the trace semantics, proved against brute force at the frozen bounds
-  (up to 10 states, horizon 30, 128 product-monitor states).
+- **An exact oracle** for the trace semantics, at frozen bounds (up to 10 states, horizon 30,
+  128 product-monitor states).
 - **An exact differentiable monitor (L2)** that agrees with the oracle on every one-hot vertex
-  tested, and serves as the exact-objective control for the learned model.
+  tested and with brute-force enumeration on small instances, and serves as the exact-objective
+  control for the learned model.
 - **A frozen corpus**: 180 canonical FSM roots, 36,112 positive/negative trace pairs, built
   constructively rather than by rejection, split at the machine level so no test specification
   shares a machine with training. The build is byte-reproducible from a committed seed, and the
@@ -78,26 +86,29 @@ requires reasoning over the whole trace, which is the point of the experiment.
   event-only (control), local-window (control) — under a million parameters each, trained
   contrastively with a margin loss.
 - **A pre-registered evaluation**: decision rules and thresholds were frozen and git-tagged four
-  days before the first training run (the gap is machine-checkable), and every verdict is derived
-  from committed result registries that `ctebm eval --claims-only` re-checks against the CSVs.
+  days before the first training run (the gap is machine-checkable), and the cycle-1 detection
+  verdicts are derived from committed result registries that `ctebm eval --claims-only` re-checks
+  against the CSVs. The cycle-3 milestones have their own read scripts and reports.
 
 ## What is measured so far
 
-The first evaluation cycle is done. Some of it works, some of it does not, and both halves are
-published with the same weight.
+Three cycles so far. Some of it works, some of it does not, and both halves are published with
+the same weight. This section covers cycles 1 and 2; cycle 3 has its own section below.
 
-**Detection on unseen machines works.** On specifications whose minimal machine was never seen in
-training, the energy separates valid from invalid traces with a bootstrap lower bound of 0.772
-macro-AUROC against a pre-registered floor of 0.75 — and an event-only control stays at 0.54, so
-the model uses more than event statistics. At the frozen training budget the model was still
-under-trained; an exploratory tenfold-budget run raises detection to 0.92 without moving the
-control at all. That control is the weak one, though: a classifier that never sees the properties at
+**Detection on unseen machines passes its floor, narrowly, and a specification-blind classifier
+does better.** On specifications whose minimal machine was never seen in training, the energy
+separates valid from invalid traces with a bootstrap lower bound of 0.772 macro-AUROC against a
+pre-registered floor of 0.75, and an event-only control stays at 0.54, so the model uses more than
+event statistics. At the frozen training budget the model was still under-trained; an exploratory
+tenfold-budget run raises detection to 0.92 while the control barely moves (unchanged on two seeds
+of three). That control is the weak one, though: a classifier that never sees the properties at
 all scores macro 0.9046, above the energy on every tier, so most of this number is carried by tiers
-that can be decided without reading the specification — see
+that can be decided without reading the specification; see
 [`docs/cycle3-reframing.md`](docs/cycle3-reframing.md).
 
-**A specification-channel ablation.** On the deadline tier — the one tier that cannot be decided
-without reading the specification — scrambling the specification channel drops detection from
+**A specification-channel ablation.** On the deadline tier, the tier built so that it should not be
+decidable without the specification (the blind classifier still reaches 0.66 there), scrambling the
+specification channel drops detection from
 0.597 to 0.544 (the control's level), while scrambling the dynamics channel instead *raises* it.
 What this result does and does not support is reframed in
 [`docs/cycle3-reframing.md`](docs/cycle3-reframing.md) (see F1 there): the temporal properties never
@@ -111,10 +122,18 @@ shows the energy reads the property channel but does not use it in a trace-speci
 structural theorem shows this control can only ever probe one of the three tiers. Localisation
 beats a positional prior significantly but by half the pre-registered effect size. And global
 scoring shows no advantage over a local window at the frozen budget — a reading that the extended
-run suggests was measuring the budget, not the architecture. These are the open problems the next
-phase works on, and none of their thresholds moved after the fact.
+run suggests was measuring the budget, not the architecture. None of these thresholds moved after
+the fact.
 
-## Cycle 3: milestones 0 to 2 (local branch, November 2026)
+**Repair and planning with this energy did not work (cycle 2).** Under the frozen protocol,
+gradient descent on the learned energy repairs 15.7 % of faulty traces [13.6, 17.7] against a 50 %
+bar, and does worse than the better of random search and CEM at equal budget (difference −0.171).
+Goal-conditioned planning reaches 2.6 %, and the exact differentiable objective does not clear that
+bar either (0.14). The audit that followed traced the repair failure to the learned landscape and
+the planning failure to a goal that carries no training signal in the corpus, and reworded four
+claims ([`docs/cycle3-reframing.md`](docs/cycle3-reframing.md)).
+
+## Cycle 3: milestones 0 to 2 (November 2026)
 
 Cycle 3 asks a narrower question: can a small learned energy read a temporal rule, then be descended to repair a
 faulty trace? Each milestone has a protocol, a dated journal and a report in `docs/jalon0/`, `docs/jalon1/`,
@@ -123,12 +142,13 @@ faulty trace? Each milestone has a protocol, a dated journal and a report in `do
 - **Milestone 1, read the rule.** The original protocol failed on 18/11: none of the six models (M1, M2 and their
   controls) beat a delay-only cheat (20.0 % at best, cheat 20 %). The protocol was then revised (R1, 23/11) and a new
   model family, M3, was introduced *after* that failure and chosen on dev. On the sealed `test_structural` part, read
-  once, M3-S passes the three clauses (right switch point on 98.6 % of traces, lower bound 98.1). Read it as the
+  once, M3-S passes the three clauses (right switch point 98.6 %, lower bound 98.1; mean over traces within a
+  machine, then over machines). Read it as the
   result of a second protocol written after a failed first one, not as a first-try success.
 - **Milestone 2, descend.** On a new sealed set (10 023 faulty traces, 60 unseen machines, read once on 27/11), the
   milestone-1 energy A0, descended by a greedy solver (solver D: one gesture changed per round), reaches an optimal
-  repair far from the valid set on 35.1 % of traces [32.7, 37.6], against 8.2 % with the rule hidden. With the
-  gradient solver (B), no learned energy helps: 0.2 to 0.6 % of traces (chance 0.1 %), against 100 % for the exact
+  repair far from the valid set at a rate of 35.1 % [32.7, 37.6] (mean per machine), against 8.2 % with the rule
+  hidden. With the gradient solver (B), no learned energy helps: 0.2 to 0.6 % (chance 0.1 %), against 100 % for the exact
   energy with the same code. It stays far below the exact energy (gap to the ceiling 64.9 points
   [62.4, 67.3]) and below a hand-written energy E_conf (80.5 %). Two other training arms (A1, A3) descend further
   than A0 on the sealed set; A0 was kept because the dev read could not separate them.
@@ -157,7 +177,9 @@ data/            corpus manifests (the payload rebuilds from the committed seed)
 results/         result registries: every published number is derived from these
 PROTOCOL.md      the frozen measurement contract the evaluation follows
 PLAN.md          design notes: claims, model design, proof obligations
-docs/            experiment write-ups: positioning, pre-registrations, ablation results
+docs/            experiment write-ups: positioning, pre-registrations, ablation results,
+                 and the cycle-3 milestones (jalon0/, jalon1/, jalon2/: protocol, journal, report)
+evidence/        hashes of the result files behind each verdict (the files are archived off git)
 ```
 
 ## The notebooks
@@ -181,14 +203,15 @@ ctebm eval --claims-only  # re-derive the measured verdicts from the committed r
 
 ## Status
 
-Work in progress. Four of six planned phases are done: exact foundations, the frozen corpus, the
-learned energy with its detection results, and the baseline/localisation cycle. Not started yet:
-gradient-based repair against random and CEM search at equal budget, goal-conditioned planning
-against the exact optimum, and the final figures. Two follow-up experiments on the specification
-channel are specified and waiting.
+Work in progress. Done so far: the exact foundations, the frozen corpus, the learned energy with its
+detection and localisation results (cycle 1), repair and planning with that energy (cycle 2, not
+successful), and milestones 0 to 2 of cycle 3. Open: a learned energy that a gradient solver can
+actually descend (today only the greedy solver gets anything out of it), the cohort that would test
+the specification channel on the deadline tier (specified in
+[`docs/cycle3-reframing.md`](docs/cycle3-reframing.md), not built), and summary figures.
 
 An audit of the model architecture and of the cycle-2 repair experiments changed how several of the
-claims above should be read — the specification-channel ablation above, and the global-versus-local
+claims above should be read: the specification-channel ablation, and the global-versus-local
 comparison in "What is measured so far". See
 [`docs/cycle3-reframing.md`](docs/cycle3-reframing.md) for the diagnosis and the reworded claims;
 the cycle 1-2 verdicts above still stand under their own protocol.
